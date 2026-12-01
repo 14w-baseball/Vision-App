@@ -57,8 +57,8 @@ export function JoinBanner({
               Visioning
             </h1>
             <p className="text-base leading-relaxed text-[#475569]">
-              Tonight the board shapes our vision together in three short exercises: share what you
-              personally care about, suggest what to start, stop, or reimagine, and pick our top 2
+              Let's shape our vision together in three short exercises: share what you personally
+              care about, suggest what to start, stop, or reimagine, and choose top strategic
               priorities for 2027. Enter your name below to join.
             </p>
           </div>
