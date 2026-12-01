@@ -1,4 +1,4 @@
-export type WorkshopStage = 'ex1' | 'ex2' | 'ex3' | 'plan';
+export type WorkshopStage = 'welcome' | 'ex1' | 'ex2' | 'ex3' | 'plan';
 
 export interface PillarConfig {
   name: string;

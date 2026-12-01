@@ -142,7 +142,7 @@ export function Exercise1View({
         <section aria-label="Enter 3 words per pillar" className="space-y-4">
           {!currentMember && (
             <div className="p-4 bg-[#F3EFE8] border border-[#E2DDD3] rounded-lg text-sm text-[#475569]">
-              Enter your name in the join box above to submit your 3 words per pillar.
+              Join on the Welcome page to submit your 3 words per pillar.
             </div>
           )}
 

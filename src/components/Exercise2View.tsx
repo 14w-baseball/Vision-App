@@ -251,7 +251,7 @@ export function Exercise2View({
                     maxLength={400}
                     disabled={!currentMember}
                     placeholder={
-                      currentMember ? col.placeholder : 'Enter your name above to post ideas'
+                      currentMember ? col.placeholder : 'Join on the Welcome page to post ideas'
                     }
                     value={drafts[col.type]}
                     onChange={(e) =>

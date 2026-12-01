@@ -9,8 +9,9 @@ interface JoinBannerProps {
   isFacilitator: boolean;
   demoMode: boolean;
   projectorMode: boolean;
-  memberCount: number;
   onJoin: (name: string, role: string) => Promise<{ ok: boolean; error?: string }>;
+  // Called after a first-time join (and from "Continue") to move on to Exercise 1
+  onJoined: () => void;
   onOpenFacilitatorAuth: () => void;
 }
 
@@ -20,8 +21,8 @@ export function JoinBanner({
   isFacilitator,
   demoMode,
   projectorMode,
-  memberCount,
   onJoin,
+  onJoined,
   onOpenFacilitatorAuth,
 }: JoinBannerProps) {
   const [name, setName] = useState(currentMember?.name ?? '');
@@ -33,6 +34,7 @@ export function JoinBanner({
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    const wasJoined = Boolean(currentMember);
     if (!name.trim()) {
       setError('Please enter your name to participate.');
       return;
@@ -45,6 +47,7 @@ export function JoinBanner({
       return;
     }
     setEditing(false);
+    if (!wasJoined) onJoined();
   };
 
   return (
@@ -54,7 +57,7 @@ export function JoinBanner({
           {/* Editorial Vision & Mission Anchor */}
           <div className={projectorMode ? 'lg:col-span-12' : 'lg:col-span-7 space-y-3'}>
             <div className="text-xs font-medium tracking-wide text-[#6B655D]">
-              14th Ward Youth Baseball Association · Board Strategy Workshop · 2027 Planning
+              14th Ward Youth Baseball Association · Vision Workshop
             </div>
             <div className="space-y-2.5 max-w-3xl">
               <p className="text-sm sm:text-base leading-relaxed text-[#1C1917]">
@@ -86,14 +89,9 @@ export function JoinBanner({
                   onSubmit={handleSubmit}
                   className="bg-white border border-[#E2DDD3] rounded-lg p-5 space-y-3.5"
                 >
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h2 className="font-display text-lg font-medium text-[#1C1917]">
-                      {currentMember ? 'Update your name' : 'Join the board session'}
-                    </h2>
-                    <span className="text-xs font-mono tabular-nums text-[#6B655D]">
-                      {memberCount} in room
-                    </span>
-                  </div>
+                  <h2 className="font-display text-lg font-medium text-[#1C1917]">
+                    {currentMember ? 'Update your name' : 'Join the board session'}
+                  </h2>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
@@ -154,7 +152,7 @@ export function JoinBanner({
                         ? 'Joining…'
                         : currentMember
                           ? 'Save changes'
-                          : 'Join Workshop'}
+                          : 'Ward Up!'}
                     </button>
 
                     <div className="flex items-center gap-3">
@@ -190,17 +188,26 @@ export function JoinBanner({
                         : ''}
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setName(currentMember.name);
-                      setRole(currentMember.role === 'Board Member' ? '' : currentMember.role);
-                      setEditing(true);
-                    }}
-                    className="px-3 py-2 min-h-[40px] text-xs font-medium text-[#475569] hover:text-[#1C1917] border border-[#E2DDD3] rounded-md bg-[#FBF9F5] whitespace-nowrap"
-                  >
-                    Edit
-                  </button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setName(currentMember.name);
+                        setRole(currentMember.role === 'Board Member' ? '' : currentMember.role);
+                        setEditing(true);
+                      }}
+                      className="px-3 py-2 min-h-[40px] text-xs font-medium text-[#475569] hover:text-[#1C1917] border border-[#E2DDD3] rounded-md bg-[#FBF9F5] whitespace-nowrap"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onJoined}
+                      className="px-3 py-2 min-h-[40px] text-xs font-medium text-white bg-[#14532D] hover:bg-[#166534] rounded-md whitespace-nowrap"
+                    >
+                      Continue
+                    </button>
+                  </div>
                 </div>
               )}
             </div>

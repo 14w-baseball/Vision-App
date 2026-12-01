@@ -36,7 +36,7 @@ export function TopBar({
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 sm:gap-8">
         <button
           type="button"
-          onClick={() => onSelectStage('ex1')}
+          onClick={() => onSelectStage('welcome')}
           className="font-display text-lg sm:text-xl font-semibold tracking-tight text-[#1C1917] whitespace-nowrap shrink-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] rounded-sm"
         >
           14th Ward Baseball

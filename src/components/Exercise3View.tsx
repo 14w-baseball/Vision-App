@@ -294,7 +294,7 @@ export function Exercise3View({
               Select Your Top 2 ({picks.length} of 2 chosen)
             </h2>
             {!currentMember && (
-              <span className="text-xs text-[#6B655D]">Enter your name above to vote</span>
+              <span className="text-xs text-[#6B655D]">Join on the Welcome page to vote</span>
             )}
           </div>
 
