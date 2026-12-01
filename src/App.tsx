@@ -62,7 +62,6 @@ export default function App() {
       {stage === 'welcome' && !workshop.loading ? (
         <div className="flex-1">
           <JoinBanner
-            config={workshop.state.config}
             currentMember={workshop.currentMember}
             isFacilitator={workshop.isFacilitator}
             demoMode={workshop.demoMode}
@@ -82,7 +81,7 @@ export default function App() {
                 onClick={() => setStage('welcome')}
                 className="px-3 py-2 min-h-[40px] text-xs font-medium text-white bg-[#14532D] hover:bg-[#166534] rounded-md whitespace-nowrap"
               >
-                Go to Welcome to join
+                Go to Visioning to join
               </button>
             </div>
           )}

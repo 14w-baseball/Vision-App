@@ -20,6 +20,7 @@ import type {
   Synthesis1Facilitator,
   Synthesis1Shared,
 } from '../src/shared/types.ts';
+import { normalizeWord } from '../src/shared/constants.ts';
 
 const GEMINI_MODEL = 'gemini-4-hydrogen';
 
@@ -40,13 +41,8 @@ function getGeminiClient(): GoogleGenAI {
   });
 }
 
-// Rule R1: Normalize word for matching by lowercasing and replacing non-alphanumeric chars with spaces
-export function normalizeWord(raw: string): string {
-  return raw
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-}
+// Rule R1: word normalization lives in shared constants so the client matches it exactly
+export { normalizeWord };
 
 export interface StableSubmittedMember {
   memberId: string;

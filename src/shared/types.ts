@@ -199,7 +199,7 @@ export interface ClientWorkshopState {
     words: Record<string, [string, string, string]>;
     submitted: boolean;
   } | null;
-  // Rule R5: null until current member has submitted (or caller is facilitator)
+  // Facilitator-only live word counts per pillar; always null for members
   ex1Pulse: PillarCodeMetrics[] | null;
   synthesis1Shared: Synthesis1Shared | null;
   ideas: IdeaCard[];

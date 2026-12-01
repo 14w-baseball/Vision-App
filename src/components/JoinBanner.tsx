@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { BOARD_ROLES } from '../shared/constants.ts';
-import type { Member, SessionConfig } from '../shared/types.ts';
+import type { Member } from '../shared/types.ts';
 
 interface JoinBannerProps {
-  config: SessionConfig;
   currentMember: Member | null;
   isFacilitator: boolean;
   demoMode: boolean;
@@ -16,7 +15,6 @@ interface JoinBannerProps {
 }
 
 export function JoinBanner({
-  config,
   currentMember,
   isFacilitator,
   demoMode,
@@ -54,26 +52,20 @@ export function JoinBanner({
     <section className="border-b border-[#E2DDD3] bg-[#F3EFE8]/60">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
-          {/* Editorial Vision & Mission Anchor */}
-          <div className={projectorMode ? 'lg:col-span-12' : 'lg:col-span-7 space-y-3'}>
-            <div className="text-xs font-medium tracking-wide text-[#6B655D]">
-              14th Ward Youth Baseball Association · Vision Workshop
-            </div>
-            <div className="space-y-2.5 max-w-3xl">
-              <p className="text-sm sm:text-base leading-relaxed text-[#1C1917]">
-                <span className="font-semibold text-[#14532D]">Vision: </span>
-                “{config.vision}”
-              </p>
-              <p className="text-sm leading-relaxed text-[#475569]">
-                <span className="font-semibold text-[#1C1917]">Mission: </span>
-                “{config.mission}”
-              </p>
-            </div>
+          <div className="lg:col-span-12 space-y-3 max-w-3xl">
+            <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#1C1917]">
+              Visioning
+            </h1>
+            <p className="text-base leading-relaxed text-[#475569]">
+              Tonight the board shapes our vision together in three short exercises: share what you
+              personally care about, suggest what to start, stop, or reimagine, and pick our top 2
+              priorities for 2027. Enter your name below to join.
+            </p>
           </div>
 
           {/* Name-first Join Panel (hidden in Projector-Safe mode to keep projection clean) */}
           {!projectorMode && (
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-6">
               {demoMode ? (
                 <div className="bg-white border border-[#E2DDD3] rounded-lg p-5">
                   <div className="text-sm font-semibold text-[#1C1917]">
@@ -90,7 +82,7 @@ export function JoinBanner({
                   className="bg-white border border-[#E2DDD3] rounded-lg p-5 space-y-3.5"
                 >
                   <h2 className="font-display text-lg font-medium text-[#1C1917]">
-                    {currentMember ? 'Update your name' : 'Join the board session'}
+                    {currentMember ? 'Update your name' : 'Join the session'}
                   </h2>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -152,7 +144,7 @@ export function JoinBanner({
                         ? 'Joining…'
                         : currentMember
                           ? 'Save changes'
-                          : 'Ward Up!'}
+                          : 'Join'}
                     </button>
 
                     <div className="flex items-center gap-3">

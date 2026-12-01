@@ -100,6 +100,15 @@ export const STARTER_PRIORITY_CANDIDATES: PriorityCandidate[] = [
   },
 ];
 
+// Normalize a word for matching: lowercase, non-alphanumerics to spaces, trimmed.
+// Shared by the server's word counts and the facilitator's pulse view.
+export function normalizeWord(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
 export function formatRoadmapMarkdown(roadmap: StrategicRoadmap): string {
   const lines: string[] = [];
 

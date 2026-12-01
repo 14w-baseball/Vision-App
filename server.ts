@@ -82,9 +82,8 @@ function buildClientState(claims: SessionClaims): ClientWorkshopState {
     ? { words: mySubRaw.words, submitted: mySubRaw.submitted }
     : null;
 
-  // Rule R5: Exercise 1 pulse is strictly withheld until member submits (or caller is facilitator)
-  const canSeePulse = Boolean(mySubmission?.submitted) || isFacilitator;
-  const ex1Pulse = canSeePulse
+  // The live Exercise 1 pulse is a facilitator showcase; members never receive it
+  const ex1Pulse = isFacilitator
     ? computeCodeMetrics(config, members, submissions).metrics
     : null;
 
