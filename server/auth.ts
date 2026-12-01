@@ -1,13 +1,22 @@
 import crypto from 'node:crypto';
 import type { Request } from 'express';
-import { claimFacilitatorAuthHashAtomic, getFacilitatorAuthHash } from './db.ts';
+import {
+  claimFacilitatorAuthHashAtomic,
+  getFacilitatorAuthHash,
+  getOrCreateStoredSigningSecret,
+} from './db.ts';
 import type { AuthBootstrapStatus } from '../src/shared/types.ts';
 
-// Ephemeral in-memory fallback when SESSION_SECRET is not provided in env
+// Prefer SESSION_SECRET from env. Otherwise use a secret generated once and stored in the
+// database, so a server restart doesn't sign everyone out (as long as the data dir persists).
+const envSecret = process.env.SESSION_SECRET?.trim() ?? '';
+if (envSecret && envSecret.length < 16) {
+  console.warn('SESSION_SECRET is shorter than 16 characters and will be ignored.');
+}
 const SIGNING_SECRET =
-  (process.env.SESSION_SECRET && process.env.SESSION_SECRET.trim().length >= 16
-    ? process.env.SESSION_SECRET.trim()
-    : null) ?? crypto.randomBytes(32).toString('hex');
+  envSecret.length >= 16
+    ? envSecret
+    : getOrCreateStoredSigningSecret(() => crypto.randomBytes(32).toString('hex'));
 
 const TOKEN_TTL_MS = 1000 * 60 * 60 * 24; // 24 hours
 

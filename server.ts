@@ -55,7 +55,7 @@ import type {
   PriorityCandidate,
 } from './src/shared/types.ts';
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 function getActiveCandidates(): PriorityCandidate[] {
   const synth2 = getPriorityCandidatesResult();
@@ -168,12 +168,20 @@ function buildClientState(claims: SessionClaims): ClientWorkshopState {
     priorityVoterCount: sanitizedVotes.length,
     roadmap: getRoadmap(),
     authStatus: getAuthBootstrapStatus(),
+    viewer: {
+      member: validMemberId ? memberMap.get(validMemberId) ?? null : null,
+      isFacilitator,
+    },
     facilitatorData,
   };
 }
 
 interface AuthedSocket extends WebSocket {
   claims: SessionClaims;
+  // False until the client's first 'auth' frame; unauthenticated sockets get no broadcasts.
+  authed: boolean;
+  // Echoes the client's latest auth sequence so it can drop states built from older claims.
+  authSeq: number;
 }
 
 async function startServer() {
@@ -183,12 +191,17 @@ async function startServer() {
   const server = http.createServer(app);
   const wss = new WebSocketServer({ server, path: '/ws' });
 
+  const sendState = (sock: AuthedSocket) => {
+    sock.send(
+      JSON.stringify({ type: 'state', seq: sock.authSeq, state: buildClientState(sock.claims) })
+    );
+  };
+
   const broadcastState = () => {
     for (const client of wss.clients) {
       const sock = client as AuthedSocket;
-      if (sock.readyState === WebSocket.OPEN) {
-        const payload = buildClientState(sock.claims);
-        sock.send(JSON.stringify({ type: 'state', state: payload }));
+      if (sock.authed && sock.readyState === WebSocket.OPEN) {
+        sendState(sock);
       }
     }
   };
@@ -196,17 +209,24 @@ async function startServer() {
   wss.on('connection', (ws: WebSocket) => {
     const sock = ws as AuthedSocket;
     sock.claims = { memberId: null, isFacilitator: false, exp: 0 };
+    sock.authed = false;
+    sock.authSeq = 0;
 
-    // Immediately send public/unauthenticated snapshot
-    sock.send(JSON.stringify({ type: 'state', state: buildClientState(sock.claims) }));
-
+    // The client sends an 'auth' frame (token may be null) as soon as the socket opens;
+    // state is sent only after that so every frame reflects the caller's real identity.
     sock.on('message', (raw) => {
       try {
-        const msg = JSON.parse(String(raw)) as { type?: string; token?: string | null };
+        const msg = JSON.parse(String(raw)) as {
+          type?: string;
+          token?: string | null;
+          seq?: unknown;
+        };
         if (msg.type === 'auth') {
           const verified = verifySessionToken(msg.token);
           sock.claims = verified ?? { memberId: null, isFacilitator: false, exp: 0 };
-          sock.send(JSON.stringify({ type: 'state', state: buildClientState(sock.claims) }));
+          sock.authSeq = typeof msg.seq === 'number' && Number.isFinite(msg.seq) ? msg.seq : 0;
+          sock.authed = true;
+          sendState(sock);
         }
       } catch {
         // Ignore malformed client frames

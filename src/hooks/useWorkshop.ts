@@ -23,8 +23,35 @@ const EMPTY_INITIAL_STATE: ClientWorkshopState = {
   priorityVoterCount: 0,
   roadmap: null,
   authStatus: { hasEnvPasscode: false, isClaimed: false },
+  viewer: { member: null, isFacilitator: false },
   facilitatorData: null,
 };
+
+// The signed session token is kept in localStorage so a reload, a locked phone or a
+// reopened link keeps the member's seat. It expires server-side after 24 hours and is
+// replaced on facilitator lock and session reset. Storage can be unavailable (private
+// mode, blocked site data), so every access is guarded and the app still works without it.
+const TOKEN_STORAGE_KEY = 'ward14-workshop-token';
+
+function readStoredToken(): string | null {
+  try {
+    return window.localStorage.getItem(TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredToken(token: string | null): void {
+  try {
+    if (token) {
+      window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    } else {
+      window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // Storage unavailable: the token still lives in memory for this page.
+  }
+}
 
 export interface SynthesisProgressState {
   stage: 1 | 2 | 3 | null;
@@ -37,11 +64,15 @@ export function useWorkshop() {
   const [loading, setLoading] = useState(true);
   const [connected, setConnected] = useState(false);
 
-  // Kept strictly in React memory (never localStorage/sessionStorage)
-  const [token, setToken] = useState<string | null>(null);
-  const tokenRef = useRef<string | null>(null);
-  const [currentMember, setCurrentMember] = useState<Member | null>(null);
-  const [isFacilitator, setIsFacilitator] = useState(false);
+  const [token, setToken] = useState<string | null>(readStoredToken);
+  const tokenRef = useRef<string | null>(token);
+  // Bumped on every token change; the server echoes it on WebSocket states so frames
+  // built from an older identity (e.g. a broadcast racing a join) are ignored.
+  const authSeqRef = useRef(0);
+
+  // Identity comes from the server's verified view of our token, never from local guesses.
+  const currentMember: Member | null = liveState.viewer.member;
+  const isFacilitator = liveState.viewer.isFacilitator;
 
   // Facilitator-only local rehearsal demo mode (never writes to live server)
   const [demoMode, setDemoMode] = useState(false);
@@ -59,13 +90,30 @@ export function useWorkshop() {
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimerRef = useRef<number | null>(null);
 
-  const updateToken = useCallback((nextToken: string | null) => {
-    tokenRef.current = nextToken;
-    setToken(nextToken);
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      wsRef.current.send(JSON.stringify({ type: 'auth', token: nextToken }));
-    }
+  const sendAuth = useCallback((ws: WebSocket) => {
+    ws.send(JSON.stringify({ type: 'auth', token: tokenRef.current, seq: authSeqRef.current }));
   }, []);
+
+  const updateToken = useCallback(
+    (nextToken: string | null) => {
+      tokenRef.current = nextToken;
+      authSeqRef.current += 1;
+      setToken(nextToken);
+      writeStoredToken(nextToken);
+      if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+        sendAuth(wsRef.current);
+      }
+    },
+    [sendAuth]
+  );
+
+  // Facilitator-only modes end if facilitator access goes away (lock, expiry, restart).
+  useEffect(() => {
+    if (!isFacilitator) {
+      setDemoMode(false);
+      setProjectorMode(false);
+    }
+  }, [isFacilitator]);
 
   const authHeaders = useCallback((): Record<string, string> => {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -104,7 +152,7 @@ export function useWorkshop() {
       ws.onopen = () => {
         if (cancelled) return;
         setConnected(true);
-        ws.send(JSON.stringify({ type: 'auth', token: tokenRef.current }));
+        sendAuth(ws);
       };
 
       ws.onmessage = (event) => {
@@ -112,15 +160,12 @@ export function useWorkshop() {
         try {
           const msg = JSON.parse(event.data as string) as {
             type?: string;
+            seq?: number;
             state?: ClientWorkshopState;
           };
-          if (msg.type === 'state' && msg.state) {
+          if (msg.type === 'state' && msg.state && msg.seq === authSeqRef.current) {
             setLiveState(msg.state);
             setLoading(false);
-            // If session was reset while member was joined, clear local member reference
-            if (msg.state.memberCount === 0) {
-              setCurrentMember((prev) => (prev ? null : prev));
-            }
           }
         } catch {
           // Ignore malformed message
@@ -147,7 +192,7 @@ export function useWorkshop() {
       }
       wsRef.current?.close();
     };
-  }, [authHeaders]);
+  }, [authHeaders, sendAuth]);
 
   const activeState = demoMode ? demoState : liveState;
   const activeMember = demoMode
@@ -175,9 +220,7 @@ export function useWorkshop() {
           state?: ClientWorkshopState;
         };
         if (!res.ok) return { ok: false, error: data.error ?? 'Could not join workshop.' };
-        if (data.member) setCurrentMember(data.member);
         if (data.token) updateToken(data.token);
-        if (typeof data.isFacilitator === 'boolean') setIsFacilitator(data.isFacilitator);
         if (data.state) setLiveState(data.state);
         return { ok: true };
       } catch {
@@ -375,7 +418,6 @@ export function useWorkshop() {
           state?: ClientWorkshopState;
         };
         if (!res.ok) return { ok: false, error: data.error ?? 'Could not set passcode.' };
-        setIsFacilitator(true);
         if (data.token) updateToken(data.token);
         if (data.state) setLiveState(data.state);
         return { ok: true };
@@ -400,7 +442,6 @@ export function useWorkshop() {
           state?: ClientWorkshopState;
         };
         if (!res.ok) return { ok: false, error: data.error ?? 'Invalid passcode.' };
-        setIsFacilitator(true);
         if (data.token) updateToken(data.token);
         if (data.state) setLiveState(data.state);
         return { ok: true };
@@ -423,11 +464,16 @@ export function useWorkshop() {
         token?: string | null;
         state?: ClientWorkshopState;
       };
-      setIsFacilitator(false);
       updateToken(data.token ?? null);
       if (data.state) setLiveState(data.state);
     } catch {
-      setIsFacilitator(false);
+      // Lock locally even if the server is unreachable: drop facilitator claims from the token.
+      updateToken(null);
+      setLiveState((prev) => ({
+        ...prev,
+        viewer: { ...prev.viewer, isFacilitator: false },
+        facilitatorData: null,
+      }));
     }
   }, [authHeaders, updateToken]);
 
@@ -582,7 +628,6 @@ export function useWorkshop() {
         state?: ClientWorkshopState;
       };
       if (!res.ok) return { ok: false, error: data.error ?? 'Could not reset session.' };
-      setCurrentMember(null);
       if (data.token) updateToken(data.token);
       if (data.state) setLiveState(data.state);
       return { ok: true };

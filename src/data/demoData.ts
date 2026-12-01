@@ -773,6 +773,7 @@ export function createInitialDemoState(): ClientWorkshopState {
     priorityVoterCount: DEMO_VOTES.length,
     roadmap: structuredClone(DEMO_ROADMAP),
     authStatus: { hasEnvPasscode: false, isClaimed: true },
+    viewer: { member: structuredClone(DEMO_MEMBERS[0]), isFacilitator: true },
     facilitatorData: {
       members: structuredClone(DEMO_MEMBERS),
       submittedMemberIds: DEMO_MEMBERS.map((m) => m.id),

@@ -16,7 +16,9 @@ import type {
   Synthesis1Shared,
 } from '../src/shared/types.ts';
 
-const dataDir = path.resolve(process.cwd(), 'data');
+// DATA_DIR lets hosted deployments point SQLite at a persistent volume
+// (e.g. a Cloud Run volume mount); local dev defaults to ./data.
+const dataDir = path.resolve(process.env.DATA_DIR || path.join(process.cwd(), 'data'));
 if (!fs.existsSync(dataDir)) {
   fs.mkdirSync(dataDir, { recursive: true });
 }
@@ -109,6 +111,19 @@ export function claimFacilitatorAuthHashAtomic(hash: string): boolean {
     .prepare('INSERT OR IGNORE INTO kv_store (key, value) VALUES (?, ?)')
     .run('facilitator_auth_hash', hash);
   return res.changes === 1;
+}
+
+// Session-token signing secret, generated once and kept in the DB (survives restarts
+// on the same disk; deliberately NOT cleared by resetSession).
+export function getOrCreateStoredSigningSecret(generate: () => string): string {
+  db.prepare('INSERT OR IGNORE INTO kv_store (key, value) VALUES (?, ?)').run(
+    'session_signing_secret',
+    generate()
+  );
+  const row = db.prepare('SELECT value FROM kv_store WHERE key = ?').get('session_signing_secret') as
+    | { value: string }
+    | undefined;
+  return row!.value;
 }
 
 // Members

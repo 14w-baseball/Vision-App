@@ -214,6 +214,11 @@ export interface ClientWorkshopState {
   priorityVoterCount: number;
   roadmap: StrategicRoadmap | null;
   authStatus: AuthBootstrapStatus;
+  // Who the server recognizes this caller as (from their verified session token)
+  viewer: {
+    member: Member | null;
+    isFacilitator: boolean;
+  };
   // Strictly null for non-facilitators; populated ONLY for verified facilitators
   facilitatorData: {
     members: Member[];

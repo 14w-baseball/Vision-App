@@ -244,33 +244,92 @@ function escapeRegExp(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-// Rule R3: Strip member full names and first names from free-text fields
-function buildNameRedactor(submittedMembers: StableSubmittedMember[]): (text: string) => string {
-  const tokens = new Set<string>();
+// Name parts that are also everyday English words. A lone match on one of these is
+// almost always the ordinary word ("the board will", "grant funding", "Young Players"),
+// so it is redacted only in the possessive ("Grant's"). Full names are always redacted.
+const AMBIGUOUS_NAME_WORDS = new Set([
+  'april', 'art', 'august', 'baker', 'bell', 'bill', 'black', 'brown', 'bush', 'carter',
+  'chance', 'chase', 'cook', 'dawn', 'dean', 'drew', 'early', 'faith', 'field', 'fields',
+  'fisher', 'ford', 'frank', 'gay', 'glen', 'grace', 'grant', 'gray', 'green', 'hall',
+  'hill', 'holly', 'hope', 'hunter', 'ivy', 'jack', 'joy', 'june', 'king', 'lane', 'long',
+  'love', 'mark', 'mason', 'may', 'miles', 'miller', 'moore', 'nash', 'page', 'park',
+  'pat', 'price', 'ray', 'reed', 'rich', 'rose', 'sky', 'stone', 'summer', 'taylor',
+  'wade', 'ward', 'west', 'white', 'will', 'wood', 'young',
+]);
+
+function capitalize(word: string): string {
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
+function isSentenceStart(text: string, offset: number): boolean {
+  const before = text.slice(0, offset).trimEnd();
+  return before.length === 0 || /[.!?"(\n]$/.test(before);
+}
+
+// Rule R3: Strip member names from free-text fields shown to the whole board.
+export function buildNameRedactor(
+  submittedMembers: Array<Pick<StableSubmittedMember, 'displayName'>>
+): (text: string) => string {
+  const fullNames = new Set<string>();
+  const parts = new Set<string>();
   for (const m of submittedMembers) {
-    const full = m.displayName.trim();
-    if (full.length >= 2) tokens.add(full);
-    const parts = full.split(/\s+/).filter((p) => p.length >= 2);
-    if (parts.length > 0) {
-      // First name (and last name if distinct)
-      for (const p of parts) {
-        if (p.toLowerCase() !== 'member') {
-          tokens.add(p);
-        }
-      }
+    const full = m.displayName.trim().replace(/\s+/g, ' ');
+    if (/^Member \d+$/.test(full)) continue; // generated placeholder, not a real name
+    const words = full.split(' ').filter((p) => p.replace(/[^A-Za-z]/g, '').length >= 2);
+    if (words.length >= 2) fullNames.add(full);
+    for (const w of words) parts.add(w);
+  }
+  if (fullNames.size === 0 && parts.size === 0) return (text: string) => text;
+
+  const byLengthDesc = (a: string, b: string) => b.length - a.length;
+  const boundary = (alts: string[]) => `(?<![A-Za-z0-9])(?:${alts.join('|')})(?![A-Za-z0-9])`;
+
+  // Full names: any capitalization, unless every part is an everyday word ("Mark Young"
+  // vs. "mark young players"), in which case only the capitalized form counts.
+  const toFullAlt = (n: string) => n.split(' ').map(escapeRegExp).join('\\s+');
+  const anyCaseFull: string[] = [];
+  const capsOnlyFull: string[] = [];
+  for (const n of Array.from(fullNames).sort(byLengthDesc)) {
+    const allAmbiguous = n.split(' ').every((w) => AMBIGUOUS_NAME_WORDS.has(w.toLowerCase()));
+    if (allAmbiguous) {
+      capsOnlyFull.push(toFullAlt(n.split(' ').map(capitalize).join(' ')));
+    } else {
+      anyCaseFull.push(toFullAlt(n));
     }
   }
+  const fullPatterns = [
+    anyCaseFull.length > 0 ? new RegExp(boundary(anyCaseFull), 'gi') : null,
+    capsOnlyFull.length > 0 ? new RegExp(boundary(capsOnlyFull), 'g') : null,
+  ].filter((re): re is RegExp => re !== null);
 
-  const sorted = Array.from(tokens).sort((a, b) => b.length - a.length);
-  if (sorted.length === 0) return (text: string) => text;
+  // Single first/last names: only when capitalized like a proper noun.
+  const partForms = new Set<string>();
+  for (const p of parts) {
+    partForms.add(capitalize(p));
+    if (/^[A-Z]/.test(p)) partForms.add(p);
+  }
+  const partPattern = new RegExp(
+    boundary(Array.from(partForms).sort(byLengthDesc).map(escapeRegExp)),
+    'g'
+  );
 
-  const pattern = new RegExp(`\\b(${sorted.map(escapeRegExp).join('|')})\\b`, 'gi');
+  const replacement = (text: string, offset: number) =>
+    isSentenceStart(text, offset) ? 'A member' : 'a member';
 
   return (text: string): string => {
     if (!text) return text;
-    let out = text.replace(pattern, 'a member');
-    out = out.replace(/\b(a|an|the)\s+a member\b/gi, 'a member');
-    out = out.replace(/\ba member's\b/gi, "a member's");
+    let out = text;
+    for (const re of fullPatterns) {
+      out = out.replace(re, (_m, offset: number, str: string) => replacement(str, offset));
+    }
+    out = out.replace(partPattern, (match, offset: number, str: string) => {
+      const possessive = /^['’]s\b/.test(str.slice(offset + match.length));
+      if (AMBIGUOUS_NAME_WORDS.has(match.toLowerCase()) && !possessive) return match;
+      return replacement(str, offset);
+    });
+    out = out.replace(/\b(a|an|the)\s+a member\b/gi, (_m, article: string) =>
+      /^[A-Z]/.test(article) ? 'A member' : 'a member'
+    );
     return out;
   };
 }
@@ -529,6 +588,7 @@ Rules:
 5. Identify outliers (outliers): List distinct or low-frequency words/ideas that sit outside the main clusters, noting who entered them.
 6. Write a concise what_this_tells_us takeaway per pillar: Capture what the board is leaning toward and any tension inside that pillar in plain, direct language.
 7. Write one bridge_question per pillar: Frame a sharp question that connects that pillar's synthesis into Exercise 2 (Start / Stop / Reimagine) around a real tension or trade-off.
+8. Keep shared text anonymous: cluster_label, consensus_words, outlier notes, what_this_tells_us and bridge_question are shown to the whole board, so never mention a member's name or board role in them. Names belong only in the member field of receipts and outliers.
 
 Return the pillars in the order listed, with pillar_name exactly as listed. Return ONLY valid JSON matching the schema.
 

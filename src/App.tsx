@@ -48,16 +48,18 @@ export default function App() {
         />
       )}
 
-      <JoinBanner
-        config={workshop.state.config}
-        currentMember={workshop.currentMember}
-        isFacilitator={workshop.isFacilitator}
-        demoMode={workshop.demoMode}
-        projectorMode={workshop.projectorMode}
-        memberCount={workshop.state.memberCount}
-        onJoin={workshop.joinWorkshop}
-        onOpenFacilitatorAuth={() => setAuthModalOpen(true)}
-      />
+      {!workshop.loading && (
+        <JoinBanner
+          config={workshop.state.config}
+          currentMember={workshop.currentMember}
+          isFacilitator={workshop.isFacilitator}
+          demoMode={workshop.demoMode}
+          projectorMode={workshop.projectorMode}
+          memberCount={workshop.state.memberCount}
+          onJoin={workshop.joinWorkshop}
+          onOpenFacilitatorAuth={() => setAuthModalOpen(true)}
+        />
+      )}
 
       <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
         {workshop.loading ? (
