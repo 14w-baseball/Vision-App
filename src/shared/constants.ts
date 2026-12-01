@@ -40,11 +40,8 @@ export const DEFAULT_CONFIG: SessionConfig = {
   pillars: DEFAULT_PILLARS,
 };
 
-export const EXERCISE_1_PROMPT_PREFIX =
-  'Looking ahead to the next 3–5 years of 14th Ward: for each core pillar from our Vision and Mission, enter 3 words that capture what ';
-export const EXERCISE_1_PROMPT_EMPHASIS = 'YOU personally';
-export const EXERCISE_1_PROMPT_SUFFIX =
-  ' are most invested in building, protecting, or pushing forward.';
+export const EXERCISE_1_PROMPT =
+  'Looking ahead, share 3 words for each Vision & Mission pillar that capture what it means to you personally—and what you’re invested in building, protecting, or pushing forward.';
 
 export const BOARD_ROLES: string[] = [
   'President',

@@ -2,11 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Check } from 'lucide-react';
 import { PulseShowcase } from './PulseShowcase.tsx';
-import {
-  EXERCISE_1_PROMPT_EMPHASIS,
-  EXERCISE_1_PROMPT_PREFIX,
-  EXERCISE_1_PROMPT_SUFFIX,
-} from '../shared/constants.ts';
+import { EXERCISE_1_PROMPT } from '../shared/constants.ts';
 import type { ClientWorkshopState, Member } from '../shared/types.ts';
 import type { SynthesisProgressState } from '../hooks/useWorkshop.ts';
 
@@ -92,14 +88,12 @@ export function Exercise1View({
   const lens = state.facilitatorData?.synthesis1Facilitator?.facilitator_lens ?? null;
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-8 sm:space-y-12">
       <header className="space-y-3 border-b border-[#E2DDD3] pb-6">
         <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#1C1917]">Ward Up!</h1>
         {!submitted && !projectorMode && (
-          <p className="text-base sm:text-lg leading-relaxed text-[#1C1917] max-w-3xl">
-            {EXERCISE_1_PROMPT_PREFIX}
-            <strong className="font-semibold text-[#14532D]">{EXERCISE_1_PROMPT_EMPHASIS}</strong>
-            {EXERCISE_1_PROMPT_SUFFIX}
+          <p className="text-sm sm:text-base leading-relaxed text-[#1C1917] max-w-3xl">
+            {EXERCISE_1_PROMPT}
           </p>
         )}
       </header>
@@ -129,7 +123,7 @@ export function Exercise1View({
                 <h2 className="text-xs font-semibold tracking-wide uppercase text-[#14532D]">
                   {item.label}
                 </h2>
-                <p className="font-display text-xl sm:text-2xl leading-snug text-[#1C1917]">
+                <p className="font-display text-base sm:text-lg leading-snug text-[#1C1917]">
                   “{item.text}”
                 </p>
               </div>
@@ -166,7 +160,7 @@ export function Exercise1View({
                               <span className="font-mono text-xs tabular-nums text-[#6B655D]">
                                 0{rowIdx + 1}.
                               </span>
-                              <span className="font-display text-base sm:text-lg font-medium text-[#1C1917]">
+                              <span className="font-display text-base font-medium text-[#1C1917]">
                                 {pillar.name}
                               </span>
                             </div>
