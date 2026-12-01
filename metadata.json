@@ -1,0 +1,6 @@
+{
+  "name": "14th Ward Youth Baseball — Board Visioning & Strategy Workshop",
+  "description": "Live collaborative board visioning and 2027 strategic planning workshop for the 14th Ward Youth Baseball Association.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
