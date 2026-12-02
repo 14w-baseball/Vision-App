@@ -567,9 +567,15 @@ function FacilitatorControls({ state, onSetPhase }: { state: ClientWorkshopState
   const total = state.memberCount;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // In-page confirmation (browser pop-ups are blocked inside some previews, e.g. AI Studio).
+  const [pending, setPending] = useState<{ phase: RtbPhase; text: string } | null>(null);
 
   const go = async (phase: RtbPhase, confirmText?: string) => {
-    if (confirmText && !window.confirm(confirmText)) return;
+    if (confirmText) {
+      setPending({ phase, text: confirmText });
+      return;
+    }
+    setPending(null);
     setBusy(true);
     setError(null);
     const res = await onSetPhase(phase);
@@ -586,6 +592,26 @@ function FacilitatorControls({ state, onSetPhase }: { state: ClientWorkshopState
         {rtb.phase === 'results' && `Voting closed · ${rtb.votedCount} of ${total} voted`}
         {error && <span className="block text-xs text-[#FCA5A5] mt-1">{error}</span>}
       </div>
+      {pending ? (
+        <div className="flex flex-wrap items-center gap-2" role="alertdialog" aria-label="Confirm">
+          <span className="text-sm text-white">{pending.text}</span>
+          <button
+            type="button"
+            className="px-3.5 py-2 min-h-[40px] rounded-md border border-[#475569] text-sm"
+            onClick={() => setPending(null)}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            className="px-4 py-2 min-h-[40px] rounded-md bg-[#22C55E] text-[#0F172A] text-sm font-semibold disabled:opacity-50"
+            onClick={() => go(pending.phase)}
+          >
+            Yes, continue
+          </button>
+        </div>
+      ) : (
       <div className="flex flex-wrap gap-2">
         {rtb.phase === 'post' && (
           <button
@@ -640,6 +666,7 @@ function FacilitatorControls({ state, onSetPhase }: { state: ClientWorkshopState
           </button>
         )}
       </div>
+      )}
     </div>
   );
 }
