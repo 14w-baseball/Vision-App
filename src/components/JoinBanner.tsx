@@ -95,8 +95,8 @@ function PrioritiesPreview() {
 
 const VISION_STEPS = [
   { num: '01', name: 'Ward Up!', text: 'Share what you personally care about', preview: <WardUpPreview /> },
-  { num: '02', name: 'Rose / Thorn / Bud', text: 'Use it to suggest what to protect, fix, or build', preview: <RtbPreview /> },
-  { num: '03', name: 'Priorities', text: 'The ideas you vote up become our 2027 priorities', preview: <PrioritiesPreview /> },
+  { num: '02', name: 'Rose / Thorn / Bud', text: 'Suggest what to protect, fix and build', preview: <RtbPreview /> },
+  { num: '03', name: 'Priorities', text: 'Vote on ideas to set 2027 priorities', preview: <PrioritiesPreview /> },
 ];
 
 interface InstallPromptEvent extends Event {
