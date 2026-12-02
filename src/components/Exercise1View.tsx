@@ -92,14 +92,14 @@ export function Exercise1View({
   return (
     <div className="space-y-5 sm:space-y-6">
       {/* Title, instructions, Vision and Mission read as one block */}
-      <header className="bg-white border border-[#E2E8F0] rounded-xl shadow-sm p-4 sm:p-5 space-y-4">
+      <header className="space-y-3">
         <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">Ward Up!</h1>
         {(!submitted || isFacilitator) && !projectorMode && (
-          <>
-            <p className="text-sm sm:text-base font-normal leading-relaxed text-[#334155] max-w-3xl">
+          <div className="border-l-4 border-[#CBD5E1] pl-4 space-y-4 max-w-3xl">
+            <p className="text-sm sm:text-base font-normal leading-relaxed text-[#334155]">
               {EXERCISE_1_PROMPT}
             </p>
-            <section aria-label="Vision and Mission" className="space-y-4 max-w-3xl">
+            <section aria-label="Vision and Mission" className="space-y-4">
               {[
                 { label: '14th Ward Vision', text: state.config.vision },
                 { label: '14th Ward Mission', text: state.config.mission },
@@ -114,7 +114,7 @@ export function Exercise1View({
                 </div>
               ))}
             </section>
-          </>
+          </div>
         )}
       </header>
 

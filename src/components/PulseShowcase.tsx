@@ -48,7 +48,7 @@ export function PulseShowcase({
   return (
     <section aria-label="Live Board Pulse" className="space-y-3">
       {/* Heading & controls */}
-      <div className="flex flex-wrap items-end justify-between gap-3 bg-white border border-[#E2E8F0] rounded-xl shadow-sm p-4 sm:p-5">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#E2E8F0] pb-3">
         <div>
           <h2 className="font-display text-xl sm:text-2xl font-medium text-[#334155]">Live Board Pulse</h2>
           <p className="mt-0.5 text-sm font-mono tabular-nums text-[#64748B]">

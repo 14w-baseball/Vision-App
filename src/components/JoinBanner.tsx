@@ -217,23 +217,18 @@ export function JoinBanner({
       <div className="max-w-[75rem] mx-auto px-4 sm:px-6 py-3 sm:py-5">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10 items-start">
           <div className="lg:col-span-12 space-y-3">
-            <div className="max-w-4xl bg-white border border-[#E2E8F0] rounded-xl shadow-sm p-4 sm:p-5 space-y-3">
-            <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">
-              Visioning
-            </h1>
-            <div className="space-y-3 text-sm sm:text-base leading-relaxed text-[#334155]">
-              <p>
-                We’ve had another successful year. Before another busy season kicks into gear, let’s
-                step back, zoom out, hear every voice in the room, and align on where 14th Ward should
-                go next.
-              </p>
-              <p>
-                <strong className="font-semibold">Tonight’s goal:</strong> Imagine a brighter future and
-                focus it into strategic priorities we execute together. Over three short exercises,
-                we’ll share what matters most to each of us, name what to protect, fix, and build, and
-                identify high-impact priorities for 2027 and beyond.
-              </p>
-            </div>
+            <div className="max-w-4xl space-y-3">
+              <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">Visioning</h1>
+              <div className="border-l-4 border-[#CBD5E1] pl-4 space-y-3 text-sm sm:text-base leading-relaxed text-[#334155]">
+                <p>
+                  We’ve had another successful year. Before another busy season kicks into gear, let’s step back,
+                  zoom out, hear every voice in the room, and align on where 14th Ward should go next.
+                </p>
+                <p>
+                  <strong className="font-semibold">Tonight’s goal:</strong> Imagine a brighter future for 14th Ward
+                  and leave with a short list of priorities the whole board owns for 2027. Here’s how we’ll get there:
+                </p>
+              </div>
             </div>
             {/* Three equal boxes, light grey to light green, joined by thin grey arrows */}
             <MotionConfig reducedMotion="user">

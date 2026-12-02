@@ -757,7 +757,7 @@ export function IdeasView({
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <header className="bg-white border border-[#E2E8F0] rounded-xl shadow-sm p-4 sm:p-5 space-y-3">
+      <header className="space-y-3">
         <span
           className={`inline-block text-xs font-semibold px-2.5 py-1 rounded-full ${
             rtb.phase === 'vote' ? 'bg-[#D1FAE5] text-[#059669]' : 'bg-[#F1F5F9] text-[#475569]'
@@ -767,7 +767,7 @@ export function IdeasView({
         </span>
         <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">Rose / Thorn / Bud</h1>
         {rtb.phase === 'post' && (
-          <div className="text-sm sm:text-base leading-relaxed text-[#334155] max-w-3xl space-y-1">
+          <div className="border-l-4 border-[#CBD5E1] pl-4 text-sm sm:text-base leading-relaxed text-[#334155] max-w-3xl space-y-1">
             <p>To shape the future of 14th Ward, share your candid take:</p>
             <ul className="space-y-0.5">
               <li>
