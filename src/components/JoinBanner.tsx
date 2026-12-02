@@ -1,14 +1,102 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { MotionConfig, motion } from 'motion/react';
+import { ArrowDown, ArrowRight, Check } from 'lucide-react';
 import { BOARD_ROLES } from '../shared/constants.ts';
 import type { Member } from '../shared/types.ts';
 
 // How each exercise feeds the next, shown as a three-step strip on the Visioning page.
+function WardUpPreview() {
+  const pills = [
+    { word: 'community', count: 3 },
+    { word: 'character', count: 1 },
+    { word: 'growth', count: 2 },
+    { word: 'fun', count: 3 },
+    { word: 'teamwork', count: 1 },
+  ];
+
+  return (
+    <div aria-hidden="true" className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 max-w-[185px]">
+      {pills.map((p) => {
+        const repeated = p.count > 1;
+        return (
+          <span
+            key={p.word}
+            className={`relative inline-flex items-center rounded-full border bg-white px-2.5 py-0.5 text-[11px] font-medium leading-tight shadow-[0_1px_2px_rgba(15,23,42,0.05)] ${
+              repeated ? 'border-[#14532D]/30 text-[#14532D] pr-3' : 'border-[#E2E8F0] text-[#334155]'
+            }`}
+          >
+            {p.word}
+            {repeated && (
+              <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#14532D] text-white text-[9px] font-mono leading-[16px] text-center">
+                {p.count}
+              </span>
+            )}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+function RtbPreview() {
+  const cards = [
+    { rotate: '-rotate-[8deg] translate-y-1', border: 'border-[#E11D48]/50', bar: 'bg-[#FFE4E6]', votes: '2 votes', z: 'z-10' },
+    { rotate: '-translate-y-1', border: 'border-[#D97706]/50', bar: 'bg-[#FEF3C7]', votes: '4 votes', z: 'z-20' },
+    { rotate: 'rotate-[8deg] translate-y-1', border: 'border-[#16A34A]/50', bar: 'bg-[#DCFCE7]', votes: '3 votes', z: 'z-10' },
+  ];
+
+  return (
+    <div aria-hidden="true" className="flex items-center justify-center">
+      {cards.map((c, idx) => (
+        <div
+          key={idx}
+          className={`w-[62px] h-[74px] -mx-1.5 rounded-lg border-[1.5px] bg-white p-1.5 shadow-sm flex flex-col justify-between ${c.border} ${c.rotate} ${c.z}`}
+        >
+          <div className="space-y-1.5">
+            <div className={`h-2.5 w-full rounded-sm ${c.bar}`} />
+            <div className="h-1 w-4/5 rounded-full bg-[#CBD5E1]" />
+            <div className="h-1 w-3/5 rounded-full bg-[#E2E8F0]" />
+          </div>
+          <span className="self-start rounded-full bg-[#F1F5F9] px-1.5 py-0.5 text-[8px] font-mono text-[#475569]">
+            {c.votes}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function PrioritiesPreview() {
+  const rows = ['w-14', 'w-12', 'w-10'];
+
+  return (
+    <div aria-hidden="true" className="relative pt-1.5">
+      {/* Red binder clip accent */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-2.5 rounded-full bg-[#DC2626] border border-white shadow-xs z-10" />
+      <div className="w-[104px] rounded-lg border-[1.5px] border-[#14532D] bg-white overflow-hidden shadow-sm">
+        <div className="bg-[#14532D] pt-2 pb-1.5 text-center text-[11px] font-mono font-bold tracking-wider text-white">
+          2027
+        </div>
+        <div className="p-2 space-y-1.5">
+          {rows.map((width, idx) => (
+            <div key={idx} className="flex items-center gap-1.5">
+              <span className="w-3.5 h-3.5 rounded-[3px] bg-[#ECFDF5] border border-[#14532D]/30 text-[#14532D] flex items-center justify-center shrink-0">
+                <Check className="w-2.5 h-2.5 stroke-[3]" />
+              </span>
+              <span className={`h-1.5 rounded-full bg-[#CBD5E1] ${width}`} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const VISION_STEPS = [
-  { name: 'Ward Up!', text: 'Share what you personally care about', box: 'bg-[#F3F4F6] border-[#D1D5DB]' },
-  { name: 'Rose / Thorn / Bud', text: 'Use it to suggest what to protect, fix, or build', box: 'bg-[#ECFDF3] border-[#A7F3D0]' },
-  { name: 'Priorities', text: 'The ideas you vote up become our 2027 priorities', box: 'bg-[#D1FAE5] border-[#6EE7B7]' },
+  { num: '01', name: 'Ward Up!', text: 'Share what you personally care about', preview: <WardUpPreview /> },
+  { num: '02', name: 'Rose / Thorn / Bud', text: 'Use it to suggest what to protect, fix, or build', preview: <RtbPreview /> },
+  { num: '03', name: 'Priorities', text: 'The ideas you vote up become our 2027 priorities', preview: <PrioritiesPreview /> },
 ];
 
 interface InstallPromptEvent extends Event {
@@ -128,8 +216,8 @@ export function JoinBanner({
     <section className="border-b border-[#E2E8F0] bg-[#F1F5F9]/60">
       <div className="max-w-[75rem] mx-auto px-4 sm:px-6 py-3 sm:py-5">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10 items-start">
-          <div className="lg:col-span-12 space-y-3 max-w-3xl">
-            <div className="bg-white border border-[#E2E8F0] rounded-xl shadow-sm p-4 sm:p-5 space-y-3">
+          <div className="lg:col-span-12 space-y-3">
+            <div className="max-w-3xl bg-white border border-[#E2E8F0] rounded-xl shadow-sm p-4 sm:p-5 space-y-3">
             <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">
               Visioning
             </h1>
@@ -151,30 +239,40 @@ export function JoinBanner({
             <MotionConfig reducedMotion="user">
               <ol
                 aria-label="How the three exercises connect"
-                className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-8 pt-1"
+                className="grid grid-cols-1 sm:grid-cols-3 gap-7 sm:gap-8 pt-1 max-w-4xl"
               >
                 {VISION_STEPS.map((step, i) => (
                   <motion.li
                     key={step.name}
-                    initial={{ opacity: 0, y: 6 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.1 + i * 0.15, duration: 0.35, ease: 'easeOut' }}
                     className="relative"
                   >
-                    <div className={`h-full rounded-xl border px-4 py-3.5 ${step.box}`}>
-                      <div className="text-xs font-medium text-[#475569]">Step {i + 1}</div>
-                      <div className="mt-0.5 font-display text-base sm:text-lg font-semibold text-[#334155]">
-                        {step.name}
+                    <div className="h-full rounded-xl border border-[#E2E8F0] bg-white p-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col">
+                      {/* Mini visual preview stage */}
+                      <div className="h-[128px] rounded-lg bg-[#F1F5F9]/80 border border-[#E2E8F0]/70 flex items-center justify-center px-3 py-2 overflow-hidden">
+                        {step.preview}
                       </div>
-                      <p className="mt-1 text-[13px] sm:text-sm leading-snug text-[#475569]">{step.text}</p>
+
+                      {/* Step title & caption */}
+                      <div className="pt-3.5 px-0.5 space-y-1">
+                        <div className="font-display text-base sm:text-[17px] font-semibold text-[#334155]">
+                          <span className="font-mono text-[#14532D]">{step.num}</span>
+                          <span className="mx-1.5 text-[#94A3B8]">·</span>
+                          {step.name}
+                        </div>
+                        <p className="text-[13px] sm:text-sm leading-snug text-[#475569]">{step.text}</p>
+                      </div>
                     </div>
+
                     {i < VISION_STEPS.length - 1 && (
                       <span
                         aria-hidden="true"
-                        className="absolute left-1/2 -bottom-6 -translate-x-1/2 text-[#9CA3AF] text-lg leading-6 sm:left-auto sm:bottom-auto sm:top-1/2 sm:-right-7 sm:translate-x-0 sm:-translate-y-1/2"
+                        className="absolute left-1/2 -bottom-5 -translate-x-1/2 text-[#14532D] sm:left-auto sm:bottom-auto sm:top-1/2 sm:-right-6 sm:translate-x-0 sm:-translate-y-1/2"
                       >
-                        <span className="sm:hidden">↓</span>
-                        <span className="hidden sm:inline">→</span>
+                        <ArrowDown className="w-4 h-4 sm:hidden" />
+                        <ArrowRight className="w-4 h-4 hidden sm:block" />
                       </span>
                     )}
                   </motion.li>
