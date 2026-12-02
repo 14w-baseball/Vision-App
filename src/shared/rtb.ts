@@ -397,33 +397,3 @@ export function buildRtbView(
     priorityUndoCount: store.phase === 'results' ? store.priorities?.history.length ?? 0 : 0,
   };
 }
-
-const LOOKALIKE_STOPWORDS = new Set([
-  'want', 'protect', 'fix', 'stop', 'build', 'new', 'because', 'by', 'league', 'baseball', 'players',
-  'player', 'kids', 'team', 'teams', 'season', '14th', 'ward', 'the', 'and', 'for', 'our', 'with',
-  'that', 'this', 'from', 'more', 'every', 'all', 'they', 'their', 'have', 'into', 'about',
-]);
-
-function keywords(text: string): Set<string> {
-  return new Set(
-    text
-      .toLowerCase()
-      .replace(/[^a-z0-9' ]+/g, ' ')
-      .split(' ')
-      .map((w) => w.replace(/'s$/, '').replace(/s$/, ''))
-      .filter((w) => w.length >= 4 && !LOOKALIKE_STOPWORDS.has(w))
-  );
-}
-
-/** Pairs of priorities sharing a meaningful word, as a hint to merge. */
-export function lookalikePairs(items: PriorityItem[]): Array<{ a: PriorityItem; b: PriorityItem; word: string }> {
-  const pairs: Array<{ a: PriorityItem; b: PriorityItem; word: string }> = [];
-  const words = items.map((i) => keywords(i.sources.map((s) => s.text).join(' ')));
-  for (let x = 0; x < items.length; x++) {
-    for (let y = x + 1; y < items.length; y++) {
-      const shared = [...words[x]].find((w) => words[y].has(w));
-      if (shared) pairs.push({ a: items[x], b: items[y], word: shared });
-    }
-  }
-  return pairs;
-}

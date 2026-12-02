@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Undo2 } from 'lucide-react';
-import { RTB_META, lookalikePairs } from '../shared/rtb.ts';
+import { RTB_META } from '../shared/rtb.ts';
 import type { PriorityAction, PriorityItem, RtbType } from '../shared/rtb.ts';
 import type { ClientWorkshopState } from '../shared/types.ts';
 import type { SynthesisProgressState } from '../hooks/useWorkshop.ts';
@@ -91,7 +91,6 @@ export function PrioritiesView({
 
   const inPriorities = new Set(items.flatMap((i) => i.sources.map((s) => s.cardId)));
   const runnersUp = (rtb.results ?? []).filter((c) => c.votes > 0 && !inPriorities.has(c.id));
-  const hints = isFacilitator ? lookalikePairs(items) : [];
   const position = new Map(items.map((item, i) => [item.id, i + 1]));
 
   return (
@@ -107,7 +106,7 @@ export function PrioritiesView({
         <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-[#1E293B] text-[#E2E8F0] rounded-lg text-sm">
           <span>
             <span className="font-semibold text-white">Facilitator · </span>
-            {mergeFrom ? 'Now choose the priority to merge it into.' : 'Merge look-alikes, remove, promote a runner-up, or add one.'}
+            {mergeFrom ? 'Now choose the priority to merge it into.' : 'Merge, remove, promote a runner-up, or add one.'}
             {error && <span className="block text-xs text-[#FCA5A5] mt-1">{error}</span>}
           </span>
           <div className="flex gap-2">
@@ -125,17 +124,6 @@ export function PrioritiesView({
               <Undo2 className="w-4 h-4" /> Undo
             </button>
           </div>
-        </div>
-      )}
-
-      {isFacilitator && hints.length > 0 && (
-        <div className="p-3.5 border border-dashed border-[#CBD5E1] bg-[#FFFBEB] rounded-lg text-sm text-[#D97706] space-y-1">
-          {hints.map((h) => (
-            <p key={`${h.a.id}-${h.b.id}`}>
-              Look-alikes? #{position.get(h.a.id)} and #{position.get(h.b.id)} both mention “{h.word}”. Merge them so the
-              vote doesn’t split, or keep both.
-            </p>
-          ))}
         </div>
       )}
 
