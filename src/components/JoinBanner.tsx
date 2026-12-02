@@ -195,6 +195,13 @@ export function JoinBanner({
                     your browser and never modify the real workshop.
                   </p>
                 </div>
+              ) : isFacilitator && !currentMember ? (
+                <div className="bg-white border border-[#E2E8F0] rounded-lg p-4">
+                  <div className="text-sm font-semibold text-[#334155]">Facilitator screen</div>
+                  <p className="mt-1 text-sm text-[#475569]">
+                    Board members join on their own phones. To take part yourself, join on your phone too.
+                  </p>
+                </div>
               ) : !currentMember || editing ? (
                 <form
                   onSubmit={handleSubmit}

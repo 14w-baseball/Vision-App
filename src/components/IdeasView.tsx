@@ -777,26 +777,23 @@ export function IdeasView({
 
       {rtb.phase === 'post' && isFacilitator && rtb.liveCards && <LiveBoard cards={rtb.liveCards} />}
 
+      {/* The facilitator screen runs the room (live board only); the facilitator posts and votes from their phone. */}
       {rtb.phase === 'post' &&
+        !isFacilitator &&
         (projectorMode ? (
-          !isFacilitator && (
-            <StatusCard
-              title={`${rtb.doneCount} of ${state.memberCount} done posting`}
-              body="Cards appear when voting opens."
-            />
-          )
+          <StatusCard
+            title={`${rtb.doneCount} of ${state.memberCount} done posting`}
+            body="Cards appear when voting opens."
+          />
         ) : (
-          // Shown to everyone; disabled until the viewer has joined (the page shows a join notice).
-          <div className="space-y-2">
-            {isFacilitator && <p className="text-sm font-semibold text-[#334155] pt-2">Your own cards</p>}
-            <PostBoard
-              state={state}
-              disabled={!currentMember}
-              onSaveCard={onSaveCard}
-              onRemoveCard={onRemoveCard}
-              onSetDone={onSetDone}
-            />
-          </div>
+          // Shown to every member; disabled until the viewer has joined (the page shows a join notice).
+          <PostBoard
+            state={state}
+            disabled={!currentMember}
+            onSaveCard={onSaveCard}
+            onRemoveCard={onRemoveCard}
+            onSetDone={onSetDone}
+          />
         ))}
 
       {rtb.phase === 'vote' && isFacilitator && rtb.liveCards && (
@@ -804,16 +801,11 @@ export function IdeasView({
       )}
 
       {rtb.phase === 'vote' &&
-        !(isFacilitator && projectorMode) &&
+        !isFacilitator &&
         (rtb.myVote ? (
-          isFacilitator ? null : (
-            <StatusCard title="Your votes are in. You’re done." body="Look up at the main screen for the results." />
-          )
+          <StatusCard title="Your votes are in. You’re done." body="Look up at the main screen for the results." />
         ) : canParticipate ? (
-          <div className="space-y-2">
-            {isFacilitator && <p className="text-sm font-semibold text-[#334155] pt-2">Your own votes</p>}
-            <VoteBoard state={state} onSubmitVote={onSubmitVote} />
-          </div>
+          <VoteBoard state={state} onSubmitVote={onSubmitVote} />
         ) : (
           <StatusCard title={`${rtb.votedCount} of ${state.memberCount} voted`} body="Results appear when voting closes." />
         ))}

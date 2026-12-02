@@ -36,7 +36,7 @@ export default function App() {
   if (workshop.loading) return <LoadingScreen />;
 
   const showJoinNotice =
-    !workshop.currentMember && !workshop.demoMode && !workshop.projectorMode;
+    !workshop.currentMember && !workshop.demoMode && !workshop.projectorMode && !workshop.isFacilitator;
 
   return (
     <div

@@ -94,7 +94,7 @@ export function Exercise1View({
       {/* Title, instructions, Vision and Mission read as one block */}
       <header className="space-y-4">
         <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">Ward Up!</h1>
-        {!submitted && !projectorMode && (
+        {(!submitted || isFacilitator) && !projectorMode && (
           <>
             <p className="text-sm sm:text-base font-normal leading-relaxed text-[#334155] max-w-3xl">
               {EXERCISE_1_PROMPT}
@@ -119,7 +119,7 @@ export function Exercise1View({
       </header>
 
       {/* Once a member submits, they're done with this page. */}
-      {submitted && !projectorMode && (
+      {submitted && !projectorMode && !isFacilitator && (
         <div className="p-4 sm:p-5 bg-white border border-[#E2E8F0] rounded-lg flex items-start gap-3">
           <Check className="w-6 h-6 mt-0.5 shrink-0 text-[#14532D]" />
           <div>
@@ -132,7 +132,8 @@ export function Exercise1View({
         </div>
       )}
 
-      {!submitted && !projectorMode && (
+      {/* The facilitator screen runs the room; the facilitator takes part from their phone. */}
+      {!submitted && !projectorMode && !isFacilitator && (
         <>
 
           <section aria-label="Enter 3 words per pillar" className="space-y-4">
