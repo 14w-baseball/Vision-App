@@ -65,7 +65,7 @@ export function RoadmapView({
           <div className="text-xs font-mono tracking-wide text-[#6B655D]">
             FACILITATOR ONLY · DRAFT FOR THE BOARD TO REVIEW
           </div>
-          <h1 className="font-display text-2xl sm:text-4xl font-medium text-[#1C1917]">
+          <h1 className="font-display text-2xl sm:text-4xl font-medium text-[#1E40AF]">
             Draft 2027 Plan
           </h1>
         </div>

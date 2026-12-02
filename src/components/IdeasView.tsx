@@ -615,7 +615,7 @@ export function IdeasView({
         >
           {PHASE_LABEL[rtb.phase]}
         </span>
-        <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#1C1917]">Rose / Thorn / Bud</h1>
+        <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#1E40AF]">Rose / Thorn / Bud</h1>
         {rtb.phase === 'post' && (
           <div className="text-sm sm:text-base leading-relaxed text-[#1C1917] max-w-3xl space-y-1">
             <p>To shape the future of 14th Ward, share your candid take:</p>
