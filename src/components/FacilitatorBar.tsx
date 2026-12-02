@@ -93,7 +93,7 @@ export function FacilitatorBar({
           <button
             type="button"
             onClick={onOpenReset}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded text-xs font-medium whitespace-nowrap bg-[#7F1D1D] text-white hover:bg-[#991B1B] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded text-xs font-medium whitespace-nowrap bg-[#B91C1C] text-white hover:bg-[#DC2626] transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5 shrink-0" />
             {demoMode ? 'Reset Demo' : 'Reset Session'}

@@ -52,7 +52,7 @@ function InstallTip() {
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-[#475569] border border-dashed border-[#D6D0C4] rounded-lg px-3.5 py-2.5">
+    <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-[#475569] border border-dashed border-[#CBD5E1] rounded-lg px-3.5 py-2.5">
       <span>
         {promptEvent
           ? 'Add this workshop to your home screen for a full-screen app.'
@@ -66,12 +66,12 @@ function InstallTip() {
               await promptEvent.prompt();
               setPromptEvent(null);
             }}
-            className="px-3 py-1.5 rounded-md bg-[#14532D] text-white text-xs font-semibold"
+            className="px-3 py-1.5 rounded-md bg-[#4F46E5] text-white text-xs font-semibold"
           >
             Install app
           </button>
         )}
-        <button type="button" onClick={dismiss} className="text-xs text-[#6B655D] hover:text-[#1C1917]">
+        <button type="button" onClick={dismiss} className="text-xs text-[#64748B] hover:text-[#334155]">
           Not now
         </button>
       </span>
@@ -125,14 +125,14 @@ export function JoinBanner({
   };
 
   return (
-    <section className="border-b border-[#E2DDD3] bg-[#F3EFE8]/60">
+    <section className="border-b border-[#E2E8F0] bg-[#F1F5F9]/60">
       <div className="max-w-[75rem] mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
           <div className="lg:col-span-12 space-y-3 max-w-3xl">
-            <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#1C1917]">
+            <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">
               Visioning
             </h1>
-            <div className="space-y-3 text-sm sm:text-base leading-relaxed text-[#1C1917]">
+            <div className="space-y-3 text-sm sm:text-base leading-relaxed text-[#334155]">
               <p>
                 We’ve had another successful year. Before another busy season kicks into gear, let’s
                 step back, zoom out, hear every voice in the room, and align on where 14th Ward should
@@ -161,7 +161,7 @@ export function JoinBanner({
                   >
                     <div className={`h-full rounded-xl border px-4 py-3.5 ${step.box}`}>
                       <div className="text-xs font-medium text-[#475569]">Step {i + 1}</div>
-                      <div className="mt-0.5 font-display text-base sm:text-lg font-semibold text-[#1C1917]">
+                      <div className="mt-0.5 font-display text-base sm:text-lg font-semibold text-[#334155]">
                         {step.name}
                       </div>
                       <p className="mt-1 text-[13px] sm:text-sm leading-snug text-[#475569]">{step.text}</p>
@@ -186,8 +186,8 @@ export function JoinBanner({
           {!projectorMode && (
             <div className="lg:col-span-6">
               {demoMode ? (
-                <div className="bg-white border border-[#E2DDD3] rounded-lg p-5">
-                  <div className="text-sm font-semibold text-[#1C1917]">
+                <div className="bg-white border border-[#E2E8F0] rounded-lg p-5">
+                  <div className="text-sm font-semibold text-[#334155]">
                     Local Rehearsal Demo Active
                   </div>
                   <p className="mt-1 text-sm text-[#475569]">
@@ -198,9 +198,9 @@ export function JoinBanner({
               ) : !currentMember || editing ? (
                 <form
                   onSubmit={handleSubmit}
-                  className="bg-white border border-[#E2DDD3] rounded-lg p-5 space-y-3.5"
+                  className="bg-white border border-[#E2E8F0] rounded-lg p-5 space-y-3.5"
                 >
-                  <h2 className="font-display text-lg font-medium text-[#1C1917]">
+                  <h2 className="font-display text-lg font-medium text-[#334155]">
                     {currentMember ? 'Update your name' : 'Join the session'}
                   </h2>
 
@@ -220,7 +220,7 @@ export function JoinBanner({
                         placeholder="e.g. Jordan Rivera"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        className="w-full min-h-[44px] px-3 py-2 text-sm bg-[#FBF9F5] border border-[#D6D0C4] rounded-md text-[#1C1917] placeholder:text-[#9C958B] focus:outline-none focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D]"
+                        className="w-full min-h-[44px] px-3 py-2 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md text-[#334155] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5]"
                       />
                     </div>
 
@@ -229,13 +229,13 @@ export function JoinBanner({
                         htmlFor="member-role"
                         className="block text-xs font-medium text-[#475569] mb-1"
                       >
-                        Board role <span className="text-[#6B655D] font-normal">(optional)</span>
+                        Board role <span className="text-[#64748B] font-normal">(optional)</span>
                       </label>
                       <select
                         id="member-role"
                         value={role}
                         onChange={(e) => setRole(e.target.value)}
-                        className="w-full min-h-[44px] px-3 py-2 text-sm bg-[#FBF9F5] border border-[#D6D0C4] rounded-md text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D]"
+                        className="w-full min-h-[44px] px-3 py-2 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md text-[#334155] focus:outline-none focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5]"
                       >
                         <option value="">Board Member (optional)</option>
                         {BOARD_ROLES.map((r) => (
@@ -248,7 +248,7 @@ export function JoinBanner({
                   </div>
 
                   {error && (
-                    <p role="alert" className="text-xs font-medium text-[#991B1B]">
+                    <p role="alert" className="text-xs font-medium text-[#DC2626]">
                       {error}
                     </p>
                   )}
@@ -257,7 +257,7 @@ export function JoinBanner({
                     <button
                       type="submit"
                       disabled={saving}
-                      className="px-4 py-2.5 min-h-[44px] bg-[#14532D] hover:bg-[#166534] disabled:opacity-60 text-white text-sm font-medium rounded-md transition-colors whitespace-nowrap"
+                      className="px-4 py-2.5 min-h-[44px] bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-60 text-white text-sm font-medium rounded-md transition-colors whitespace-nowrap"
                     >
                       {saving
                         ? 'Joining…'
@@ -271,7 +271,7 @@ export function JoinBanner({
                         <button
                           type="button"
                           onClick={() => setEditing(false)}
-                          className="text-xs font-medium text-[#6B655D] hover:text-[#1C1917]"
+                          className="text-xs font-medium text-[#64748B] hover:text-[#334155]"
                         >
                           Cancel
                         </button>
@@ -280,7 +280,7 @@ export function JoinBanner({
                         <button
                           type="button"
                           onClick={onOpenFacilitatorAuth}
-                          className="text-xs font-medium text-[#475569] underline underline-offset-4 hover:text-[#1C1917]"
+                          className="text-xs font-medium text-[#475569] underline underline-offset-4 hover:text-[#334155]"
                         >
                           President / Facilitator login
                         </button>
@@ -289,10 +289,10 @@ export function JoinBanner({
                   </div>
                 </form>
               ) : (
-                <div className="bg-white border border-[#E2DDD3] rounded-lg px-5 py-4 flex items-center justify-between gap-4">
+                <div className="bg-white border border-[#E2E8F0] rounded-lg px-5 py-4 flex items-center justify-between gap-4">
                   <div className="min-w-0">
-                    <div className="text-xs text-[#6B655D]">Joined as</div>
-                    <div className="text-sm font-semibold text-[#1C1917] truncate">
+                    <div className="text-xs text-[#64748B]">Joined as</div>
+                    <div className="text-sm font-semibold text-[#334155] truncate">
                       {currentMember.name}
                       {currentMember.role && currentMember.role !== 'Board Member'
                         ? ` · ${currentMember.role}`
@@ -307,14 +307,14 @@ export function JoinBanner({
                         setRole(currentMember.role === 'Board Member' ? '' : currentMember.role);
                         setEditing(true);
                       }}
-                      className="px-3 py-2 min-h-[40px] text-xs font-medium text-[#475569] hover:text-[#1C1917] border border-[#E2DDD3] rounded-md bg-[#FBF9F5] whitespace-nowrap"
+                      className="px-3 py-2 min-h-[40px] text-xs font-medium text-[#475569] hover:text-[#334155] border border-[#E2E8F0] rounded-md bg-[#F8FAFC] whitespace-nowrap"
                     >
                       Edit
                     </button>
                     <button
                       type="button"
                       onClick={onJoined}
-                      className="px-3 py-2 min-h-[40px] text-xs font-medium text-white bg-[#14532D] hover:bg-[#166534] rounded-md whitespace-nowrap"
+                      className="px-3 py-2 min-h-[40px] text-xs font-medium text-white bg-[#4F46E5] hover:bg-[#4338CA] rounded-md whitespace-nowrap"
                     >
                       Continue
                     </button>

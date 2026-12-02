@@ -39,13 +39,13 @@ function WordChip({ chip, layoutKey, faded }: { chip: Chip; layoutKey: string; f
         chip.count
       )} ${
         chip.count > 1
-          ? 'bg-[#14532D]/10 border-[#14532D]/30 text-[#14532D] font-semibold'
-          : 'bg-white border-[#E2DDD3] text-[#1C1917]'
+          ? 'bg-[#4F46E5]/10 border-[#4F46E5]/30 text-[#4F46E5] font-semibold'
+          : 'bg-white border-[#E2E8F0] text-[#334155]'
       }`}
     >
       {chip.word}
       {chip.count > 1 && (
-        <span className="text-xs font-mono tabular-nums text-[#14532D]/80">×{chip.count}</span>
+        <span className="text-xs font-mono tabular-nums text-[#4F46E5]/80">×{chip.count}</span>
       )}
     </motion.span>
   );
@@ -127,18 +127,18 @@ export function PulseShowcase({
     <MotionConfig reducedMotion="user">
       <section aria-label="Live Board Pulse" className="space-y-6">
         {/* Heading & controls */}
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E2DDD3] pb-4">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E2E8F0] pb-4">
           <div>
-            <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#1C1917]">
+            <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#334155]">
               Live Board Pulse
             </h2>
-            <p className="mt-1 text-sm font-mono tabular-nums text-[#6B655D]">
+            <p className="mt-1 text-sm font-mono tabular-nums text-[#64748B]">
               {state.submittedEx1Count} of {Math.max(state.memberCount, state.submittedEx1Count)}{' '}
               submitted
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex border border-[#E2DDD3] rounded-md overflow-hidden text-sm font-medium" role="tablist" aria-label="View">
+            <div className="flex border border-[#E2E8F0] rounded-md overflow-hidden text-sm font-medium" role="tablist" aria-label="View">
               {(['all', 'one'] as const).map((v) => (
                 <button
                   key={v}
@@ -147,7 +147,7 @@ export function PulseShowcase({
                   aria-selected={view === v}
                   onClick={() => setView(v)}
                   className={`px-3.5 py-2 min-h-[44px] whitespace-nowrap ${
-                    view === v ? 'bg-[#1C1917] text-white' : 'bg-white text-[#475569] hover:text-[#1C1917]'
+                    view === v ? 'bg-[#334155] text-white' : 'bg-white text-[#475569] hover:text-[#334155]'
                   }`}
                 >
                   {v === 'all' ? 'All pillars' : 'One pillar at a time'}
@@ -158,7 +158,7 @@ export function PulseShowcase({
               <button
                 type="button"
                 onClick={() => setLanded((prev) => ({ ...prev, [pillar.name]: !isLanded }))}
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-[#14532D] hover:bg-[#166534] text-white text-sm font-medium rounded-md transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-[#4F46E5] hover:bg-[#4338CA] text-white text-sm font-medium rounded-md transition-colors whitespace-nowrap"
               >
                 <Sparkles className="w-4 h-4" />
                 {isLanded ? 'Show all words' : 'Land the top 3'}
@@ -170,8 +170,8 @@ export function PulseShowcase({
               onClick={onRunSynthesis1}
               className={`inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium rounded-md transition-colors whitespace-nowrap disabled:opacity-50 ${
                 synthesis
-                  ? 'bg-white border border-[#D6D0C4] text-[#1C1917] hover:bg-[#F3EFE8]'
-                  : 'bg-[#14532D] hover:bg-[#166534] text-white'
+                  ? 'bg-white border border-[#CBD5E1] text-[#334155] hover:bg-[#F1F5F9]'
+                  : 'bg-[#4F46E5] hover:bg-[#4338CA] text-white'
               }`}
             >
               <RefreshCw className={`w-4 h-4 ${isRunning ? 'animate-spin' : ''}`} />
@@ -181,7 +181,7 @@ export function PulseShowcase({
         </div>
 
         {waitingOn.length > 0 && (
-          <p className="text-xs text-[#6B655D]">
+          <p className="text-xs text-[#64748B]">
             Waiting on: {waitingOn.map((m) => m.name).join(', ')}
           </p>
         )}
@@ -189,7 +189,7 @@ export function PulseShowcase({
         {synthProgress.error && (
           <div
             role="alert"
-            className="p-4 bg-[#FEF2F2] border border-[#FECACA] rounded-lg flex flex-wrap items-center justify-between gap-3 text-sm text-[#991B1B]"
+            className="p-4 bg-[#FEF2F2] border border-[#FECACA] rounded-lg flex flex-wrap items-center justify-between gap-3 text-sm text-[#DC2626]"
           >
             <span className="inline-flex items-start gap-2">
               <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
@@ -202,7 +202,7 @@ export function PulseShowcase({
               <button
                 type="button"
                 onClick={onRunSynthesis1}
-                className="px-3 py-1.5 text-xs font-medium bg-[#991B1B] text-white rounded-md"
+                className="px-3 py-1.5 text-xs font-medium bg-[#DC2626] text-white rounded-md"
               >
                 Retry
               </button>
@@ -212,7 +212,7 @@ export function PulseShowcase({
 
         {view === 'all' ? (
           <div className="space-y-4">
-            <p className="text-sm font-mono tabular-nums text-[#6B655D]">
+            <p className="text-sm font-mono tabular-nums text-[#64748B]">
               {(state.ex1Pulse ?? []).reduce((n, m) => n + m.total_words, 0)} words · names hidden
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 items-stretch">
@@ -220,20 +220,20 @@ export function PulseShowcase({
                 const m = state.ex1Pulse?.find((x) => x.pillar === p.name);
                 const words = [...(m?.word_frequency ?? [])].sort((a, b) => b.count - a.count);
                 return (
-                  <section key={p.name} className="bg-white border border-[#E2DDD3] rounded-lg p-4">
-                    <h3 className="font-display text-base font-semibold leading-snug text-[#1C1917] min-h-[2.6em]">{p.name}</h3>
-                    <div className="mt-1 mb-3 pb-2.5 border-b border-[#E2DDD3] text-xs font-mono text-[#6B655D]">
+                  <section key={p.name} className="bg-white border border-[#E2E8F0] rounded-lg p-4">
+                    <h3 className="font-display text-base font-semibold leading-snug text-[#334155] min-h-[2.6em]">{p.name}</h3>
+                    <div className="mt-1 mb-3 pb-2.5 border-b border-[#E2E8F0] text-xs font-mono text-[#64748B]">
                       {m?.total_words ?? 0} words
                     </div>
                     {words.length === 0 ? (
-                      <p className="text-xs text-[#6B655D]">Words appear as members submit.</p>
+                      <p className="text-xs text-[#64748B]">Words appear as members submit.</p>
                     ) : (
                       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1.5">
                         {words.map((w) => (
                           <span
                             key={w.word}
                             className={`font-display leading-tight ${
-                              w.count > 1 ? 'text-[#14532D] font-semibold' : 'text-[#1C1917]'
+                              w.count > 1 ? 'text-[#4F46E5] font-semibold' : 'text-[#334155]'
                             } ${w.count >= 4 ? 'text-2xl' : w.count === 3 ? 'text-xl' : w.count === 2 ? 'text-lg' : 'text-[15px]'}`}
                           >
                             {w.word}
@@ -247,14 +247,14 @@ export function PulseShowcase({
               })}
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs text-[#6B655D]">Bigger, green words = said by more than one person (×count).</span>
+              <span className="text-xs text-[#64748B]">Bigger, green words = said by more than one person (×count).</span>
               <button
                 type="button"
                 onClick={() => {
                   setPillarIdx(0);
                   setView('one');
                 }}
-                className="px-4 py-2.5 min-h-[44px] bg-[#14532D] hover:bg-[#166534] text-white text-sm font-medium rounded-md"
+                className="px-4 py-2.5 min-h-[44px] bg-[#4F46E5] hover:bg-[#4338CA] text-white text-sm font-medium rounded-md"
               >
                 Start with {pillars[0]?.name} →
               </button>
@@ -273,8 +273,8 @@ export function PulseShowcase({
               onClick={() => setPillarIdx(i)}
               className={`px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors ${
                 i === pillarIdx
-                  ? 'bg-[#1C1917] text-white border-[#1C1917]'
-                  : 'bg-white text-[#475569] border-[#E2DDD3] hover:text-[#1C1917]'
+                  ? 'bg-[#334155] text-white border-[#334155]'
+                  : 'bg-white text-[#475569] border-[#E2E8F0] hover:text-[#334155]'
               }`}
             >
               {i + 1}. {p.name}
@@ -283,12 +283,12 @@ export function PulseShowcase({
         </div>
 
         {/* Stage */}
-        <div className="bg-white border border-[#E2DDD3] rounded-lg p-5 sm:p-8 space-y-6 min-h-[320px]">
+        <div className="bg-white border border-[#E2E8F0] rounded-lg p-5 sm:p-8 space-y-6 min-h-[320px]">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <h3 className="font-display text-2xl sm:text-3xl font-medium text-[#1C1917]">
+            <h3 className="font-display text-2xl sm:text-3xl font-medium text-[#334155]">
               {pillar.name}
             </h3>
-            <span className="text-xs font-mono tabular-nums text-[#6B655D]">
+            <span className="text-xs font-mono tabular-nums text-[#64748B]">
               {metric?.total_words ?? 0} words · {metric?.member_count ?? 0} members
             </span>
           </div>
@@ -296,7 +296,7 @@ export function PulseShowcase({
           <LayoutGroup id={pillar.name}>
             {!isLanded || !groups ? (
               chips.length === 0 ? (
-                <p className="py-12 text-center text-sm text-[#6B655D]">
+                <p className="py-12 text-center text-sm text-[#64748B]">
                   Words appear here as board members submit.
                 </p>
               ) : (
@@ -319,10 +319,10 @@ export function PulseShowcase({
                     transition={{ delay: 0.5 }}
                     className="text-center space-y-1"
                   >
-                    <div className="text-xs font-semibold tracking-wide uppercase text-[#6B655D]">
+                    <div className="text-xs font-semibold tracking-wide uppercase text-[#64748B]">
                       Everything we said
                     </div>
-                    <p className="font-display text-2xl sm:text-4xl font-semibold text-[#14532D]">
+                    <p className="font-display text-2xl sm:text-4xl font-semibold text-[#4F46E5]">
                       {pillarSynth.consensus_words.join(' · ')}
                     </p>
                   </motion.div>
@@ -331,13 +331,13 @@ export function PulseShowcase({
                   {groups.clusters.map(({ cluster, chips: cChips }, i) => (
                     <div
                       key={`${cluster.cluster_label}-${i}`}
-                      className="p-4 bg-[#FBF9F5] border-2 border-[#14532D]/25 rounded-lg space-y-3"
+                      className="p-4 bg-[#F8FAFC] border-2 border-[#4F46E5]/25 rounded-lg space-y-3"
                     >
                       <div>
-                        <div className="text-base sm:text-lg font-semibold text-[#1C1917]">
+                        <div className="text-base sm:text-lg font-semibold text-[#334155]">
                           {cluster.cluster_label}
                         </div>
-                        <div className="text-xs font-mono tabular-nums text-[#14532D]">
+                        <div className="text-xs font-mono tabular-nums text-[#4F46E5]">
                           {cluster.unique_member_count} of {pillarSynth!.member_count} members
                         </div>
                       </div>
@@ -351,7 +351,7 @@ export function PulseShowcase({
                 </div>
                 {groups.rest.length > 0 && (
                   <div className="space-y-2">
-                    <div className="text-xs font-medium text-[#6B655D]">Also mentioned</div>
+                    <div className="text-xs font-medium text-[#64748B]">Also mentioned</div>
                     <div className="flex flex-wrap gap-2">
                       {groups.rest.map((c) => (
                         <WordChip key={c.key} chip={c} layoutKey={layoutKey(c)} faded />
@@ -364,17 +364,17 @@ export function PulseShowcase({
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: 0.9 }}
-                    className="grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-[#E2DDD3] pt-5"
+                    className="grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-[#E2E8F0] pt-5"
                   >
                     <div>
-                      <div className="text-xs font-semibold text-[#6B655D]">What this tells us</div>
-                      <p className="mt-1.5 text-base leading-relaxed text-[#1C1917]">
+                      <div className="text-xs font-semibold text-[#64748B]">What this tells us</div>
+                      <p className="mt-1.5 text-base leading-relaxed text-[#334155]">
                         {pillarSynth.what_this_tells_us}
                       </p>
                     </div>
                     <div>
-                      <div className="text-xs font-semibold text-[#14532D]">Let's discuss</div>
-                      <p className="mt-1.5 font-display text-lg italic leading-relaxed text-[#1C1917]">
+                      <div className="text-xs font-semibold text-[#4F46E5]">Let's discuss</div>
+                      <p className="mt-1.5 font-display text-lg italic leading-relaxed text-[#334155]">
                         “{pillarSynth.bridge_question}”
                       </p>
                     </div>
@@ -391,7 +391,7 @@ export function PulseShowcase({
             type="button"
             disabled={pillarIdx === 0}
             onClick={() => setPillarIdx((i) => Math.max(0, i - 1))}
-            className="inline-flex items-center gap-1 px-4 py-2.5 min-h-[44px] text-sm font-medium text-[#475569] border border-[#E2DDD3] rounded-md bg-white hover:text-[#1C1917] disabled:opacity-40"
+            className="inline-flex items-center gap-1 px-4 py-2.5 min-h-[44px] text-sm font-medium text-[#475569] border border-[#E2E8F0] rounded-md bg-white hover:text-[#334155] disabled:opacity-40"
           >
             <ChevronLeft className="w-4 h-4" /> Previous pillar
           </button>
@@ -399,7 +399,7 @@ export function PulseShowcase({
             <button
               type="button"
               onClick={onGoToExercise2}
-              className="px-5 py-2.5 min-h-[44px] bg-[#14532D] hover:bg-[#166534] text-white text-sm font-medium rounded-md"
+              className="px-5 py-2.5 min-h-[44px] bg-[#4F46E5] hover:bg-[#4338CA] text-white text-sm font-medium rounded-md"
             >
               Continue to Ideas →
             </button>
@@ -407,7 +407,7 @@ export function PulseShowcase({
             <button
               type="button"
               onClick={() => setPillarIdx((i) => Math.min(pillars.length - 1, i + 1))}
-              className="inline-flex items-center gap-1 px-4 py-2.5 min-h-[44px] text-sm font-medium text-[#475569] border border-[#E2DDD3] rounded-md bg-white hover:text-[#1C1917]"
+              className="inline-flex items-center gap-1 px-4 py-2.5 min-h-[44px] text-sm font-medium text-[#475569] border border-[#E2E8F0] rounded-md bg-white hover:text-[#334155]"
             >
               Next pillar <ChevronRight className="w-4 h-4" />
             </button>

@@ -31,13 +31,13 @@ export function TopBar({
       : 'Facilitator Access';
 
   return (
-    <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] bg-[#FBF9F5]/95 backdrop-blur-sm border-b border-[#E2DDD3]">
+    <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] bg-[#F8FAFC]/95 backdrop-blur-sm border-b border-[#E2E8F0]">
       {/* Strict 3-Zone Top Bar Contract: Brand | 4 Single-Line Links | 1 Primary Action */}
       <div className="max-w-[75rem] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 sm:gap-8">
         <button
           type="button"
           onClick={() => onSelectStage('welcome')}
-          className="font-display text-lg sm:text-xl font-semibold tracking-tight text-[#1C1917] whitespace-nowrap shrink-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] rounded-sm"
+          className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#DC2626] whitespace-nowrap shrink-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] rounded-sm"
         >
           14th Ward Baseball
         </button>
@@ -53,15 +53,15 @@ export function TopBar({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectStage(item.id)}
-                className={`relative py-2 whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] rounded-sm ${
+                className={`relative py-2 whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] rounded-sm ${
                   active
-                    ? 'text-[#14532D] font-semibold'
-                    : 'text-[#475569] hover:text-[#1C1917]'
+                    ? 'text-[#4F46E5] font-semibold'
+                    : 'text-[#475569] hover:text-[#334155]'
                 }`}
               >
                 {item.label}
                 {active && (
-                  <span className="absolute inset-x-0 -bottom-[17px] h-[2px] bg-[#14532D]" />
+                  <span className="absolute inset-x-0 -bottom-[17px] h-[2px] bg-[#4F46E5]" />
                 )}
               </button>
             );
@@ -72,10 +72,10 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenAuth}
-            className={`px-4 py-2 min-h-[40px] text-sm font-medium rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 max-w-[200px] truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#14532D] ${
+            className={`px-4 py-2 min-h-[40px] text-sm font-medium rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 max-w-[200px] truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#4F46E5] ${
               isFacilitator
                 ? 'bg-[#1E293B] text-[#F8FAFC] hover:bg-[#0F172A]'
-                : 'bg-[#14532D] text-white hover:bg-[#166534]'
+                : 'bg-[#4F46E5] text-white hover:bg-[#4338CA]'
             }`}
           >
             {actionLabel}
@@ -86,7 +86,7 @@ export function TopBar({
       {/* Compact Mobile Stage Nav (kept ultra-slim to respect 15% mobile sticky cap) */}
       <nav
         aria-label="Workshop exercises mobile"
-        className="flex md:hidden items-center justify-between border-t border-[#E2DDD3]/80 px-2 bg-[#FBF9F5]"
+        className="flex md:hidden items-center justify-between border-t border-[#E2E8F0]/80 px-2 bg-[#F8FAFC]"
       >
         {NAV_ITEMS.map((item) => {
           const active = stage === item.id;
@@ -97,8 +97,8 @@ export function TopBar({
               onClick={() => onSelectStage(item.id)}
               className={`flex-1 py-2.5 px-1 text-xs font-medium text-center whitespace-nowrap transition-colors ${
                 active
-                  ? 'text-[#14532D] font-semibold border-b-2 border-[#14532D]'
-                  : 'text-[#6B655D]'
+                  ? 'text-[#4F46E5] font-semibold border-b-2 border-[#4F46E5]'
+                  : 'text-[#64748B]'
               }`}
             >
               {item.shortLabel}

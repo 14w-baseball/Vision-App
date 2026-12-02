@@ -72,16 +72,16 @@ export function FacilitatorAuthModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C1917]/50 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#334155]/50 backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="facilitator-modal-title"
     >
-      <div className="w-full max-w-md bg-[#FBF9F5] border border-[#E2DDD3] rounded-lg shadow-xl overflow-hidden">
-        <div className="px-6 py-4 bg-white border-b border-[#E2DDD3] flex items-center justify-between">
+      <div className="w-full max-w-md bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg shadow-xl overflow-hidden">
+        <div className="px-6 py-4 bg-white border-b border-[#E2E8F0] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#14532D]" />
-            <h2 id="facilitator-modal-title" className="font-display text-lg font-medium text-[#1C1917]">
+            <ShieldCheck className="w-4 h-4 text-[#4F46E5]" />
+            <h2 id="facilitator-modal-title" className="font-display text-lg font-medium text-[#334155]">
               {isFacilitator
                 ? 'Facilitator Session Active'
                 : isFirstRunSetup
@@ -93,7 +93,7 @@ export function FacilitatorAuthModal({
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="p-1.5 text-[#6B655D] hover:text-[#1C1917] rounded"
+            className="p-1.5 text-[#64748B] hover:text-[#334155] rounded"
           >
             <X className="w-4 h-4" />
           </button>
@@ -108,15 +108,15 @@ export function FacilitatorAuthModal({
                 Mode, rehearse in Local Demo Mode, and reset the session.
               </p>
               {currentMember && (
-                <div className="text-xs text-[#6B655D] border-t border-[#E2DDD3] pt-3">
-                  Participating as: <span className="font-medium text-[#1C1917]">{currentMember.name}</span>
+                <div className="text-xs text-[#64748B] border-t border-[#E2E8F0] pt-3">
+                  Participating as: <span className="font-medium text-[#334155]">{currentMember.name}</span>
                 </div>
               )}
               <div className="flex items-center justify-end gap-3 pt-2">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 min-h-[40px] text-sm font-medium text-[#475569] hover:text-[#1C1917]"
+                  className="px-4 py-2 min-h-[40px] text-sm font-medium text-[#475569] hover:text-[#334155]"
                 >
                   Done
                 </button>
@@ -155,7 +155,7 @@ export function FacilitatorAuthModal({
                   value={passcode}
                   onChange={(e) => setPasscode(e.target.value)}
                   placeholder="Enter passcode"
-                  className="w-full min-h-[44px] px-3 py-2 text-sm bg-white border border-[#D6D0C4] rounded-md text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#14532D]"
+                  className="w-full min-h-[44px] px-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-md text-[#334155] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
                 />
               </div>
 
@@ -174,13 +174,13 @@ export function FacilitatorAuthModal({
                     value={confirmPasscode}
                     onChange={(e) => setConfirmPasscode(e.target.value)}
                     placeholder="Re-enter passcode"
-                    className="w-full min-h-[44px] px-3 py-2 text-sm bg-white border border-[#D6D0C4] rounded-md text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#14532D]"
+                    className="w-full min-h-[44px] px-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-md text-[#334155] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
                   />
                 </div>
               )}
 
               {error && (
-                <p role="alert" className="text-xs font-medium text-[#991B1B]">
+                <p role="alert" className="text-xs font-medium text-[#DC2626]">
                   {error}
                 </p>
               )}
@@ -189,7 +189,7 @@ export function FacilitatorAuthModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 min-h-[40px] text-sm font-medium text-[#6B655D] hover:text-[#1C1917]"
+                  className="px-4 py-2 min-h-[40px] text-sm font-medium text-[#64748B] hover:text-[#334155]"
                 >
                   Cancel
                 </button>

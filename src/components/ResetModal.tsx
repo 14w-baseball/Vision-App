@@ -37,16 +37,16 @@ export function ResetModal({ open, demoMode, onClose, onConfirmReset }: ResetMod
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C1917]/50 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#334155]/50 backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="reset-modal-title"
     >
-      <div className="w-full max-w-md bg-[#FBF9F5] border border-[#E2DDD3] rounded-lg shadow-xl overflow-hidden">
-        <div className="px-6 py-4 bg-white border-b border-[#E2DDD3] flex items-center justify-between">
-          <div className="flex items-center gap-2 text-[#991B1B]">
+      <div className="w-full max-w-md bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg shadow-xl overflow-hidden">
+        <div className="px-6 py-4 bg-white border-b border-[#E2E8F0] flex items-center justify-between">
+          <div className="flex items-center gap-2 text-[#DC2626]">
             <AlertTriangle className="w-4 h-4" />
-            <h2 id="reset-modal-title" className="font-display text-lg font-medium text-[#1C1917]">
+            <h2 id="reset-modal-title" className="font-display text-lg font-medium text-[#334155]">
               {demoMode ? 'Reset Local Demo Data' : 'Reset Live Workshop Session'}
             </h2>
           </div>
@@ -54,7 +54,7 @@ export function ResetModal({ open, demoMode, onClose, onConfirmReset }: ResetMod
             type="button"
             onClick={handleClose}
             aria-label="Close dialog"
-            className="p-1.5 text-[#6B655D] hover:text-[#1C1917] rounded"
+            className="p-1.5 text-[#64748B] hover:text-[#334155] rounded"
           >
             <X className="w-4 h-4" />
           </button>
@@ -72,14 +72,14 @@ export function ResetModal({ open, demoMode, onClose, onConfirmReset }: ResetMod
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="px-4 py-2 min-h-[40px] text-sm font-medium text-[#6B655D] hover:text-[#1C1917]"
+                  className="px-4 py-2 min-h-[40px] text-sm font-medium text-[#64748B] hover:text-[#334155]"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="px-4 py-2 min-h-[40px] text-sm font-medium bg-[#991B1B] hover:bg-[#7F1D1D] text-white rounded-md"
+                  className="px-4 py-2 min-h-[40px] text-sm font-medium bg-[#DC2626] hover:bg-[#B91C1C] text-white rounded-md"
                 >
                   Continue to Final Step
                 </button>
@@ -87,7 +87,7 @@ export function ResetModal({ open, demoMode, onClose, onConfirmReset }: ResetMod
             </>
           ) : (
             <>
-              <p className="text-sm text-[#1C1917]">
+              <p className="text-sm text-[#334155]">
                 Step 2 of 2: Type <span className="font-mono font-semibold">RESET</span> below to
                 confirm wiping all session data.
               </p>
@@ -97,10 +97,10 @@ export function ResetModal({ open, demoMode, onClose, onConfirmReset }: ResetMod
                 value={typed}
                 onChange={(e) => setTyped(e.target.value)}
                 placeholder="Type RESET"
-                className="w-full min-h-[44px] px-3 py-2 text-sm font-mono bg-white border border-[#D6D0C4] rounded-md text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#991B1B]"
+                className="w-full min-h-[44px] px-3 py-2 text-sm font-mono bg-white border border-[#CBD5E1] rounded-md text-[#334155] focus:outline-none focus:ring-2 focus:ring-[#DC2626]"
               />
               {error && (
-                <p role="alert" className="text-xs font-medium text-[#991B1B]">
+                <p role="alert" className="text-xs font-medium text-[#DC2626]">
                   {error}
                 </p>
               )}
@@ -108,7 +108,7 @@ export function ResetModal({ open, demoMode, onClose, onConfirmReset }: ResetMod
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="px-4 py-2 min-h-[40px] text-sm font-medium text-[#6B655D] hover:text-[#1C1917]"
+                  className="px-4 py-2 min-h-[40px] text-sm font-medium text-[#64748B] hover:text-[#334155]"
                 >
                   Back
                 </button>
@@ -116,7 +116,7 @@ export function ResetModal({ open, demoMode, onClose, onConfirmReset }: ResetMod
                   type="button"
                   disabled={typed.trim() !== 'RESET' || resetting}
                   onClick={handleReset}
-                  className="px-4 py-2 min-h-[40px] text-sm font-medium bg-[#991B1B] hover:bg-[#7F1D1D] disabled:opacity-40 text-white rounded-md"
+                  className="px-4 py-2 min-h-[40px] text-sm font-medium bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-40 text-white rounded-md"
                 >
                   {resetting ? 'Resetting…' : 'Wipe & Start Fresh'}
                 </button>

@@ -36,7 +36,7 @@ const COLUMNS: Array<{
     question: 'What’s working well that we must protect and not lose?',
     types: ['rose'],
     head: 'bg-[#FFF1F2]',
-    ink: 'text-[#9F1239]',
+    ink: 'text-[#E11D48]',
   },
   {
     id: 'thorn',
@@ -45,7 +45,7 @@ const COLUMNS: Array<{
     question: 'What’s draining energy or no longer serving us?',
     types: ['thorn_fix', 'thorn_stop'],
     head: 'bg-[#FFFBEB]',
-    ink: 'text-[#92400E]',
+    ink: 'text-[#D97706]',
   },
   {
     id: 'bud',
@@ -53,8 +53,8 @@ const COLUMNS: Array<{
     name: 'Bud',
     question: 'What new idea could bloom into something big for 14th Ward?',
     types: ['bud'],
-    head: 'bg-[#F0FDF4]',
-    ink: 'text-[#166534]',
+    head: 'bg-[#ECFDF5]',
+    ink: 'text-[#059669]',
   },
 ];
 
@@ -65,9 +65,9 @@ const PHASE_LABEL: Record<RtbPhase, string> = {
 };
 
 const primaryBtn =
-  'px-4 py-2.5 min-h-[44px] bg-[#14532D] hover:bg-[#166534] disabled:opacity-50 text-white text-sm font-medium rounded-md transition-colors whitespace-nowrap';
+  'px-4 py-2.5 min-h-[44px] bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-50 text-white text-sm font-medium rounded-md transition-colors whitespace-nowrap';
 const ghostBtn =
-  'px-4 py-2.5 min-h-[44px] bg-white border border-[#D6D0C4] hover:bg-[#F3EFE8] disabled:opacity-50 text-[#1C1917] text-sm font-medium rounded-md transition-colors whitespace-nowrap';
+  'px-4 py-2.5 min-h-[44px] bg-white border border-[#CBD5E1] hover:bg-[#F1F5F9] disabled:opacity-50 text-[#334155] text-sm font-medium rounded-md transition-colors whitespace-nowrap';
 
 /** "I want to fix <b>rainouts</b> by <b>one calendar</b>" */
 export function CardSentence({ type, part1, part2 }: { type: RtbType; part1: string; part2: string }) {
@@ -91,7 +91,7 @@ export function TypeTag({ type }: { type: RtbType }) {
   return (
     <span
       className={`mr-1.5 align-[1px] text-[10px] font-bold tracking-wide px-1.5 py-0.5 rounded ${
-        tag === 'STOP' ? 'bg-[#FEE2E2] text-[#991B1B]' : 'bg-[#FEF3C7] text-[#92400E]'
+        tag === 'STOP' ? 'bg-[#FEE2E2] text-[#DC2626]' : 'bg-[#FEF3C7] text-[#D97706]'
       }`}
     >
       {tag}
@@ -101,13 +101,13 @@ export function TypeTag({ type }: { type: RtbType }) {
 
 function ColumnShell({ col, aside, children }: { col: (typeof COLUMNS)[number]; aside?: ReactNode; children: ReactNode }) {
   return (
-    <section className="bg-white border border-[#E2DDD3] rounded-lg overflow-hidden">
-      <div className={`${col.head} px-4 py-3.5 border-b border-[#E2DDD3]`}>
+    <section className="bg-white border border-[#E2E8F0] rounded-lg overflow-hidden">
+      <div className={`${col.head} px-4 py-3.5 border-b border-[#E2E8F0]`}>
         <div className="flex items-baseline justify-between gap-2">
           <h2 className={`text-lg font-semibold ${col.ink}`}>
             {col.emoji} {col.name}
           </h2>
-          {aside && <span className="text-xs font-mono tabular-nums text-[#6B655D]">{aside}</span>}
+          {aside && <span className="text-xs font-mono tabular-nums text-[#64748B]">{aside}</span>}
         </div>
         <p className="mt-1 text-[13px] sm:text-sm text-[#475569] leading-snug">{col.question}</p>
       </div>
@@ -160,14 +160,14 @@ function CardForm({
   };
 
   const field =
-    'w-full min-w-0 min-h-[44px] px-3 py-2 text-sm bg-[#FBF9F5] border border-[#D6D0C4] rounded-md text-[#1C1917] placeholder:text-[#9C958B] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D]';
-  const label = 'block text-[13px] sm:text-sm font-semibold text-[#1C1917]';
+    'w-full min-w-0 min-h-[44px] px-3 py-2 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md text-[#334155] placeholder:text-[#94A3B8] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5]';
+  const label = 'block text-[13px] sm:text-sm font-semibold text-[#334155]';
   const id = `card-${type}`;
   const postButton = (
     <button
       type="submit"
       disabled={disabled || busy || (saved !== undefined && !dirty)}
-      className="shrink-0 px-3.5 min-h-[44px] bg-[#14532D] hover:bg-[#166534] disabled:opacity-50 text-white text-xs font-semibold rounded-md"
+      className="shrink-0 px-3.5 min-h-[44px] bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-50 text-white text-xs font-semibold rounded-md"
     >
       {busy ? 'Saving…' : saved ? 'Update' : 'Post'}
     </button>
@@ -189,7 +189,7 @@ function CardForm({
   return (
     <form
       onSubmit={submit}
-      className="space-y-1.5 border-t border-[#E2DDD3] pt-3 first:border-t-0 first:pt-0"
+      className="space-y-1.5 border-t border-[#E2E8F0] pt-3 first:border-t-0 first:pt-0"
     >
       <div className="flex items-baseline justify-between gap-2">
         <label htmlFor={`${id}-1`} className={label}>
@@ -198,7 +198,7 @@ function CardForm({
         {saved && (
           <span className="flex items-center gap-2 text-xs">
             {!dirty && (
-              <span className="inline-flex items-center gap-1 font-medium text-[#14532D]">
+              <span className="inline-flex items-center gap-1 font-medium text-[#4F46E5]">
                 <Check className="w-3.5 h-3.5" /> Posted
               </span>
             )}
@@ -206,7 +206,7 @@ function CardForm({
               type="button"
               onClick={remove}
               disabled={disabled || busy}
-              className="font-medium text-[#6B655D] hover:text-[#991B1B]"
+              className="font-medium text-[#64748B] hover:text-[#DC2626]"
             >
               Delete
             </button>
@@ -240,7 +240,7 @@ function CardForm({
         </div>
       )}
       {error && (
-        <p role="alert" className="text-xs font-medium text-[#991B1B]">
+        <p role="alert" className="text-xs font-medium text-[#DC2626]">
           {error}
         </p>
       )}
@@ -294,11 +294,11 @@ function PostBoard({
       </div>
       <div className="flex flex-wrap items-center justify-end gap-3">
         {error && (
-          <p role="alert" className="text-sm font-medium text-[#991B1B]">
+          <p role="alert" className="text-sm font-medium text-[#DC2626]">
             {error}
           </p>
         )}
-        <span className="text-xs text-[#6B655D]">
+        <span className="text-xs text-[#64748B]">
           {rtb.myDone ? 'Marked done. You can still edit until voting opens.' : 'Only you see your cards until voting opens.'}
         </span>
         <button
@@ -330,7 +330,7 @@ function VoteList({
   const full = picked.length >= meta.picks;
   return (
     <div className="space-y-2">
-      {cards.length === 0 && <p className="text-xs text-[#6B655D] px-1">No cards here.</p>}
+      {cards.length === 0 && <p className="text-xs text-[#64748B] px-1">No cards here.</p>}
       {cards.map((card) => {
         const on = picked.includes(card.id);
         const blocked = card.isOwn || (!on && full && meta.picks > 1);
@@ -343,25 +343,25 @@ function VoteList({
             aria-pressed={on}
             className={`w-full text-left flex gap-3 items-start p-3 rounded-lg border-[1.5px] transition-colors ${
               on
-                ? 'border-[#14532D] bg-[#F0FDF4]'
+                ? 'border-[#4F46E5] bg-[#ECFDF5]'
                 : card.isOwn
-                  ? 'border-[#E2DDD3] bg-white opacity-55 cursor-not-allowed'
+                  ? 'border-[#E2E8F0] bg-white opacity-55 cursor-not-allowed'
                   : blocked
-                    ? 'border-[#E2DDD3] bg-white opacity-60'
-                    : 'border-[#E2DDD3] bg-white hover:border-[#9C958B]'
+                    ? 'border-[#E2E8F0] bg-white opacity-60'
+                    : 'border-[#E2E8F0] bg-white hover:border-[#94A3B8]'
             }`}
           >
             <span
               className={`mt-0.5 w-6 h-6 shrink-0 rounded-md border-2 flex items-center justify-center ${
-                on ? 'bg-[#14532D] border-[#14532D] text-white' : 'border-[#D6D0C4]'
+                on ? 'bg-[#4F46E5] border-[#4F46E5] text-white' : 'border-[#CBD5E1]'
               }`}
             >
               {on && <Check className="w-4 h-4" />}
             </span>
-            <span className="text-sm leading-snug text-[#1C1917]">
+            <span className="text-sm leading-snug text-[#334155]">
               <TypeTag type={type} />
               <CardSentence type={card.type} part1={card.part1} part2={card.part2} />
-              {card.isOwn && <span className="block text-[11px] text-[#6B655D] mt-0.5">Your card</span>}
+              {card.isOwn && <span className="block text-[11px] text-[#64748B] mt-0.5">Your card</span>}
             </span>
           </button>
         );
@@ -403,13 +403,13 @@ function VoteBoard({ state, onSubmitVote }: { state: ClientWorkshopState; onSubm
   return (
     <div className="space-y-4">
       <p className="text-sm text-[#475569] max-w-3xl">
-        Pick up to <strong className="text-[#1C1917]">2 Roses</strong>, <strong className="text-[#1C1917]">2 Buds</strong>, and
-        in Thorn <strong className="text-[#1C1917]">1 Fix + 1 Stop</strong>. Tap again to unpick. You can’t vote for your own
+        Pick up to <strong className="text-[#334155]">2 Roses</strong>, <strong className="text-[#334155]">2 Buds</strong>, and
+        in Thorn <strong className="text-[#334155]">1 Fix + 1 Stop</strong>. Tap again to unpick. You can’t vote for your own
         cards.
       </p>
 
       {/* Phone: one column at a time */}
-      <div className="md:hidden grid grid-cols-3 border border-[#E2DDD3] rounded-lg overflow-hidden bg-white" role="tablist">
+      <div className="md:hidden grid grid-cols-3 border border-[#E2E8F0] rounded-lg overflow-hidden bg-white" role="tablist">
         {COLUMNS.map((col) => {
           const done = colLimit(col) > 0 && colPicked(col) >= colLimit(col);
           return (
@@ -419,7 +419,7 @@ function VoteBoard({ state, onSubmitVote }: { state: ClientWorkshopState; onSubm
               role="tab"
               aria-selected={tab === col.id}
               onClick={() => setTab(col.id)}
-              className={`py-2.5 text-sm font-medium ${tab === col.id ? `${col.head} ${col.ink}` : 'text-[#6B655D]'}`}
+              className={`py-2.5 text-sm font-medium ${tab === col.id ? `${col.head} ${col.ink}` : 'text-[#64748B]'}`}
             >
               {col.emoji} {col.name}
               <span className="block text-[11px] font-mono tabular-nums">
@@ -442,7 +442,7 @@ function VoteBoard({ state, onSubmitVote }: { state: ClientWorkshopState; onSubm
                         <TypeTag type={type} />
                         pick {limitOf(type)}
                       </span>
-                      <span className="text-[11px] font-mono tabular-nums text-[#6B655D]">
+                      <span className="text-[11px] font-mono tabular-nums text-[#64748B]">
                         {picks[type].length} of {limitOf(type)}
                       </span>
                     </div>
@@ -459,11 +459,11 @@ function VoteBoard({ state, onSubmitVote }: { state: ClientWorkshopState; onSubm
 
       <div className="flex flex-wrap items-center justify-end gap-3">
         {error && (
-          <p role="alert" className="text-sm font-medium text-[#991B1B]">
+          <p role="alert" className="text-sm font-medium text-[#DC2626]">
             {error}
           </p>
         )}
-        <span className="text-xs text-[#6B655D]">You can change your picks until you submit.</span>
+        <span className="text-xs text-[#64748B]">You can change your picks until you submit.</span>
         <button type="button" onClick={submit} disabled={busy} className={primaryBtn}>
           {busy ? 'Submitting…' : 'Submit my votes'}
         </button>
@@ -474,25 +474,25 @@ function VoteBoard({ state, onSubmitVote }: { state: ClientWorkshopState; onSubm
 
 function ResultRows({ cards }: { cards: RtbResultCard[] }) {
   const max = Math.max(1, ...cards.map((c) => c.votes));
-  if (cards.length === 0) return <p className="text-xs text-[#6B655D] px-1">No cards.</p>;
+  if (cards.length === 0) return <p className="text-xs text-[#64748B] px-1">No cards.</p>;
   return (
-    <div className="divide-y divide-[#E2DDD3] -mx-3.5 -my-3.5">
+    <div className="divide-y divide-[#E2E8F0] -mx-3.5 -my-3.5">
       {cards.map((c) => (
         <div
           key={c.id}
-          className={`flex items-center gap-3 px-3.5 py-2.5 ${c.isPriority ? 'bg-[#F0FDF4]' : c.votes === 0 ? 'opacity-55' : ''}`}
+          className={`flex items-center gap-3 px-3.5 py-2.5 ${c.isPriority ? 'bg-[#ECFDF5]' : c.votes === 0 ? 'opacity-55' : ''}`}
         >
-          <p className={`flex-1 text-sm leading-snug ${c.isPriority ? 'text-[#1C1917]' : 'text-[#475569]'}`}>
+          <p className={`flex-1 text-sm leading-snug ${c.isPriority ? 'text-[#334155]' : 'text-[#475569]'}`}>
             <TypeTag type={c.type} />
             <CardSentence type={c.type} part1={c.part1} part2={c.part2} />
             {c.isPriority && (
-              <span className="ml-1.5 inline-block align-[1px] text-[10px] font-bold text-white bg-[#14532D] rounded-full px-2 py-0.5 whitespace-nowrap">
+              <span className="ml-1.5 inline-block align-[1px] text-[10px] font-bold text-white bg-[#4F46E5] rounded-full px-2 py-0.5 whitespace-nowrap">
                 ✓ Priority option
               </span>
             )}
           </p>
-          <div className="w-16 h-1.5 bg-[#F3EFE8] rounded overflow-hidden shrink-0">
-            <div className="h-full bg-[#14532D]" style={{ width: `${(100 * c.votes) / max}%` }} />
+          <div className="w-16 h-1.5 bg-[#F1F5F9] rounded overflow-hidden shrink-0">
+            <div className="h-full bg-[#4F46E5]" style={{ width: `${(100 * c.votes) / max}%` }} />
           </div>
           <span className="w-6 text-right font-mono text-sm font-semibold tabular-nums">{c.votes}</span>
         </div>
@@ -519,10 +519,10 @@ function ResultsBoard({ state }: { state: ClientWorkshopState }) {
 
 function StatusCard({ title, body }: { title: string; body: string }) {
   return (
-    <div className="p-6 sm:p-8 bg-white border border-[#E2DDD3] rounded-lg flex items-start gap-3">
-      <Check className="w-6 h-6 mt-0.5 shrink-0 text-[#14532D]" />
+    <div className="p-6 sm:p-8 bg-white border border-[#E2E8F0] rounded-lg flex items-start gap-3">
+      <Check className="w-6 h-6 mt-0.5 shrink-0 text-[#4F46E5]" />
       <div>
-        <p className="font-display text-xl text-[#1C1917]">{title}</p>
+        <p className="font-display text-xl text-[#334155]">{title}</p>
         <p className="mt-1 text-sm text-[#475569]">{body}</p>
       </div>
     </div>
@@ -631,14 +631,14 @@ export function IdeasView({
       <header className="space-y-3">
         <span
           className={`inline-block text-xs font-semibold px-2.5 py-1 rounded-full ${
-            rtb.phase === 'vote' ? 'bg-[#DCFCE7] text-[#166534]' : 'bg-[#F3EFE8] text-[#475569]'
+            rtb.phase === 'vote' ? 'bg-[#D1FAE5] text-[#059669]' : 'bg-[#F1F5F9] text-[#475569]'
           }`}
         >
           {PHASE_LABEL[rtb.phase]}
         </span>
-        <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#1C1917]">Rose / Thorn / Bud</h1>
+        <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">Rose / Thorn / Bud</h1>
         {rtb.phase === 'post' && (
-          <div className="text-sm sm:text-base leading-relaxed text-[#1C1917] max-w-3xl space-y-1">
+          <div className="text-sm sm:text-base leading-relaxed text-[#334155] max-w-3xl space-y-1">
             <p>To shape the future of 14th Ward, share your candid take:</p>
             <ul className="space-y-0.5">
               <li>

@@ -69,21 +69,21 @@ export function ConfigModal({ open, onClose, config, onSave }: ConfigModalProps)
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C1917]/50 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#334155]/50 backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="config-modal-title"
     >
-      <div className="w-full max-w-3xl max-h-[90vh] flex flex-col bg-[#FBF9F5] border border-[#E2DDD3] rounded-lg shadow-xl overflow-hidden">
-        <div className="px-6 py-4 bg-white border-b border-[#E2DDD3] flex items-center justify-between">
-          <h2 id="config-modal-title" className="font-display text-lg font-medium text-[#1C1917]">
+      <div className="w-full max-w-3xl max-h-[90vh] flex flex-col bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg shadow-xl overflow-hidden">
+        <div className="px-6 py-4 bg-white border-b border-[#E2E8F0] flex items-center justify-between">
+          <h2 id="config-modal-title" className="font-display text-lg font-medium text-[#334155]">
             Edit Vision, Mission &amp; Pillars
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="p-1.5 text-[#6B655D] hover:text-[#1C1917] rounded"
+            className="p-1.5 text-[#64748B] hover:text-[#334155] rounded"
           >
             <X className="w-4 h-4" />
           </button>
@@ -100,7 +100,7 @@ export function ConfigModal({ open, onClose, config, onSave }: ConfigModalProps)
                 required
                 value={vision}
                 onChange={(e) => setVision(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-white border border-[#D6D0C4] rounded-md text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#14532D]"
+                className="w-full px-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-md text-[#334155] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
               />
             </div>
 
@@ -113,14 +113,14 @@ export function ConfigModal({ open, onClose, config, onSave }: ConfigModalProps)
                 required
                 value={mission}
                 onChange={(e) => setMission(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-white border border-[#D6D0C4] rounded-md text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#14532D]"
+                className="w-full px-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-md text-[#334155] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
               />
             </div>
           </div>
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-[#1C1917]">
+              <h3 className="text-sm font-semibold text-[#334155]">
                 Workshop Pillars ({pillars.length})
               </h3>
               <div className="flex items-center gap-3">
@@ -131,7 +131,7 @@ export function ConfigModal({ open, onClose, config, onSave }: ConfigModalProps)
                     setMission(DEFAULT_CONFIG.mission);
                     setPillars(DEFAULT_CONFIG.pillars.map((p) => ({ ...p })));
                   }}
-                  className="text-xs font-medium text-[#6B655D] hover:text-[#1C1917] underline underline-offset-4"
+                  className="text-xs font-medium text-[#64748B] hover:text-[#334155] underline underline-offset-4"
                 >
                   Restore 14th Ward defaults
                 </button>
@@ -139,7 +139,7 @@ export function ConfigModal({ open, onClose, config, onSave }: ConfigModalProps)
                   type="button"
                   onClick={addPillar}
                   disabled={pillars.length >= 10}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-white border border-[#D6D0C4] rounded-md text-[#1C1917] hover:bg-[#F3EFE8] disabled:opacity-50"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-white border border-[#CBD5E1] rounded-md text-[#334155] hover:bg-[#F1F5F9] disabled:opacity-50"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Add Pillar
@@ -151,10 +151,10 @@ export function ConfigModal({ open, onClose, config, onSave }: ConfigModalProps)
               {pillars.map((p, idx) => (
                 <div
                   key={idx}
-                  className="p-4 bg-white border border-[#E2DDD3] rounded-md grid grid-cols-1 sm:grid-cols-12 gap-3 items-start"
+                  className="p-4 bg-white border border-[#E2E8F0] rounded-md grid grid-cols-1 sm:grid-cols-12 gap-3 items-start"
                 >
                   <div className="sm:col-span-5">
-                    <label className="block text-xs text-[#6B655D] mb-1">
+                    <label className="block text-xs text-[#64748B] mb-1">
                       Pillar {idx + 1} Name
                     </label>
                     <input
@@ -162,25 +162,25 @@ export function ConfigModal({ open, onClose, config, onSave }: ConfigModalProps)
                       required
                       value={p.name}
                       onChange={(e) => updatePillar(idx, 'name', e.target.value)}
-                      className="w-full px-2.5 py-2 text-sm bg-[#FBF9F5] border border-[#D6D0C4] rounded text-[#1C1917]"
+                      className="w-full px-2.5 py-2 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded text-[#334155]"
                     />
                   </div>
                   <div className="sm:col-span-3">
-                    <label className="block text-xs text-[#6B655D] mb-1">Source</label>
+                    <label className="block text-xs text-[#64748B] mb-1">Source</label>
                     <input
                       type="text"
                       value={p.source}
                       onChange={(e) => updatePillar(idx, 'source', e.target.value)}
-                      className="w-full px-2.5 py-2 text-sm bg-[#FBF9F5] border border-[#D6D0C4] rounded text-[#1C1917]"
+                      className="w-full px-2.5 py-2 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded text-[#334155]"
                     />
                   </div>
                   <div className="sm:col-span-3">
-                    <label className="block text-xs text-[#6B655D] mb-1">Member Hint</label>
+                    <label className="block text-xs text-[#64748B] mb-1">Member Hint</label>
                     <input
                       type="text"
                       value={p.hint}
                       onChange={(e) => updatePillar(idx, 'hint', e.target.value)}
-                      className="w-full px-2.5 py-2 text-sm bg-[#FBF9F5] border border-[#D6D0C4] rounded text-[#1C1917]"
+                      className="w-full px-2.5 py-2 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded text-[#334155]"
                     />
                   </div>
                   <div className="sm:col-span-1 flex sm:justify-end sm:pt-6">
@@ -189,7 +189,7 @@ export function ConfigModal({ open, onClose, config, onSave }: ConfigModalProps)
                       onClick={() => removePillar(idx)}
                       disabled={pillars.length <= 1}
                       aria-label={`Remove pillar ${idx + 1}`}
-                      className="p-2 text-[#6B655D] hover:text-[#991B1B] disabled:opacity-30 rounded"
+                      className="p-2 text-[#64748B] hover:text-[#DC2626] disabled:opacity-30 rounded"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -200,23 +200,23 @@ export function ConfigModal({ open, onClose, config, onSave }: ConfigModalProps)
           </div>
 
           {error && (
-            <p role="alert" className="text-xs font-medium text-[#991B1B]">
+            <p role="alert" className="text-xs font-medium text-[#DC2626]">
               {error}
             </p>
           )}
 
-          <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#E2DDD3]">
+          <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#E2E8F0]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 min-h-[40px] text-sm font-medium text-[#6B655D] hover:text-[#1C1917]"
+              className="px-4 py-2 min-h-[40px] text-sm font-medium text-[#64748B] hover:text-[#334155]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 min-h-[40px] text-sm font-medium bg-[#14532D] hover:bg-[#166534] text-white rounded-md disabled:opacity-60"
+              className="px-4 py-2 min-h-[40px] text-sm font-medium bg-[#4F46E5] hover:bg-[#4338CA] text-white rounded-md disabled:opacity-60"
             >
               {saving ? 'Saving…' : 'Save Changes'}
             </button>

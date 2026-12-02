@@ -8,6 +8,7 @@ import { PrioritiesView } from './components/PrioritiesView.tsx';
 import { FacilitatorAuthModal } from './components/FacilitatorAuthModal.tsx';
 import { ConfigModal } from './components/ConfigModal.tsx';
 import { ResetModal } from './components/ResetModal.tsx';
+import { LoadingScreen } from './components/LoadingScreen.tsx';
 import { useWorkshop } from './hooks/useWorkshop.ts';
 import type { WorkshopStage } from './shared/types.ts';
 
@@ -27,12 +28,14 @@ export default function App() {
     if (workshop.currentMember) setStage('ex1');
   }, [workshop.loading, workshop.currentMember]);
 
+  if (workshop.loading) return <LoadingScreen />;
+
   const showJoinNotice =
     !workshop.currentMember && !workshop.demoMode && !workshop.projectorMode;
 
   return (
     <div
-      className={`min-h-screen flex flex-col bg-[#FBF9F5] text-[#1C1917] ${
+      className={`min-h-screen flex flex-col bg-[#F8FAFC] text-[#334155] ${
         workshop.projectorMode ? 'projector-scale' : ''
       }`}
     >
@@ -58,7 +61,7 @@ export default function App() {
         />
       )}
 
-      {stage === 'welcome' && !workshop.loading ? (
+      {stage === 'welcome' ? (
         <div className="flex-1">
           <JoinBanner
             currentMember={workshop.currentMember}
@@ -72,24 +75,19 @@ export default function App() {
         </div>
       ) : (
         <main className="flex-1 max-w-[75rem] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
-          {!workshop.loading && showJoinNotice && (
-            <div className="mb-6 p-4 bg-[#F3EFE8] border border-[#E2DDD3] rounded-lg text-sm text-[#475569] flex flex-wrap items-center justify-between gap-3">
+          {showJoinNotice && (
+            <div className="mb-6 p-4 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg text-sm text-[#475569] flex flex-wrap items-center justify-between gap-3">
               <span>You haven't joined the session yet.</span>
               <button
                 type="button"
                 onClick={() => setStage('welcome')}
-                className="px-3 py-2 min-h-[40px] text-xs font-medium text-white bg-[#14532D] hover:bg-[#166534] rounded-md whitespace-nowrap"
+                className="px-3 py-2 min-h-[40px] text-xs font-medium text-white bg-[#4F46E5] hover:bg-[#4338CA] rounded-md whitespace-nowrap"
               >
                 Go to Visioning to join
               </button>
             </div>
           )}
-          {workshop.loading ? (
-            <div className="space-y-4 py-8">
-              <div className="h-8 w-64 bg-[#E2DDD3]/60 rounded animate-pulse" />
-              <div className="h-40 w-full bg-white border border-[#E2DDD3] rounded-lg animate-pulse" />
-            </div>
-          ) : stage === 'ex1' ? (
+          {stage === 'ex1' ? (
             <Exercise1View
               state={workshop.state}
               currentMember={workshop.currentMember}
@@ -129,7 +127,7 @@ export default function App() {
       )}
 
       {stage !== 'welcome' && (
-        <footer className="hidden sm:block border-t border-[#E2DDD3] py-6 px-4 sm:px-6 text-xs text-[#6B655D]">
+        <footer className="hidden sm:block border-t border-[#E2E8F0] py-6 px-4 sm:px-6 text-xs text-[#64748B]">
           <div className="max-w-[75rem] mx-auto flex flex-wrap items-center justify-between gap-3">
             <span>14th Ward Youth Baseball Association · Board Visioning &amp; Strategy Workshop</span>
             <span>T-Ball through Super Colt · Volunteer-Run Community Baseball</span>

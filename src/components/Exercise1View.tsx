@@ -91,10 +91,10 @@ export function Exercise1View({
     <div className="space-y-8 sm:space-y-10">
       {/* Title, instructions, Vision and Mission read as one block */}
       <header className="space-y-4">
-        <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#1C1917]">Ward Up!</h1>
+        <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">Ward Up!</h1>
         {!submitted && !projectorMode && (
           <>
-            <p className="text-sm sm:text-base font-normal leading-relaxed text-[#1C1917] max-w-3xl">
+            <p className="text-sm sm:text-base font-normal leading-relaxed text-[#334155] max-w-3xl">
               {EXERCISE_1_PROMPT}
             </p>
             <section aria-label="Vision and Mission" className="space-y-4 max-w-3xl">
@@ -103,10 +103,10 @@ export function Exercise1View({
                 { label: '14th Ward Mission', text: state.config.mission },
               ].map((item) => (
                 <div key={item.label} className="space-y-1.5">
-                  <h2 className="inline-block text-xs sm:text-sm font-medium text-[#14532D] bg-[#14532D]/10 border border-[#14532D]/25 rounded-full px-3 py-1">
+                  <h2 className="inline-block text-xs sm:text-sm font-medium text-[#4F46E5] bg-[#4F46E5]/10 border border-[#4F46E5]/25 rounded-full px-3 py-1">
                     {item.label}
                   </h2>
-                  <p className="text-sm sm:text-base font-normal leading-relaxed text-[#1C1917]">
+                  <p className="text-sm sm:text-base font-normal leading-relaxed text-[#334155]">
                     “{item.text}”
                   </p>
                 </div>
@@ -118,10 +118,10 @@ export function Exercise1View({
 
       {/* Once a member submits, they're done with this page. */}
       {submitted && !projectorMode && (
-        <div className="p-6 sm:p-8 bg-white border border-[#E2DDD3] rounded-lg flex items-start gap-3">
-          <Check className="w-6 h-6 mt-0.5 shrink-0 text-[#14532D]" />
+        <div className="p-6 sm:p-8 bg-white border border-[#E2E8F0] rounded-lg flex items-start gap-3">
+          <Check className="w-6 h-6 mt-0.5 shrink-0 text-[#4F46E5]" />
           <div>
-            <p className="font-display text-xl text-[#1C1917]">Your words are in. Thank you!</p>
+            <p className="font-display text-xl text-[#334155]">Your words are in. Thank you!</p>
             <p className="mt-1 text-sm text-[#475569]">
               You're done with this page. Look up at the main screen as we review the board's
               words together.
@@ -135,16 +135,16 @@ export function Exercise1View({
 
           <section aria-label="Enter 3 words per pillar" className="space-y-4">
             {!currentMember && (
-              <div className="p-4 bg-[#F3EFE8] border border-[#E2DDD3] rounded-lg text-sm text-[#475569]">
+              <div className="p-4 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg text-sm text-[#475569]">
                 Join on the Visioning page to submit your 3 words per pillar.
               </div>
             )}
 
             <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="bg-white border border-[#E2DDD3] rounded-lg overflow-hidden">
+              <div className="bg-white border border-[#E2E8F0] rounded-lg overflow-hidden">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#E2DDD3] bg-[#F3EFE8]/70 text-xs font-semibold text-[#475569]">
+                    <tr className="border-b border-[#E2E8F0] bg-[#F1F5F9]/70 text-xs font-semibold text-[#475569]">
                       <th scope="col" className="py-3.5 px-4 sm:px-6 w-full md:w-[44%]">
                         Vision &amp; Mission Pillar
                       </th>
@@ -153,17 +153,17 @@ export function Exercise1View({
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E2DDD3]">
+                  <tbody className="divide-y divide-[#E2E8F0]">
                     {state.config.pillars.map((pillar, rowIdx) => {
                       const triplet = words[pillar.name] ?? ['', '', ''];
                       return (
                         <tr key={pillar.name} className="align-top">
                           <td className="block md:table-cell pt-4 pb-2 md:py-5 px-4 sm:px-6">
                             <div className="flex items-baseline gap-2">
-                              <span className="font-mono text-xs tabular-nums text-[#6B655D]">
+                              <span className="font-mono text-xs tabular-nums text-[#64748B]">
                                 0{rowIdx + 1}.
                               </span>
-                              <span className="font-display text-base font-medium text-[#1C1917]">
+                              <span className="font-display text-base font-medium text-[#334155]">
                                 {pillar.name}
                               </span>
                             </div>
@@ -187,7 +187,7 @@ export function Exercise1View({
                                   onChange={(e) =>
                                     handleWordChange(pillar.name, slot, e.target.value)
                                   }
-                                  className="w-full min-w-0 min-h-[44px] px-2.5 sm:px-3 py-2 text-sm bg-[#FBF9F5] border border-[#D6D0C4] rounded-md text-[#1C1917] placeholder:text-[#9C958B] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D]"
+                                  className="w-full min-w-0 min-h-[44px] px-2.5 sm:px-3 py-2 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md text-[#334155] placeholder:text-[#94A3B8] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5]"
                                 />
                               ))}
                             </div>
@@ -200,7 +200,7 @@ export function Exercise1View({
               </div>
 
               {submitError && (
-                <p role="alert" className="text-sm font-medium text-[#991B1B]">
+                <p role="alert" className="text-sm font-medium text-[#DC2626]">
                   {submitError}
                 </p>
               )}
@@ -209,7 +209,7 @@ export function Exercise1View({
                 <button
                   type="submit"
                   disabled={!currentMember || submitting}
-                  className="px-5 py-2.5 min-h-[44px] bg-[#14532D] hover:bg-[#166534] disabled:opacity-50 text-white text-sm font-medium rounded-md transition-colors whitespace-nowrap"
+                  className="px-5 py-2.5 min-h-[44px] bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-50 text-white text-sm font-medium rounded-md transition-colors whitespace-nowrap"
                 >
                   {submitting ? 'Saving…' : 'Submit My Words'}
                 </button>

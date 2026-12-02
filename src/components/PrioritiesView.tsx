@@ -18,9 +18,9 @@ interface PrioritiesViewProps {
 }
 
 const GROUPS: Array<{ name: string; emoji: string; types: RtbType[]; border: string; ink: string }> = [
-  { name: 'Keep', emoji: '🌹', types: ['rose'], border: 'border-t-[#9F1239]', ink: 'text-[#9F1239]' },
-  { name: 'Stop / Fix', emoji: '🌵', types: ['thorn_fix', 'thorn_stop'], border: 'border-t-[#92400E]', ink: 'text-[#92400E]' },
-  { name: 'Build', emoji: '🌱', types: ['bud'], border: 'border-t-[#166534]', ink: 'text-[#166534]' },
+  { name: 'Keep', emoji: '🌹', types: ['rose'], border: 'border-t-[#E11D48]', ink: 'text-[#E11D48]' },
+  { name: 'Stop / Fix', emoji: '🌵', types: ['thorn_fix', 'thorn_stop'], border: 'border-t-[#D97706]', ink: 'text-[#D97706]' },
+  { name: 'Build', emoji: '🌱', types: ['bud'], border: 'border-t-[#10B981]', ink: 'text-[#059669]' },
 ];
 
 const ADD_OPTIONS: Array<{ type: RtbType; label: string }> = [
@@ -31,7 +31,7 @@ const ADD_OPTIONS: Array<{ type: RtbType; label: string }> = [
 ];
 
 const smallBtn =
-  'px-2.5 py-1.5 text-xs font-medium border border-[#D6D0C4] rounded-md bg-[#FBF9F5] hover:bg-[#F3EFE8] text-[#475569] disabled:opacity-50';
+  'px-2.5 py-1.5 text-xs font-medium border border-[#CBD5E1] rounded-md bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#475569] disabled:opacity-50';
 
 function votesLabel(item: PriorityItem): string {
   if (item.custom) return 'Added in the room';
@@ -69,18 +69,18 @@ export function PrioritiesView({
   if (!items) {
     return (
       <div className="space-y-8">
-        <header className="border-b border-[#E2DDD3] pb-6">
-          <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#1C1917]">Our 2027 Priorities</h1>
+        <header className="border-b border-[#E2E8F0] pb-6">
+          <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">Our 2027 Priorities</h1>
         </header>
-        <div className="p-8 bg-white border border-[#E2DDD3] rounded-lg text-center space-y-3">
-          <p className="font-display text-lg text-[#1C1917]">Priorities appear when Ideas voting closes</p>
-          <p className="text-sm text-[#6B655D] max-w-lg mx-auto">
+        <div className="p-8 bg-white border border-[#E2E8F0] rounded-lg text-center space-y-3">
+          <p className="font-display text-lg text-[#334155]">Priorities appear when Ideas voting closes</p>
+          <p className="text-sm text-[#64748B] max-w-lg mx-auto">
             The top-voted Rose, Thorn and Bud cards become the board’s 2027 priorities.
           </p>
           <button
             type="button"
             onClick={onGoToIdeas}
-            className="px-4 py-2.5 min-h-[44px] bg-[#14532D] hover:bg-[#166534] text-white text-sm font-medium rounded-md"
+            className="px-4 py-2.5 min-h-[44px] bg-[#4F46E5] hover:bg-[#4338CA] text-white text-sm font-medium rounded-md"
           >
             Go to Ideas
           </button>
@@ -96,8 +96,8 @@ export function PrioritiesView({
 
   return (
     <div className="space-y-10">
-      <header className="space-y-2 border-b border-[#E2DDD3] pb-6">
-        <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#1C1917]">Our 2027 Priorities</h1>
+      <header className="space-y-2 border-b border-[#E2E8F0] pb-6">
+        <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">Our 2027 Priorities</h1>
         <p className="text-sm sm:text-base text-[#475569] max-w-3xl">
           Chosen by the board’s Rose, Thorn &amp; Bud votes. These are the priorities we take into 2027.
         </p>
@@ -129,7 +129,7 @@ export function PrioritiesView({
       )}
 
       {isFacilitator && hints.length > 0 && (
-        <div className="p-3.5 border border-dashed border-[#D6D0C4] bg-[#FFFBEB] rounded-lg text-sm text-[#92400E] space-y-1">
+        <div className="p-3.5 border border-dashed border-[#CBD5E1] bg-[#FFFBEB] rounded-lg text-sm text-[#D97706] space-y-1">
           {hints.map((h) => (
             <p key={`${h.a.id}-${h.b.id}`}>
               Look-alikes? #{position.get(h.a.id)} and #{position.get(h.b.id)} both mention “{h.word}”. Merge them so the
@@ -147,32 +147,32 @@ export function PrioritiesView({
               <h2 className={`text-lg font-semibold ${group.ink}`}>
                 {group.emoji} {group.name}
               </h2>
-              {groupItems.length === 0 && <p className="text-sm text-[#6B655D]">No priority here.</p>}
+              {groupItems.length === 0 && <p className="text-sm text-[#64748B]">No priority here.</p>}
               {groupItems.map((item) => {
                 const [first, ...rest] = item.sources;
                 const isSource = mergeFrom === item.id;
                 return (
                   <article
                     key={item.id}
-                    className={`bg-white border border-[#E2DDD3] border-t-4 ${group.border} rounded-lg p-4 space-y-2 ${
-                      isSource ? 'ring-2 ring-[#14532D]' : ''
+                    className={`bg-white border border-[#E2E8F0] border-t-4 ${group.border} rounded-lg p-4 space-y-2 ${
+                      isSource ? 'ring-2 ring-[#4F46E5]' : ''
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <p className="font-display text-lg leading-snug text-[#1C1917]">
+                      <p className="font-display text-lg leading-snug text-[#334155]">
                         <TypeTag type={item.type} />
                         {first.text}
                       </p>
-                      <span className="text-xs font-mono text-[#6B655D] shrink-0">#{position.get(item.id)}</span>
+                      <span className="text-xs font-mono text-[#64748B] shrink-0">#{position.get(item.id)}</span>
                     </div>
                     {rest.map((s, i) => (
-                      <p key={i} className="text-sm text-[#475569] border-l-2 border-[#E2DDD3] pl-2">
+                      <p key={i} className="text-sm text-[#475569] border-l-2 border-[#E2E8F0] pl-2">
                         + {s.text}
                       </p>
                     ))}
-                    <p className="text-xs text-[#6B655D]">{votesLabel(item)}</p>
+                    <p className="text-xs text-[#64748B]">{votesLabel(item)}</p>
                     {item.tie && isFacilitator && (
-                      <p className="text-xs font-medium text-[#92400E]">
+                      <p className="text-xs font-medium text-[#D97706]">
                         Tie beyond {RTB_META[item.type].maxQualify}: remove extras if the room agrees.
                       </p>
                     )}
@@ -214,16 +214,16 @@ export function PrioritiesView({
 
       {isFacilitator && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <section className="bg-white border border-[#E2DDD3] rounded-lg p-4 space-y-3">
-            <h2 className="text-sm font-semibold text-[#1C1917]">Runner-up cards</h2>
-            {runnersUp.length === 0 && <p className="text-sm text-[#6B655D]">No other cards received votes.</p>}
+          <section className="bg-white border border-[#E2E8F0] rounded-lg p-4 space-y-3">
+            <h2 className="text-sm font-semibold text-[#334155]">Runner-up cards</h2>
+            {runnersUp.length === 0 && <p className="text-sm text-[#64748B]">No other cards received votes.</p>}
             <ul className="space-y-2">
               {runnersUp.map((c) => (
                 <li key={c.id} className="flex items-start justify-between gap-3 text-sm">
                   <span className="text-[#475569] leading-snug">
                     <TypeTag type={c.type} />
                     <CardSentence type={c.type} part1={c.part1} part2={c.part2} />{' '}
-                    <span className="font-mono text-xs text-[#6B655D]">({c.votes})</span>
+                    <span className="font-mono text-xs text-[#64748B]">({c.votes})</span>
                   </span>
                   <button type="button" disabled={busy} className={smallBtn} onClick={() => act({ kind: 'promote', cardId: c.id })}>
                     Promote
@@ -232,8 +232,8 @@ export function PrioritiesView({
               ))}
             </ul>
           </section>
-          <section className="bg-white border border-[#E2DDD3] rounded-lg p-4 space-y-3">
-            <h2 className="text-sm font-semibold text-[#1C1917]">+ Add a priority from the room</h2>
+          <section className="bg-white border border-[#E2E8F0] rounded-lg p-4 space-y-3">
+            <h2 className="text-sm font-semibold text-[#334155]">+ Add a priority from the room</h2>
             <form
               className="space-y-2"
               onSubmit={async (e) => {
@@ -244,7 +244,7 @@ export function PrioritiesView({
               <select
                 value={addType}
                 onChange={(e) => setAddType(e.target.value as RtbType)}
-                className="w-full min-h-[40px] px-3 text-sm bg-[#FBF9F5] border border-[#D6D0C4] rounded-md"
+                className="w-full min-h-[40px] px-3 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md"
               >
                 {ADD_OPTIONS.map((o) => (
                   <option key={o.type} value={o.type}>
@@ -258,12 +258,12 @@ export function PrioritiesView({
                 value={addText}
                 onChange={(e) => setAddText(e.target.value)}
                 placeholder="Write the priority as the room said it"
-                className="w-full min-h-[40px] px-3 text-sm bg-[#FBF9F5] border border-[#D6D0C4] rounded-md"
+                className="w-full min-h-[40px] px-3 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md"
               />
               <button
                 type="submit"
                 disabled={busy || addText.trim().length < 3}
-                className="px-3.5 py-2 min-h-[40px] bg-[#14532D] hover:bg-[#166534] disabled:opacity-50 text-white text-xs font-semibold rounded-md"
+                className="px-3.5 py-2 min-h-[40px] bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-50 text-white text-xs font-semibold rounded-md"
               >
                 Add priority
               </button>
@@ -273,7 +273,7 @@ export function PrioritiesView({
       )}
 
       {isFacilitator && (
-        <div className="border-t border-[#E2DDD3] pt-10">
+        <div className="border-t border-[#E2E8F0] pt-10">
           <RoadmapView
             state={state}
             isFacilitator={isFacilitator}
