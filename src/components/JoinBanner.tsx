@@ -219,7 +219,7 @@ export function JoinBanner({
           <div className="lg:col-span-12 space-y-3">
             <div className="max-w-4xl space-y-3">
               <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">Visioning</h1>
-              <div className="border-l-4 border-[#CBD5E1] pl-4 space-y-3 text-sm sm:text-base leading-relaxed text-[#334155]">
+              <div className="border-l-4 border-[#14532D]/45 bg-white/70 rounded-r-lg py-3 pl-4 pr-4 space-y-3 text-sm sm:text-base leading-relaxed text-[#334155]">
                 <p>
                   We’ve had another successful year. Before another busy season kicks into gear, let’s step back,
                   zoom out, hear every voice in the room, and align on where 14th Ward should go next.

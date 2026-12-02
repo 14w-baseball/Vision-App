@@ -88,7 +88,7 @@ export function PrioritiesView({
     <div className="space-y-6">
       <header className="space-y-3">
         <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">Our 2027 Priorities</h1>
-        <p className="border-l-4 border-[#CBD5E1] pl-4 text-sm sm:text-base text-[#475569] max-w-3xl">
+        <p className="border-l-4 border-[#14532D]/45 bg-white/70 rounded-r-lg py-3 pl-4 pr-4 text-sm sm:text-base text-[#475569] max-w-3xl">
           The top 3 in each category from the board’s Rose, Thorn &amp; Bud votes.
         </p>
       </header>

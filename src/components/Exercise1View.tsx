@@ -95,7 +95,7 @@ export function Exercise1View({
       <header className="space-y-3">
         <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">Ward Up!</h1>
         {(!submitted || isFacilitator) && !projectorMode && (
-          <div className="border-l-4 border-[#CBD5E1] pl-4 space-y-4 max-w-3xl">
+          <div className="border-l-4 border-[#14532D]/45 bg-white/70 rounded-r-lg py-3 pl-4 pr-4 space-y-4 max-w-3xl">
             <p className="text-sm sm:text-base font-normal leading-relaxed text-[#334155]">
               {EXERCISE_1_PROMPT}
             </p>

@@ -767,7 +767,7 @@ export function IdeasView({
         </span>
         <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">Rose / Thorn / Bud</h1>
         {rtb.phase === 'post' && (
-          <div className="border-l-4 border-[#CBD5E1] pl-4 text-sm sm:text-base leading-relaxed text-[#334155] max-w-3xl space-y-1">
+          <div className="border-l-4 border-[#14532D]/45 bg-white/70 rounded-r-lg py-3 pl-4 pr-4 text-sm sm:text-base leading-relaxed text-[#334155] max-w-3xl space-y-1">
             <p>To shape the future of 14th Ward, share your candid take:</p>
             <ul className="space-y-0.5">
               <li>
