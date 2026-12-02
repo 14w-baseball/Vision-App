@@ -645,7 +645,7 @@ export function IdeasView({
                 🌹 <strong>Rose:</strong> what’s working, so protect it.
               </li>
               <li>
-                🌵 <strong>Thorn:</strong> what’s hurting, so stop or fix it.
+                🌵 <strong>Thorn:</strong> what’s not working, so stop it or fix it.
               </li>
               <li>
                 🌱 <strong>Bud:</strong> what could bloom, so build it.
