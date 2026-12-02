@@ -109,7 +109,7 @@ function ColumnShell({ col, aside, children }: { col: (typeof COLUMNS)[number]; 
           </h2>
           {aside && <span className="text-xs font-mono tabular-nums text-[#6B655D]">{aside}</span>}
         </div>
-        <p className="mt-1 text-sm text-[#475569] leading-snug">{col.question}</p>
+        <p className="mt-1 text-[13px] sm:text-sm text-[#475569] leading-snug">{col.question}</p>
       </div>
       <div className="p-3.5 space-y-3">{children}</div>
     </section>
@@ -160,69 +160,90 @@ function CardForm({
   };
 
   const field =
-    'w-full min-h-[44px] px-3 py-2 text-sm bg-[#FBF9F5] border border-[#D6D0C4] rounded-md text-[#1C1917] placeholder:text-[#9C958B] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D]';
+    'w-full min-w-0 min-h-[44px] px-3 py-2 text-sm bg-[#FBF9F5] border border-[#D6D0C4] rounded-md text-[#1C1917] placeholder:text-[#9C958B] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D]';
+  const label = 'block text-[13px] sm:text-sm font-semibold text-[#1C1917]';
+  const id = `card-${type}`;
+  const postButton = (
+    <button
+      type="submit"
+      disabled={disabled || busy || (saved !== undefined && !dirty)}
+      className="shrink-0 px-3.5 min-h-[44px] bg-[#14532D] hover:bg-[#166534] disabled:opacity-50 text-white text-xs font-semibold rounded-md"
+    >
+      {busy ? 'Saving…' : saved ? 'Update' : 'Post'}
+    </button>
+  );
+  const firstInput = (
+    <input
+      id={`${id}-1`}
+      type="text"
+      maxLength={RTB_MAX_CHARS}
+      value={part1}
+      disabled={disabled || busy}
+      onChange={(e) => setPart1(e.target.value)}
+      aria-label={`${meta.starter}`}
+      className={field}
+    />
+  );
 
+  // One flat block per card: label row (with Posted / Delete), the box(es), Post beside the last box.
   return (
-    <form onSubmit={submit} className="border border-[#E2DDD3] rounded-md p-3 space-y-2 bg-white">
-      <label className="block text-sm font-semibold text-[#1C1917]">
-        {meta.starter}…
-        <input
-          type="text"
-          maxLength={RTB_MAX_CHARS}
-          value={part1}
-          disabled={disabled || busy}
-          onChange={(e) => setPart1(e.target.value)}
-          aria-label={`${meta.starter}`}
-          className={`${field} mt-1 font-normal`}
-        />
-      </label>
-      {meta.connector && (
-        <label className="block text-sm font-semibold text-[#1C1917]">
-          {meta.connector}…
-          <input
-            type="text"
-            maxLength={RTB_MAX_CHARS}
-            value={part2}
-            disabled={disabled || busy}
-            onChange={(e) => setPart2(e.target.value)}
-            aria-label={`${meta.starter} … ${meta.connector}`}
-            className={`${field} mt-1 font-normal`}
-          />
+    <form
+      onSubmit={submit}
+      className="space-y-1.5 border-t border-[#E2DDD3] pt-3 first:border-t-0 first:pt-0"
+    >
+      <div className="flex items-baseline justify-between gap-2">
+        <label htmlFor={`${id}-1`} className={label}>
+          {meta.starter}…
         </label>
+        {saved && (
+          <span className="flex items-center gap-2 text-xs">
+            {!dirty && (
+              <span className="inline-flex items-center gap-1 font-medium text-[#14532D]">
+                <Check className="w-3.5 h-3.5" /> Posted
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={remove}
+              disabled={disabled || busy}
+              className="font-medium text-[#6B655D] hover:text-[#991B1B]"
+            >
+              Delete
+            </button>
+          </span>
+        )}
+      </div>
+      {meta.connector ? (
+        <>
+          {firstInput}
+          <label htmlFor={`${id}-2`} className={`${label} pt-1`}>
+            {meta.connector}…
+          </label>
+          <div className="flex gap-2">
+            <input
+              id={`${id}-2`}
+              type="text"
+              maxLength={RTB_MAX_CHARS}
+              value={part2}
+              disabled={disabled || busy}
+              onChange={(e) => setPart2(e.target.value)}
+              aria-label={`${meta.starter} … ${meta.connector}`}
+              className={field}
+            />
+            {postButton}
+          </div>
+        </>
+      ) : (
+        <div className="flex gap-2">
+          {firstInput}
+          {postButton}
+        </div>
       )}
       {error && (
         <p role="alert" className="text-xs font-medium text-[#991B1B]">
           {error}
         </p>
       )}
-      <div className="flex items-center justify-between gap-2 pt-0.5">
-        <span className="text-xs text-[#14532D] font-medium">
-          {saved && !dirty ? (
-            <span className="inline-flex items-center gap-1">
-              <Check className="w-3.5 h-3.5" /> Posted
-            </span>
-          ) : null}
-        </span>
-        <div className="flex items-center gap-2">
-          {saved && (
-            <button
-              type="button"
-              onClick={remove}
-              disabled={disabled || busy}
-              className="text-xs font-medium text-[#6B655D] hover:text-[#991B1B] px-2 py-2"
-            >
-              Delete
-            </button>
-          )}
-          <button
-            type="submit"
-            disabled={disabled || busy || (saved !== undefined && !dirty)}
-            className="px-3.5 py-2 min-h-[40px] bg-[#14532D] hover:bg-[#166534] disabled:opacity-50 text-white text-xs font-semibold rounded-md"
-          >
-            {busy ? 'Saving…' : saved ? 'Update' : 'Post'}
-          </button>
-        </div>
-      </div>
     </form>
   );
 }
@@ -606,8 +627,8 @@ export function IdeasView({
   const canParticipate = Boolean(currentMember) && !projectorMode;
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-3 border-b border-[#E2DDD3] pb-6">
+    <div className="space-y-6 sm:space-y-8">
+      <header className="space-y-3">
         <span
           className={`inline-block text-xs font-semibold px-2.5 py-1 rounded-full ${
             rtb.phase === 'vote' ? 'bg-[#DCFCE7] text-[#166534]' : 'bg-[#F3EFE8] text-[#475569]'
@@ -615,7 +636,7 @@ export function IdeasView({
         >
           {PHASE_LABEL[rtb.phase]}
         </span>
-        <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#1C1917]">Rose / Thorn / Bud</h1>
+        <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#1C1917]">Rose / Thorn / Bud</h1>
         {rtb.phase === 'post' && (
           <div className="text-sm sm:text-base leading-relaxed text-[#1C1917] max-w-3xl space-y-1">
             <p>To shape the future of 14th Ward, share your candid take:</p>
@@ -637,18 +658,23 @@ export function IdeasView({
       {isFacilitator && <FacilitatorControls state={state} onSetPhase={onSetPhase} />}
 
       {rtb.phase === 'post' &&
-        (canParticipate ? (
+        (projectorMode ? (
+          <StatusCard
+            title={`${rtb.doneCount} of ${state.memberCount} done posting`}
+            body={
+              isFacilitator
+                ? 'Cards stay private until voting opens. Projector-Safe Mode hides the entry boxes; turn it off to post your own cards.'
+                : 'Cards stay private until voting opens.'
+            }
+          />
+        ) : (
+          // Shown to everyone; disabled until the viewer has joined (the page shows a join notice).
           <PostBoard
             state={state}
             disabled={!currentMember}
             onSaveCard={onSaveCard}
             onRemoveCard={onRemoveCard}
             onSetDone={onSetDone}
-          />
-        ) : (
-          <StatusCard
-            title={`${rtb.doneCount} of ${state.memberCount} done posting`}
-            body="Cards stay private until voting opens."
           />
         ))}
 

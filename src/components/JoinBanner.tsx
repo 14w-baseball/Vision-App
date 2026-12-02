@@ -85,10 +85,10 @@ export function JoinBanner({
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
           <div className="lg:col-span-12 space-y-3 max-w-3xl">
-            <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#1C1917]">
+            <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#1C1917]">
               Visioning
             </h1>
-            <div className="space-y-3 text-base leading-relaxed text-[#1C1917]">
+            <div className="space-y-3 text-sm sm:text-base leading-relaxed text-[#1C1917]">
               <p>
                 We’ve had another successful year. Before another busy season kicks into gear, let’s
                 step back, zoom out, hear every voice in the room, and align on where 14th Ward should
@@ -113,18 +113,18 @@ export function JoinBanner({
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       transition={{ delay: 0.15 + i * 0.35, type: 'spring', stiffness: 180, damping: 18 }}
                       whileHover={{ y: -3 }}
-                      className={`flex-1 h-full rounded-xl border p-4 ${step.card}`}
+                      className={`flex-1 h-full rounded-xl border p-3 sm:p-4 ${step.card}`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className={`text-xs font-semibold tracking-wide uppercase ${step.label}`}>
                           Step {i + 1}
                         </span>
-                        <span aria-hidden="true" className="text-xl leading-none">
+                        <span aria-hidden="true" className="text-lg sm:text-xl leading-none">
                           {step.icon}
                         </span>
                       </div>
-                      <div className={`mt-1 font-display text-lg font-semibold ${step.title}`}>{step.name}</div>
-                      <p className={`mt-1 text-sm leading-snug ${step.body}`}>{step.text}</p>
+                      <div className={`mt-0.5 sm:mt-1 font-display text-base sm:text-lg font-semibold ${step.title}`}>{step.name}</div>
+                      <p className={`mt-0.5 sm:mt-1 text-[13px] sm:text-sm leading-snug ${step.body}`}>{step.text}</p>
                     </motion.div>
                     {i < VISION_STEPS.length - 1 && (
                       <motion.span
@@ -132,7 +132,7 @@ export function JoinBanner({
                         initial={{ opacity: 0 }}
                         animate={{ opacity: [0.35, 1, 0.35], scale: [1, 1.25, 1] }}
                         transition={{ delay: 0.35 + i * 0.35, duration: 1.6, repeat: Infinity }}
-                        className="self-center text-2xl font-bold text-[#14532D] px-2 py-0.5 sm:py-0"
+                        className="self-center text-lg sm:text-2xl font-bold text-[#14532D] px-2 py-0 leading-none"
                       >
                         <span className="sm:hidden">↓</span>
                         <span className="hidden sm:inline">→</span>
@@ -142,7 +142,7 @@ export function JoinBanner({
                 ))}
               </ol>
             </MotionConfig>
-            <p className="text-base leading-relaxed text-[#475569]">Enter your name below to join.</p>
+            <p className="text-sm sm:text-base leading-relaxed text-[#475569]">Enter your name below to join.</p>
           </div>
 
           {/* Name-first Join Panel (hidden in Projector-Safe mode to keep projection clean) */}

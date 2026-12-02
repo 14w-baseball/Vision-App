@@ -91,7 +91,7 @@ export function Exercise1View({
     <div className="space-y-8 sm:space-y-10">
       {/* Title, instructions, Vision and Mission read as one block */}
       <header className="space-y-4">
-        <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#1C1917]">Ward Up!</h1>
+        <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#1C1917]">Ward Up!</h1>
         {!submitted && !projectorMode && (
           <>
             <p className="text-sm sm:text-base font-normal leading-relaxed text-[#1C1917] max-w-3xl">

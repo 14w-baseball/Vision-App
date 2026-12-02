@@ -129,7 +129,7 @@ export default function App() {
       )}
 
       {stage !== 'welcome' && (
-        <footer className="border-t border-[#E2DDD3] py-6 px-4 sm:px-6 text-xs text-[#6B655D]">
+        <footer className="hidden sm:block border-t border-[#E2DDD3] py-6 px-4 sm:px-6 text-xs text-[#6B655D]">
           <div className="max-w-[1200px] mx-auto flex flex-wrap items-center justify-between gap-3">
             <span>14th Ward Youth Baseball Association · Board Visioning &amp; Strategy Workshop</span>
             <span>T-Ball through Super Colt · Volunteer-Run Community Baseball</span>

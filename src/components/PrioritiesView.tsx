@@ -70,7 +70,7 @@ export function PrioritiesView({
     return (
       <div className="space-y-8">
         <header className="border-b border-[#E2DDD3] pb-6">
-          <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#1C1917]">Our 2027 Priorities</h1>
+          <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#1C1917]">Our 2027 Priorities</h1>
         </header>
         <div className="p-8 bg-white border border-[#E2DDD3] rounded-lg text-center space-y-3">
           <p className="font-display text-lg text-[#1C1917]">Priorities appear when Ideas voting closes</p>
@@ -97,7 +97,7 @@ export function PrioritiesView({
   return (
     <div className="space-y-10">
       <header className="space-y-2 border-b border-[#E2DDD3] pb-6">
-        <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#1C1917]">Our 2027 Priorities</h1>
+        <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#1C1917]">Our 2027 Priorities</h1>
         <p className="text-sm sm:text-base text-[#475569] max-w-3xl">
           Chosen by the board’s Rose, Thorn &amp; Bud votes. These are the priorities we take into 2027.
         </p>
