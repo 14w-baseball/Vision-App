@@ -1,4 +1,4 @@
-import { Monitor, FlaskConical, SlidersHorizontal, RotateCcw, Lock } from 'lucide-react';
+import { Monitor, FlaskConical, SlidersHorizontal, RotateCcw, LogOut } from 'lucide-react';
 
 interface FacilitatorBarProps {
   projectorMode: boolean;
@@ -104,8 +104,8 @@ export function FacilitatorBar({
             onClick={onLockFacilitator}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded text-xs font-medium whitespace-nowrap text-[#CBD5E1] hover:text-white hover:bg-[#334155] transition-colors"
           >
-            <Lock className="w-3.5 h-3.5 shrink-0" />
-            Lock
+            <LogOut className="w-3.5 h-3.5 shrink-0" />
+            Exit Facilitator
           </button>
         </div>
       </div>

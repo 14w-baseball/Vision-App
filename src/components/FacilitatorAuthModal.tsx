@@ -128,7 +128,7 @@ export function FacilitatorAuthModal({
                   }}
                   className="px-4 py-2 min-h-[40px] text-sm font-medium bg-[#1E293B] text-white rounded-md hover:bg-[#0F172A]"
                 >
-                  Lock Facilitator Mode
+                  Exit Facilitator Mode
                 </button>
               </div>
             </div>
