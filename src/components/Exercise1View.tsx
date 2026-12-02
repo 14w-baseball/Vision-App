@@ -137,12 +137,6 @@ export function Exercise1View({
         <>
 
           <section aria-label="Enter 3 words per pillar" className="space-y-4">
-            {!currentMember && (
-              <div className="p-4 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg text-sm text-[#475569]">
-                Join on the Visioning page to submit your 3 words per pillar.
-              </div>
-            )}
-
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="bg-white border border-[#E2E8F0] rounded-lg overflow-hidden">
                 <table className="w-full text-left border-collapse">

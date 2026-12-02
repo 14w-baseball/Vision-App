@@ -167,7 +167,8 @@ export default function App() {
         </main>
       )}
 
-      {stage !== 'welcome' && (
+      {/* Footer only on Ward Up!; removed from Ideas and Priorities. */}
+      {stage === 'ex1' && (
         <footer className="hidden sm:block border-t border-[#E2E8F0] py-3 px-4 sm:px-6 text-xs text-[#64748B]">
           <div className="max-w-[75rem] mx-auto flex flex-wrap items-center justify-between gap-3">
             <span>14th Ward Youth Baseball Association · Board Visioning &amp; Strategy Workshop</span>
