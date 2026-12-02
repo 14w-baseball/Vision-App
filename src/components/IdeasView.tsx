@@ -541,44 +541,65 @@ function VoteBoard({ state, onSubmitVote }: { state: ClientWorkshopState; onSubm
   );
 }
 
+/** Top 3 by votes within one category; a tie at 3rd place counts too, 0 votes never does. */
+function topThreeIds(cards: RtbResultCard[]): Set<string> {
+  const counts = cards.map((c) => c.votes).filter((v) => v > 0).sort((a, b) => b - a);
+  if (counts.length === 0) return new Set();
+  const cutoff = counts[Math.min(3, counts.length) - 1];
+  return new Set(cards.filter((c) => c.votes > 0 && c.votes >= cutoff).map((c) => c.id));
+}
+
 function ResultRows({ cards }: { cards: RtbResultCard[] }) {
   const max = Math.max(1, ...cards.map((c) => c.votes));
+  const top = topThreeIds(cards);
   if (cards.length === 0) return <p className="text-xs text-[#64748B] px-1">No cards.</p>;
   return (
-    <div className="divide-y divide-[#E2E8F0] -mx-3.5 -my-3.5">
-      {cards.map((c) => (
-        <div
-          key={c.id}
-          className={`flex items-center gap-3 px-3.5 py-2.5 ${c.isPriority ? 'bg-[#ECFDF5]' : c.votes === 0 ? 'opacity-55' : ''}`}
-        >
-          <p className={`flex-1 text-sm leading-snug ${c.isPriority ? 'text-[#334155]' : 'text-[#475569]'}`}>
-            <TypeTag type={c.type} />
-            <CardSentence type={c.type} part1={c.part1} part2={c.part2} />
-            {c.isPriority && (
-              <span className="ml-1.5 inline-block align-[1px] text-[10px] font-bold text-white bg-[#14532D] rounded-full px-2 py-0.5 whitespace-nowrap">
-                ✓ Priority option
-              </span>
-            )}
-          </p>
-          <div className="w-16 h-1.5 bg-[#F1F5F9] rounded overflow-hidden shrink-0">
-            <div className="h-full bg-[#14532D]" style={{ width: `${(100 * c.votes) / max}%` }} />
+    <div className="divide-y divide-[#E2E8F0] -mx-3.5">
+      {cards.map((c) => {
+        const isTop = top.has(c.id);
+        return (
+          <div
+            key={c.id}
+            className={`flex items-center gap-3 px-3.5 py-2.5 ${isTop ? 'bg-[#E2E8F0]' : c.votes === 0 ? 'opacity-55' : ''}`}
+          >
+            <p className={`flex-1 min-w-0 text-sm leading-snug ${isTop ? 'text-[#334155]' : 'text-[#475569]'}`}>
+              <TypeTag type={c.type} />
+              <CardSentence type={c.type} part1={c.part1} part2={c.part2} />
+            </p>
+            <div className="w-16 h-1.5 bg-white/70 rounded overflow-hidden shrink-0">
+              <div className="h-full bg-[#14532D]" style={{ width: `${(100 * c.votes) / max}%` }} />
+            </div>
+            <span className="w-6 text-right font-mono text-sm font-semibold tabular-nums">{c.votes}</span>
           </div>
-          <span className="w-6 text-right font-mono text-sm font-semibold tabular-nums">{c.votes}</span>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
 
 function ResultsBoard({ state }: { state: ClientWorkshopState }) {
   const results = state.rtb.results ?? [];
+  const ranked = (type: RtbType) => results.filter((c) => c.type === type).sort((a, b) => b.votes - a.votes);
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
       {COLUMNS.map((col) => {
-        const cards = results.filter((c) => col.types.includes(c.type)).sort((a, b) => b.votes - a.votes);
+        const n = results.filter((c) => col.types.includes(c.type)).length;
         return (
-          <ColumnShell key={col.id} col={col} aside={`${cards.length} cards`}>
-            <ResultRows cards={cards} />
+          <ColumnShell key={col.id} col={col} aside={`${n} cards`}>
+            {/* Each category ranked on its own: in Thorn, the Fix ranking first, then the Stop ranking. */}
+            {col.types.map((type) => (
+              <div key={type} className="space-y-1.5">
+                {col.types.length > 1 && (
+                  <div>
+                    <span className="text-xs font-semibold text-[#475569]">
+                      <TypeTag type={type} />
+                      top 3
+                    </span>
+                  </div>
+                )}
+                <ResultRows cards={ranked(type)} />
+              </div>
+            ))}
           </ColumnShell>
         );
       })}
@@ -799,13 +820,13 @@ export function IdeasView({
       {rtb.phase === 'results' && (
         <div className="space-y-4">
           <p className="text-sm text-[#475569]">
-            {rtb.votedCount} of {state.memberCount} voted · the top Roses and Buds, the top Fix and the top Stop become the
-            Priority options.
+            {rtb.votedCount} of {state.memberCount} voted · the top 3 in each category (shaded grey) become the 2027
+            Priorities.
           </p>
           <ResultsBoard state={state} />
           <div className="flex justify-end">
             <button type="button" onClick={onGoToPriorities} className={primaryBtn}>
-              Show the Priority options →
+              Show the 2027 Priorities →
             </button>
           </div>
         </div>

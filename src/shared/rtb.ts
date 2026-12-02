@@ -25,10 +25,10 @@ interface RtbTypeMeta {
 }
 
 export const RTB_META: Record<RtbType, RtbTypeMeta> = {
-  rose: { column: 'rose', tag: null, starter: 'I want to protect', connector: 'because', picks: 2, slots: 2, maxQualify: 3 },
-  thorn_fix: { column: 'thorn', tag: 'FIX', starter: 'I want to fix', connector: 'by', picks: 1, slots: 1, maxQualify: 2 },
-  thorn_stop: { column: 'thorn', tag: 'STOP', starter: 'I want to stop', connector: 'because', picks: 1, slots: 1, maxQualify: 2 },
-  bud: { column: 'bud', tag: null, starter: 'I want to build a new', connector: null, picks: 2, slots: 2, maxQualify: 3 },
+  rose: { column: 'rose', tag: null, starter: 'I want to protect', connector: 'because', picks: 2, slots: 3, maxQualify: 3 },
+  thorn_fix: { column: 'thorn', tag: 'FIX', starter: 'I want to fix', connector: 'by', picks: 1, slots: 3, maxQualify: 3 },
+  thorn_stop: { column: 'thorn', tag: 'STOP', starter: 'I want to stop', connector: 'because', picks: 1, slots: 3, maxQualify: 3 },
+  bud: { column: 'bud', tag: null, starter: 'I want to build a new', connector: null, picks: 2, slots: 3, maxQualify: 3 },
 };
 
 export type RtbPicks = Record<RtbType, string[]>;
