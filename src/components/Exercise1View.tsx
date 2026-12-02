@@ -92,7 +92,7 @@ export function Exercise1View({
       <header className="space-y-3 border-b border-[#E2DDD3] pb-6">
         <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#1C1917]">Ward Up!</h1>
         {!submitted && !projectorMode && (
-          <p className="text-sm sm:text-base leading-relaxed text-[#1C1917] max-w-3xl">
+          <p className="text-sm sm:text-base font-normal leading-relaxed text-[#1C1917] max-w-3xl">
             {EXERCISE_1_PROMPT}
           </p>
         )}
@@ -120,10 +120,10 @@ export function Exercise1View({
               { label: 'Mission', text: state.config.mission },
             ].map((item) => (
               <div key={item.label} className="space-y-1.5">
-                <h2 className="text-xs font-semibold tracking-wide uppercase text-[#14532D]">
+                <h2 className="text-xs font-normal tracking-wide uppercase text-[#14532D]">
                   {item.label}
                 </h2>
-                <p className="font-display text-base sm:text-lg leading-snug text-[#1C1917]">
+                <p className="text-sm sm:text-base font-normal leading-relaxed text-[#1C1917]">
                   “{item.text}”
                 </p>
               </div>
@@ -143,10 +143,10 @@ export function Exercise1View({
                   <thead>
                     <tr className="border-b border-[#E2DDD3] bg-[#F3EFE8]/70 text-xs font-semibold text-[#475569]">
                       <th scope="col" className="py-3.5 px-4 sm:px-6 w-full md:w-[44%]">
-                        Column A · Vision &amp; Mission Pillar
+                        Vision &amp; Mission Pillar
                       </th>
                       <th scope="col" className="hidden md:table-cell py-3.5 px-6 w-[56%]">
-                        Column B · Your 3 Forward-Looking Words
+                        Your Forward-Looking 1-3 Words
                       </th>
                     </tr>
                   </thead>
@@ -163,9 +163,6 @@ export function Exercise1View({
                               <span className="font-display text-base font-medium text-[#1C1917]">
                                 {pillar.name}
                               </span>
-                            </div>
-                            <div className="mt-1 text-xs text-[#6B655D] pl-6">
-                              {pillar.source}
                             </div>
                             {pillar.hint && (
                               <p className="mt-1.5 text-sm text-[#475569] leading-snug pl-6">
