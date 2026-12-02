@@ -36,7 +36,7 @@ const COLUMNS: Array<{
     name: 'Rose',
     question: 'What’s working well that we must protect and not lose?',
     types: ['rose'],
-    head: 'bg-[#FFF1F2]',
+    head: 'bg-[#F1F5F9]/70',
     ink: 'text-[#E11D48]',
   },
   {
@@ -45,7 +45,7 @@ const COLUMNS: Array<{
     name: 'Thorn',
     question: 'What’s draining energy or no longer serving us?',
     types: ['thorn_fix', 'thorn_stop'],
-    head: 'bg-[#FFFBEB]',
+    head: 'bg-[#F1F5F9]/70',
     ink: 'text-[#D97706]',
   },
   {
@@ -54,7 +54,7 @@ const COLUMNS: Array<{
     name: 'Bud',
     question: 'What new idea could bloom into something big for 14th Ward?',
     types: ['bud'],
-    head: 'bg-[#ECFDF5]',
+    head: 'bg-[#F1F5F9]/70',
     ink: 'text-[#059669]',
   },
 ];
