@@ -102,8 +102,10 @@ export function Exercise1View({
                 { label: '14th Ward Vision', text: state.config.vision },
                 { label: '14th Ward Mission', text: state.config.mission },
               ].map((item) => (
-                <div key={item.label} className="space-y-1">
-                  <h2 className="text-sm font-normal text-[#14532D]">{item.label}</h2>
+                <div key={item.label} className="space-y-1.5">
+                  <h2 className="inline-block text-xs sm:text-sm font-medium text-[#14532D] bg-[#14532D]/10 border border-[#14532D]/25 rounded-full px-3 py-1">
+                    {item.label}
+                  </h2>
                   <p className="text-sm sm:text-base font-normal leading-relaxed text-[#1C1917]">
                     “{item.text}”
                   </p>
