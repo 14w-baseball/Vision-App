@@ -66,7 +66,7 @@ function InstallTip() {
               await promptEvent.prompt();
               setPromptEvent(null);
             }}
-            className="px-3 py-1.5 rounded-md bg-[#4F46E5] text-white text-xs font-semibold"
+            className="px-3 py-1.5 rounded-md bg-[#14532D] text-white text-xs font-semibold"
           >
             Install app
           </button>
@@ -220,7 +220,7 @@ export function JoinBanner({
                         placeholder="e.g. Jordan Rivera"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        className="w-full min-h-[44px] px-3 py-2 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md text-[#334155] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5]"
+                        className="w-full min-h-[44px] px-3 py-2 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md text-[#334155] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D]"
                       />
                     </div>
 
@@ -235,7 +235,7 @@ export function JoinBanner({
                         id="member-role"
                         value={role}
                         onChange={(e) => setRole(e.target.value)}
-                        className="w-full min-h-[44px] px-3 py-2 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md text-[#334155] focus:outline-none focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5]"
+                        className="w-full min-h-[44px] px-3 py-2 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md text-[#334155] focus:outline-none focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D]"
                       >
                         <option value="">Board Member (optional)</option>
                         {BOARD_ROLES.map((r) => (
@@ -257,7 +257,7 @@ export function JoinBanner({
                     <button
                       type="submit"
                       disabled={saving}
-                      className="px-4 py-2.5 min-h-[44px] bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-60 text-white text-sm font-medium rounded-md transition-colors whitespace-nowrap"
+                      className="px-4 py-2.5 min-h-[44px] bg-[#14532D] hover:bg-[#166534] disabled:opacity-60 text-white text-sm font-medium rounded-md transition-colors whitespace-nowrap"
                     >
                       {saving
                         ? 'Joining…'
@@ -314,7 +314,7 @@ export function JoinBanner({
                     <button
                       type="button"
                       onClick={onJoined}
-                      className="px-3 py-2 min-h-[40px] text-xs font-medium text-white bg-[#4F46E5] hover:bg-[#4338CA] rounded-md whitespace-nowrap"
+                      className="px-3 py-2 min-h-[40px] text-xs font-medium text-white bg-[#14532D] hover:bg-[#166534] rounded-md whitespace-nowrap"
                     >
                       Continue
                     </button>

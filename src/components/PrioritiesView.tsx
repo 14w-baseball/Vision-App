@@ -80,7 +80,7 @@ export function PrioritiesView({
           <button
             type="button"
             onClick={onGoToIdeas}
-            className="px-4 py-2.5 min-h-[44px] bg-[#4F46E5] hover:bg-[#4338CA] text-white text-sm font-medium rounded-md"
+            className="px-4 py-2.5 min-h-[44px] bg-[#14532D] hover:bg-[#166534] text-white text-sm font-medium rounded-md"
           >
             Go to Ideas
           </button>
@@ -155,7 +155,7 @@ export function PrioritiesView({
                   <article
                     key={item.id}
                     className={`bg-white border border-[#E2E8F0] border-t-4 ${group.border} rounded-lg p-4 space-y-2 ${
-                      isSource ? 'ring-2 ring-[#4F46E5]' : ''
+                      isSource ? 'ring-2 ring-[#14532D]' : ''
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -263,7 +263,7 @@ export function PrioritiesView({
               <button
                 type="submit"
                 disabled={busy || addText.trim().length < 3}
-                className="px-3.5 py-2 min-h-[40px] bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-50 text-white text-xs font-semibold rounded-md"
+                className="px-3.5 py-2 min-h-[40px] bg-[#14532D] hover:bg-[#166534] disabled:opacity-50 text-white text-xs font-semibold rounded-md"
               >
                 Add priority
               </button>

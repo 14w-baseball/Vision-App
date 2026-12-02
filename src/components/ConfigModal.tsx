@@ -100,7 +100,7 @@ export function ConfigModal({ open, onClose, config, onSave }: ConfigModalProps)
                 required
                 value={vision}
                 onChange={(e) => setVision(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-md text-[#334155] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
+                className="w-full px-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-md text-[#334155] focus:outline-none focus:ring-2 focus:ring-[#14532D]"
               />
             </div>
 
@@ -113,7 +113,7 @@ export function ConfigModal({ open, onClose, config, onSave }: ConfigModalProps)
                 required
                 value={mission}
                 onChange={(e) => setMission(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-md text-[#334155] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
+                className="w-full px-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-md text-[#334155] focus:outline-none focus:ring-2 focus:ring-[#14532D]"
               />
             </div>
           </div>
@@ -216,7 +216,7 @@ export function ConfigModal({ open, onClose, config, onSave }: ConfigModalProps)
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 min-h-[40px] text-sm font-medium bg-[#4F46E5] hover:bg-[#4338CA] text-white rounded-md disabled:opacity-60"
+              className="px-4 py-2 min-h-[40px] text-sm font-medium bg-[#14532D] hover:bg-[#166534] text-white rounded-md disabled:opacity-60"
             >
               {saving ? 'Saving…' : 'Save Changes'}
             </button>

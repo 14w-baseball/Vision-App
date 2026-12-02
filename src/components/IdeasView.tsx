@@ -65,7 +65,7 @@ const PHASE_LABEL: Record<RtbPhase, string> = {
 };
 
 const primaryBtn =
-  'px-4 py-2.5 min-h-[44px] bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-50 text-white text-sm font-medium rounded-md transition-colors whitespace-nowrap';
+  'px-4 py-2.5 min-h-[44px] bg-[#14532D] hover:bg-[#166534] disabled:opacity-50 text-white text-sm font-medium rounded-md transition-colors whitespace-nowrap';
 const ghostBtn =
   'px-4 py-2.5 min-h-[44px] bg-white border border-[#CBD5E1] hover:bg-[#F1F5F9] disabled:opacity-50 text-[#334155] text-sm font-medium rounded-md transition-colors whitespace-nowrap';
 
@@ -160,14 +160,14 @@ function CardForm({
   };
 
   const field =
-    'w-full min-w-0 min-h-[44px] px-3 py-2 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md text-[#334155] placeholder:text-[#94A3B8] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5]';
+    'w-full min-w-0 min-h-[44px] px-3 py-2 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md text-[#334155] placeholder:text-[#94A3B8] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D]';
   const label = 'block text-[13px] sm:text-sm font-semibold text-[#334155]';
   const id = `card-${type}`;
   const postButton = (
     <button
       type="submit"
       disabled={disabled || busy || (saved !== undefined && !dirty)}
-      className="shrink-0 px-3.5 min-h-[44px] bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-50 text-white text-xs font-semibold rounded-md"
+      className="shrink-0 px-3.5 min-h-[44px] bg-[#14532D] hover:bg-[#166534] disabled:opacity-50 text-white text-xs font-semibold rounded-md"
     >
       {busy ? 'Saving…' : saved ? 'Update' : 'Post'}
     </button>
@@ -198,7 +198,7 @@ function CardForm({
         {saved && (
           <span className="flex items-center gap-2 text-xs">
             {!dirty && (
-              <span className="inline-flex items-center gap-1 font-medium text-[#4F46E5]">
+              <span className="inline-flex items-center gap-1 font-medium text-[#14532D]">
                 <Check className="w-3.5 h-3.5" /> Posted
               </span>
             )}
@@ -343,7 +343,7 @@ function VoteList({
             aria-pressed={on}
             className={`w-full text-left flex gap-3 items-start p-3 rounded-lg border-[1.5px] transition-colors ${
               on
-                ? 'border-[#4F46E5] bg-[#ECFDF5]'
+                ? 'border-[#14532D] bg-[#ECFDF5]'
                 : card.isOwn
                   ? 'border-[#E2E8F0] bg-white opacity-55 cursor-not-allowed'
                   : blocked
@@ -353,7 +353,7 @@ function VoteList({
           >
             <span
               className={`mt-0.5 w-6 h-6 shrink-0 rounded-md border-2 flex items-center justify-center ${
-                on ? 'bg-[#4F46E5] border-[#4F46E5] text-white' : 'border-[#CBD5E1]'
+                on ? 'bg-[#14532D] border-[#14532D] text-white' : 'border-[#CBD5E1]'
               }`}
             >
               {on && <Check className="w-4 h-4" />}
@@ -486,13 +486,13 @@ function ResultRows({ cards }: { cards: RtbResultCard[] }) {
             <TypeTag type={c.type} />
             <CardSentence type={c.type} part1={c.part1} part2={c.part2} />
             {c.isPriority && (
-              <span className="ml-1.5 inline-block align-[1px] text-[10px] font-bold text-white bg-[#4F46E5] rounded-full px-2 py-0.5 whitespace-nowrap">
+              <span className="ml-1.5 inline-block align-[1px] text-[10px] font-bold text-white bg-[#14532D] rounded-full px-2 py-0.5 whitespace-nowrap">
                 ✓ Priority option
               </span>
             )}
           </p>
           <div className="w-16 h-1.5 bg-[#F1F5F9] rounded overflow-hidden shrink-0">
-            <div className="h-full bg-[#4F46E5]" style={{ width: `${(100 * c.votes) / max}%` }} />
+            <div className="h-full bg-[#14532D]" style={{ width: `${(100 * c.votes) / max}%` }} />
           </div>
           <span className="w-6 text-right font-mono text-sm font-semibold tabular-nums">{c.votes}</span>
         </div>
@@ -520,7 +520,7 @@ function ResultsBoard({ state }: { state: ClientWorkshopState }) {
 function StatusCard({ title, body }: { title: string; body: string }) {
   return (
     <div className="p-6 sm:p-8 bg-white border border-[#E2E8F0] rounded-lg flex items-start gap-3">
-      <Check className="w-6 h-6 mt-0.5 shrink-0 text-[#4F46E5]" />
+      <Check className="w-6 h-6 mt-0.5 shrink-0 text-[#14532D]" />
       <div>
         <p className="font-display text-xl text-[#334155]">{title}</p>
         <p className="mt-1 text-sm text-[#475569]">{body}</p>

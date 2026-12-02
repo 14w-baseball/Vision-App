@@ -78,7 +78,7 @@ export function RoadmapView({
                 onClick={handleCopyMarkdown}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] bg-white border border-[#CBD5E1] hover:bg-[#F1F5F9] text-[#334155] text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap"
               >
-                {copied ? <Check className="w-4 h-4 text-[#4F46E5]" /> : <Copy className="w-4 h-4" />}
+                {copied ? <Check className="w-4 h-4 text-[#14532D]" /> : <Copy className="w-4 h-4" />}
                 {copied ? 'Copied Markdown' : 'Copy Markdown'}
               </button>
               <button
@@ -96,7 +96,7 @@ export function RoadmapView({
               type="button"
               disabled={isRunning}
               onClick={onRunSynthesis3}
-              className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-50 text-white text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] bg-[#14532D] hover:bg-[#166534] disabled:opacity-50 text-white text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap"
             >
               <RefreshCw className={`w-4 h-4 ${isRunning ? 'animate-spin' : ''}`} />
               {isRunning ? 'Drafting…' : roadmap ? 'Redraft 2027 Plan' : 'Draft 2027 Plan'}
@@ -169,13 +169,13 @@ export function RoadmapView({
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
               <div className="bg-white border border-[#E2E8F0] rounded-lg p-5 space-y-2">
-                <div className="text-xs font-semibold text-[#4F46E5]">Recommended Vision</div>
+                <div className="text-xs font-semibold text-[#14532D]">Recommended Vision</div>
                 <p className="font-display text-base leading-relaxed text-[#334155]">
                   “{roadmap.visionMissionAlignment.recommendedVision}”
                 </p>
               </div>
               <div className="bg-white border border-[#E2E8F0] rounded-lg p-5 space-y-2">
-                <div className="text-xs font-semibold text-[#4F46E5]">Recommended Mission</div>
+                <div className="text-xs font-semibold text-[#14532D]">Recommended Mission</div>
                 <p className="font-display text-base leading-relaxed text-[#334155]">
                   “{roadmap.visionMissionAlignment.recommendedMission}”
                 </p>
@@ -223,7 +223,7 @@ export function RoadmapView({
                 <tbody className="divide-y divide-[#E2E8F0] text-sm align-top">
                   {roadmap.initiatives.map((item, idx) => (
                     <tr key={idx} className="hover:bg-[#F8FAFC]/80 transition-colors">
-                      <td className="py-4 px-4 font-medium text-[#4F46E5] w-[18%]">
+                      <td className="py-4 px-4 font-medium text-[#14532D] w-[18%]">
                         {item.focusArea}
                       </td>
                       <td className="py-4 px-4 text-[#334155] leading-relaxed w-[32%]">
@@ -247,14 +247,14 @@ export function RoadmapView({
 
           {/* 4. Keep-Doing List */}
           <section className="space-y-4">
-            <h2 className="font-display text-xl sm:text-2xl font-medium text-[#4F46E5]">
+            <h2 className="font-display text-xl sm:text-2xl font-medium text-[#14532D]">
               04. Keep-Doing List (2027)
             </h2>
             <div className="bg-white border border-[#E2E8F0] rounded-lg p-6">
               <ul className="space-y-3 text-sm sm:text-base text-[#334155] leading-relaxed">
                 {(roadmap.keepDoingList ?? []).map((item, idx) => (
                   <li key={idx} className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs tabular-nums text-[#4F46E5] shrink-0">
+                    <span className="font-mono text-xs tabular-nums text-[#14532D] shrink-0">
                       0{idx + 1}.
                     </span>
                     <span>{item}</span>

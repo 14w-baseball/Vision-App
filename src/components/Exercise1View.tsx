@@ -103,7 +103,7 @@ export function Exercise1View({
                 { label: '14th Ward Mission', text: state.config.mission },
               ].map((item) => (
                 <div key={item.label} className="space-y-1.5">
-                  <h2 className="inline-block text-xs sm:text-sm font-medium text-[#4F46E5] bg-[#4F46E5]/10 border border-[#4F46E5]/25 rounded-full px-3 py-1">
+                  <h2 className="inline-block text-xs sm:text-sm font-medium text-[#DC2626] bg-[#DC2626]/10 border border-[#DC2626]/25 rounded-full px-3 py-1">
                     {item.label}
                   </h2>
                   <p className="text-sm sm:text-base font-normal leading-relaxed text-[#334155]">
@@ -119,7 +119,7 @@ export function Exercise1View({
       {/* Once a member submits, they're done with this page. */}
       {submitted && !projectorMode && (
         <div className="p-6 sm:p-8 bg-white border border-[#E2E8F0] rounded-lg flex items-start gap-3">
-          <Check className="w-6 h-6 mt-0.5 shrink-0 text-[#4F46E5]" />
+          <Check className="w-6 h-6 mt-0.5 shrink-0 text-[#14532D]" />
           <div>
             <p className="font-display text-xl text-[#334155]">Your words are in. Thank you!</p>
             <p className="mt-1 text-sm text-[#475569]">
@@ -187,7 +187,7 @@ export function Exercise1View({
                                   onChange={(e) =>
                                     handleWordChange(pillar.name, slot, e.target.value)
                                   }
-                                  className="w-full min-w-0 min-h-[44px] px-2.5 sm:px-3 py-2 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md text-[#334155] placeholder:text-[#94A3B8] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#4F46E5] focus:border-[#4F46E5]"
+                                  className="w-full min-w-0 min-h-[44px] px-2.5 sm:px-3 py-2 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md text-[#334155] placeholder:text-[#94A3B8] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D]"
                                 />
                               ))}
                             </div>
@@ -209,7 +209,7 @@ export function Exercise1View({
                 <button
                   type="submit"
                   disabled={!currentMember || submitting}
-                  className="px-5 py-2.5 min-h-[44px] bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-50 text-white text-sm font-medium rounded-md transition-colors whitespace-nowrap"
+                  className="px-5 py-2.5 min-h-[44px] bg-[#14532D] hover:bg-[#166534] disabled:opacity-50 text-white text-sm font-medium rounded-md transition-colors whitespace-nowrap"
                 >
                   {submitting ? 'Saving…' : 'Submit My Words'}
                 </button>

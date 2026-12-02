@@ -28,6 +28,11 @@ export default function App() {
     if (workshop.currentMember) setStage('ex1');
   }, [workshop.loading, workshop.currentMember]);
 
+  // Each page opens at the top, not at the previous page's scroll spot.
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [stage]);
+
   if (workshop.loading) return <LoadingScreen />;
 
   const showJoinNotice =
@@ -81,7 +86,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setStage('welcome')}
-                className="px-3 py-2 min-h-[40px] text-xs font-medium text-white bg-[#4F46E5] hover:bg-[#4338CA] rounded-md whitespace-nowrap"
+                className="px-3 py-2 min-h-[40px] text-xs font-medium text-white bg-[#14532D] hover:bg-[#166534] rounded-md whitespace-nowrap"
               >
                 Go to Visioning to join
               </button>

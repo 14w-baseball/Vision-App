@@ -37,7 +37,7 @@ export function TopBar({
         <button
           type="button"
           onClick={() => onSelectStage('welcome')}
-          className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#DC2626] whitespace-nowrap shrink-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] rounded-sm"
+          className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#DC2626] whitespace-nowrap shrink-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] rounded-sm"
         >
           14th Ward Baseball
         </button>
@@ -53,15 +53,15 @@ export function TopBar({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectStage(item.id)}
-                className={`relative py-2 whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] rounded-sm ${
+                className={`relative py-2 whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] rounded-sm ${
                   active
-                    ? 'text-[#4F46E5] font-semibold'
+                    ? 'text-[#14532D] font-semibold'
                     : 'text-[#475569] hover:text-[#334155]'
                 }`}
               >
                 {item.label}
                 {active && (
-                  <span className="absolute inset-x-0 -bottom-[17px] h-[2px] bg-[#4F46E5]" />
+                  <span className="absolute inset-x-0 -bottom-[17px] h-[2px] bg-[#14532D]" />
                 )}
               </button>
             );
@@ -72,10 +72,10 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenAuth}
-            className={`px-4 py-2 min-h-[40px] text-sm font-medium rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 max-w-[200px] truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#4F46E5] ${
+            className={`px-4 py-2 min-h-[40px] text-sm font-medium rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 max-w-[200px] truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#14532D] ${
               isFacilitator
                 ? 'bg-[#1E293B] text-[#F8FAFC] hover:bg-[#0F172A]'
-                : 'bg-[#4F46E5] text-white hover:bg-[#4338CA]'
+                : 'bg-[#14532D] text-white hover:bg-[#166534]'
             }`}
           >
             {actionLabel}
@@ -97,7 +97,7 @@ export function TopBar({
               onClick={() => onSelectStage(item.id)}
               className={`flex-1 py-2.5 px-1 text-xs font-medium text-center whitespace-nowrap transition-colors ${
                 active
-                  ? 'text-[#4F46E5] font-semibold border-b-2 border-[#4F46E5]'
+                  ? 'text-[#14532D] font-semibold border-b-2 border-[#14532D]'
                   : 'text-[#64748B]'
               }`}
             >

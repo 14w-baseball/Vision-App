@@ -80,7 +80,7 @@ export function FacilitatorAuthModal({
       <div className="w-full max-w-md bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg shadow-xl overflow-hidden">
         <div className="px-6 py-4 bg-white border-b border-[#E2E8F0] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#4F46E5]" />
+            <ShieldCheck className="w-4 h-4 text-[#14532D]" />
             <h2 id="facilitator-modal-title" className="font-display text-lg font-medium text-[#334155]">
               {isFacilitator
                 ? 'Facilitator Session Active'
@@ -155,7 +155,7 @@ export function FacilitatorAuthModal({
                   value={passcode}
                   onChange={(e) => setPasscode(e.target.value)}
                   placeholder="Enter passcode"
-                  className="w-full min-h-[44px] px-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-md text-[#334155] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
+                  className="w-full min-h-[44px] px-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-md text-[#334155] focus:outline-none focus:ring-2 focus:ring-[#14532D]"
                 />
               </div>
 
@@ -174,7 +174,7 @@ export function FacilitatorAuthModal({
                     value={confirmPasscode}
                     onChange={(e) => setConfirmPasscode(e.target.value)}
                     placeholder="Re-enter passcode"
-                    className="w-full min-h-[44px] px-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-md text-[#334155] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
+                    className="w-full min-h-[44px] px-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-md text-[#334155] focus:outline-none focus:ring-2 focus:ring-[#14532D]"
                   />
                 </div>
               )}
