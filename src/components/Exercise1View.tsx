@@ -88,13 +88,29 @@ export function Exercise1View({
   const lens = state.facilitatorData?.synthesis1Facilitator?.facilitator_lens ?? null;
 
   return (
-    <div className="space-y-8 sm:space-y-12">
-      <header className="space-y-3 border-b border-[#E2DDD3] pb-6">
+    <div className="space-y-8 sm:space-y-10">
+      {/* Title, instructions, Vision and Mission read as one block */}
+      <header className="space-y-4">
         <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#1C1917]">Ward Up!</h1>
         {!submitted && !projectorMode && (
-          <p className="text-sm sm:text-base font-normal leading-relaxed text-[#1C1917] max-w-3xl">
-            {EXERCISE_1_PROMPT}
-          </p>
+          <>
+            <p className="text-sm sm:text-base font-normal leading-relaxed text-[#1C1917] max-w-3xl">
+              {EXERCISE_1_PROMPT}
+            </p>
+            <section aria-label="Vision and Mission" className="space-y-4 max-w-3xl">
+              {[
+                { label: '14th Ward Vision', text: state.config.vision },
+                { label: '14th Ward Mission', text: state.config.mission },
+              ].map((item) => (
+                <div key={item.label} className="space-y-1">
+                  <h2 className="text-sm font-normal text-[#14532D]">{item.label}</h2>
+                  <p className="text-sm sm:text-base font-normal leading-relaxed text-[#1C1917]">
+                    “{item.text}”
+                  </p>
+                </div>
+              ))}
+            </section>
+          </>
         )}
       </header>
 
@@ -114,21 +130,6 @@ export function Exercise1View({
 
       {!submitted && !projectorMode && (
         <>
-          <section aria-label="Vision and Mission" className="space-y-6 max-w-3xl">
-            {[
-              { label: '14th Ward Vision', text: state.config.vision },
-              { label: '14th Ward Mission', text: state.config.mission },
-            ].map((item) => (
-              <div key={item.label} className="space-y-1.5">
-                <h2 className="text-sm font-normal text-[#14532D]">
-                  {item.label}
-                </h2>
-                <p className="text-sm sm:text-base font-normal leading-relaxed text-[#1C1917]">
-                  “{item.text}”
-                </p>
-              </div>
-            ))}
-          </section>
 
           <section aria-label="Enter 3 words per pillar" className="space-y-4">
             {!currentMember && (
@@ -171,7 +172,7 @@ export function Exercise1View({
                             )}
                           </td>
                           <td className="block md:table-cell pt-2 pb-5 md:py-5 px-4 sm:px-6">
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                               {([0, 1, 2] as const).map((slot) => (
                                 <input
                                   key={slot}
@@ -184,7 +185,7 @@ export function Exercise1View({
                                   onChange={(e) =>
                                     handleWordChange(pillar.name, slot, e.target.value)
                                   }
-                                  className="w-full min-h-[44px] px-3 py-2 text-sm bg-[#FBF9F5] border border-[#D6D0C4] rounded-md text-[#1C1917] placeholder:text-[#9C958B] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D]"
+                                  className="w-full min-w-0 min-h-[44px] px-2.5 sm:px-3 py-2 text-sm bg-[#FBF9F5] border border-[#D6D0C4] rounded-md text-[#1C1917] placeholder:text-[#9C958B] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D]"
                                 />
                               ))}
                             </div>

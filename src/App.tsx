@@ -71,7 +71,7 @@ export default function App() {
           />
         </div>
       ) : (
-        <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
           {!workshop.loading && showJoinNotice && (
             <div className="mb-6 p-4 bg-[#F3EFE8] border border-[#E2DDD3] rounded-lg text-sm text-[#475569] flex flex-wrap items-center justify-between gap-3">
               <span>You haven't joined the session yet.</span>
