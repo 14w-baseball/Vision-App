@@ -35,6 +35,7 @@ const EMPTY_INITIAL_STATE: ClientWorkshopState = {
   },
   roadmap: null,
   authStatus: { hasEnvPasscode: false, isClaimed: false },
+  storage: { persistent: true, empty: false },
   viewer: { member: null, isFacilitator: false },
   facilitatorData: null,
 };
@@ -44,6 +45,57 @@ const EMPTY_INITIAL_STATE: ClientWorkshopState = {
 // replaced on facilitator lock and session reset. Storage can be unavailable (private
 // mode, blocked site data), so every access is guarded and the app still works without it.
 const TOKEN_STORAGE_KEY = 'ward14-workshop-token';
+const BACKUP_STORAGE_KEY = 'ward14-workshop-backup';
+
+export interface WorkshopSnapshot {
+  app: 'ward14-workshop';
+  version: 1;
+  exportedAt: string;
+  kv: Array<{ key: string; value: string }>;
+  members: unknown[];
+  ex1: unknown[];
+}
+
+export interface LocalBackup {
+  savedAt: string;
+  members: number;
+  cards: number;
+  snapshot: WorkshopSnapshot;
+}
+
+function readLocalBackup(): LocalBackup | null {
+  try {
+    const raw = window.localStorage.getItem(BACKUP_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as LocalBackup) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeLocalBackup(snapshot: WorkshopSnapshot): LocalBackup | null {
+  let cards = 0;
+  try {
+    const rtb = snapshot.kv.find((r) => r.key === 'rtb');
+    cards = rtb ? ((JSON.parse(rtb.value) as { cards?: unknown[] }).cards?.length ?? 0) : 0;
+  } catch {
+    cards = 0;
+  }
+  const backup: LocalBackup = { savedAt: new Date().toISOString(), members: snapshot.members.length, cards, snapshot };
+  try {
+    window.localStorage.setItem(BACKUP_STORAGE_KEY, JSON.stringify(backup));
+    return backup;
+  } catch {
+    return null;
+  }
+}
+
+function clearLocalBackup(): void {
+  try {
+    window.localStorage.removeItem(BACKUP_STORAGE_KEY);
+  } catch {
+    // Storage unavailable
+  }
+}
 
 function readStoredToken(): string | null {
   try {
@@ -145,8 +197,11 @@ export function useWorkshop() {
       try {
         const res = await fetch('/api/state', { headers: authHeaders() });
         if (res.ok && !cancelled) {
-          const data = (await res.json()) as ClientWorkshopState;
-          setLiveState(data);
+          const data = (await res.json()) as ClientWorkshopState & { token?: string };
+          // The server renews a valid sign-in on every load (30 days), so pre-work over days stays signed in.
+          const { token: renewed, ...nextState } = data;
+          if (renewed) updateToken(renewed);
+          setLiveState(nextState);
         }
       } catch {
         // WebSocket reconnect will sync state
@@ -177,6 +232,11 @@ export function useWorkshop() {
             seq?: number;
             state?: ClientWorkshopState;
           };
+          // After a backup restore the server asks every screen to sign in again with its saved token.
+          if (msg.type === 'reauth') {
+            sendAuth(ws);
+            return;
+          }
           if (msg.type === 'state' && msg.state && msg.seq === authSeqRef.current) {
             setLiveState(msg.state);
             setLoading(false);
@@ -206,7 +266,7 @@ export function useWorkshop() {
       }
       wsRef.current?.close();
     };
-  }, [authHeaders, sendAuth]);
+  }, [authHeaders, sendAuth, updateToken]);
 
   const activeState = demoMode ? demoState : liveState;
   const activeMember = demoMode
@@ -543,6 +603,9 @@ export function useWorkshop() {
         state?: ClientWorkshopState;
       };
       if (!res.ok) return { ok: false, error: data.error ?? 'Could not reset session.' };
+      // An intentional reset: forget the old backup so it isn't offered as a "restore" later.
+      clearLocalBackup();
+      setLocalBackup(null);
       if (data.token) updateToken(data.token);
       if (data.state) setLiveState(data.state);
       return { ok: true };
@@ -550,6 +613,66 @@ export function useWorkshop() {
       return { ok: false, error: 'Network error while resetting session.' };
     }
   }, [authHeaders, demoMode, updateToken]);
+
+  // --- Backup & restore -----------------------------------------------------------------
+  // The facilitator's browser keeps a fresh copy of all workshop data. If the server's disk is
+  // wiped (e.g. a Cloud Run restart without a volume), the facilitator restores it in one click.
+  const [localBackup, setLocalBackup] = useState<LocalBackup | null>(readLocalBackup);
+  const liveIsFacilitator = Boolean(liveState.viewer?.isFacilitator);
+  const liveEmpty = liveState.storage?.empty ?? true;
+  useEffect(() => {
+    if (!liveIsFacilitator || liveEmpty) return;
+    // Debounced: one backup a few seconds after the latest change.
+    const timer = window.setTimeout(async () => {
+      try {
+        const res = await fetch('/api/facilitator/backup', { headers: authHeaders() });
+        if (!res.ok) return;
+        const snapshot = (await res.json()) as WorkshopSnapshot;
+        const saved = writeLocalBackup(snapshot);
+        if (saved) setLocalBackup(saved);
+      } catch {
+        // Offline: keep the previous backup.
+      }
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [liveState, liveIsFacilitator, liveEmpty, authHeaders]);
+
+  const restoreBackup = useCallback(
+    async (snapshot: unknown): Promise<{ ok: boolean; error?: string }> => {
+      try {
+        const res = await fetch('/api/facilitator/restore', {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({ snapshot }),
+        });
+        const data = (await res.json()) as { error?: string; token?: string; state?: ClientWorkshopState };
+        if (!res.ok) return { ok: false, error: data.error ?? 'Could not restore the backup.' };
+        if (data.token) updateToken(data.token);
+        if (data.state) setLiveState(data.state);
+        return { ok: true };
+      } catch {
+        return { ok: false, error: 'Network error while restoring.' };
+      }
+    },
+    [authHeaders, updateToken]
+  );
+
+  const downloadBackup = useCallback(async (): Promise<{ ok: boolean; error?: string }> => {
+    try {
+      const res = await fetch('/api/facilitator/backup', { headers: authHeaders() });
+      if (!res.ok) return { ok: false, error: 'Could not create a backup.' };
+      const snapshot = await res.text();
+      const url = URL.createObjectURL(new Blob([snapshot], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `14th-ward-workshop-backup-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Network error while creating a backup.' };
+    }
+  }, [authHeaders]);
 
   const toggleDemoMode = useCallback(() => {
     if (!isFacilitator) return;
@@ -589,5 +712,8 @@ export function useWorkshop() {
     updateConfig,
     triggerSynthesis,
     resetLiveSession,
+    localBackup,
+    restoreBackup,
+    downloadBackup,
   };
 }

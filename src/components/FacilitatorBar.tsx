@@ -1,4 +1,4 @@
-import { Monitor, FlaskConical, SlidersHorizontal, RotateCcw, LogOut } from 'lucide-react';
+import { Monitor, FlaskConical, SlidersHorizontal, RotateCcw, LogOut, HardDrive } from 'lucide-react';
 
 interface FacilitatorBarProps {
   projectorMode: boolean;
@@ -10,6 +10,8 @@ interface FacilitatorBarProps {
   onLockFacilitator: () => void;
   memberCount: number;
   submittedEx1Count: number;
+  onOpenBackup: () => void;
+  storagePersistent: boolean;
 }
 
 export function FacilitatorBar({
@@ -22,6 +24,8 @@ export function FacilitatorBar({
   onLockFacilitator,
   memberCount,
   submittedEx1Count,
+  onOpenBackup,
+  storagePersistent,
 }: FacilitatorBarProps) {
   return (
     <div className="bg-[#1E293B] text-[#F8FAFC] border-b border-[#334155]">
@@ -97,6 +101,17 @@ export function FacilitatorBar({
           >
             <RotateCcw className="w-3.5 h-3.5 shrink-0" />
             {demoMode ? 'Reset Demo' : 'Reset Session'}
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenBackup}
+            title={storagePersistent ? 'Backup' : 'Server is not on permanent storage: this browser keeps a backup'}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded text-xs font-medium whitespace-nowrap transition-colors bg-[#334155] text-[#F8FAFC] hover:bg-[#475569]"
+          >
+            <HardDrive className="w-3.5 h-3.5 shrink-0" />
+            Backup
+            {!storagePersistent && <span className="w-2 h-2 rounded-full bg-amber-400" aria-label="not on permanent storage" />}
           </button>
 
           <button

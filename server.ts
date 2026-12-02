@@ -16,6 +16,10 @@ import {
   listEx1Submissions,
   listMembers,
   resetSession,
+  exportSnapshot,
+  importSnapshot,
+  isValidSnapshot,
+  isWorkshopEmpty,
   saveConfig,
   saveEx1Submission,
   saveRoadmap,
@@ -28,6 +32,7 @@ import {
   getAuthBootstrapStatus,
   getClaimsFromRequest,
   signSessionToken,
+  reloadSigningSecret,
   verifyFacilitatorPasscode,
   verifySessionToken,
 } from './server/auth.ts';
@@ -92,6 +97,7 @@ function buildClientState(claims: SessionClaims): ClientWorkshopState {
     rtb,
     roadmap: getRoadmap(),
     authStatus: getAuthBootstrapStatus(),
+    storage: { persistent: Boolean(process.env.DATA_DIR?.trim()), empty: isWorkshopEmpty() },
     viewer: {
       member: validMemberId ? memberMap.get(validMemberId) ?? null : null,
       isFacilitator,
@@ -110,7 +116,7 @@ interface AuthedSocket extends WebSocket {
 
 async function startServer() {
   const app = express();
-  app.use(express.json({ limit: '1mb' }));
+  app.use(express.json({ limit: '5mb' }));
 
   const server = http.createServer(app);
   const wss = new WebSocketServer({ server, path: '/ws' });
@@ -182,7 +188,42 @@ async function startServer() {
 
   app.get('/api/state', (req: Request, res: Response) => {
     const claims = getClaimsFromRequest(req);
-    res.json(buildClientState(claims));
+    // Renew a valid sign-in on every load so returning over several days never signs anyone out.
+    const token =
+      claims.memberId || claims.isFacilitator
+        ? signSessionToken({ memberId: claims.memberId, isFacilitator: claims.isFacilitator })
+        : undefined;
+    res.json({ ...buildClientState(claims), token });
+  });
+
+  // --- Backup & restore (facilitator) ---
+
+  app.get('/api/facilitator/backup', (req: Request, res: Response) => {
+    if (!requireFacilitator(req, res)) return;
+    res.json(exportSnapshot());
+  });
+
+  app.post('/api/facilitator/restore', (req: Request, res: Response) => {
+    const claims = requireFacilitator(req, res);
+    if (!claims) return;
+    const snap = (req.body as { snapshot?: unknown }).snapshot;
+    if (!isValidSnapshot(snap)) {
+      res.status(400).json({ error: 'That file is not a workshop backup.' });
+      return;
+    }
+    importSnapshot(snap);
+    // The backup carries the original sign-in secret, so members' saved sign-ins work again.
+    reloadSigningSecret();
+    const restoredClaims = { memberId: null, isFacilitator: true, exp: Date.now() + 60000 };
+    // Ask every open screen to sign in again with its saved token.
+    for (const client of wss.clients) {
+      if (client.readyState === WebSocket.OPEN) client.send(JSON.stringify({ type: 'reauth' }));
+    }
+    res.json({
+      ok: true,
+      token: signSessionToken({ memberId: null, isFacilitator: true }),
+      state: buildClientState(restoredClaims),
+    });
   });
 
   app.post('/api/members/join', (req: Request, res: Response) => {

@@ -586,6 +586,7 @@ export function createInitialDemoState(): ClientWorkshopState {
     rtb: buildRtbView(createDemoRtbStore(), 'demo-1', DEMO_MEMBER_IDS, true),
     roadmap: structuredClone(DEMO_ROADMAP),
     authStatus: { hasEnvPasscode: false, isClaimed: true },
+    storage: { persistent: true, empty: false },
     viewer: { member: structuredClone(DEMO_MEMBERS[0]), isFacilitator: true },
     facilitatorData: {
       members: structuredClone(DEMO_MEMBERS),

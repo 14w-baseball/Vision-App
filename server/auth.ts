@@ -13,12 +13,18 @@ const envSecret = process.env.SESSION_SECRET?.trim() ?? '';
 if (envSecret && envSecret.length < 16) {
   console.warn('SESSION_SECRET is shorter than 16 characters and will be ignored.');
 }
-const SIGNING_SECRET =
-  envSecret.length >= 16
-    ? envSecret
-    : getOrCreateStoredSigningSecret(() => crypto.randomBytes(32).toString('hex'));
+export const usingEnvSessionSecret = envSecret.length >= 16;
+const loadSigningSecret = () =>
+  usingEnvSessionSecret ? envSecret : getOrCreateStoredSigningSecret(() => crypto.randomBytes(32).toString('hex'));
+let SIGNING_SECRET = loadSigningSecret();
 
-const TOKEN_TTL_MS = 1000 * 60 * 60 * 24; // 24 hours
+/** After a backup restore puts the old stored secret back, sign and verify with it again. */
+export function reloadSigningSecret(): void {
+  SIGNING_SECRET = loadSigningSecret();
+}
+
+// 30 days, renewed every time the app loads, so people can do pre-work over several days.
+const TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 30;
 
 export interface SessionClaims {
   memberId: string | null;

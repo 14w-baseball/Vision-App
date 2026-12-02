@@ -286,3 +286,73 @@ export function resetSession(): void {
   });
   tx();
 }
+
+// ---------------------------------------------------------------------------
+// Backup & restore. The facilitator's browser keeps a copy of this snapshot so a
+// server whose disk was wiped (e.g. a Cloud Run restart) can be put back in one click.
+
+export interface WorkshopSnapshot {
+  app: 'ward14-workshop';
+  version: 1;
+  exportedAt: string;
+  kv: Array<{ key: string; value: string }>;
+  members: Array<{ id: string; name: string; role: string; joined_at: string }>;
+  ex1: Array<{ member_id: string; words_json: string; submitted: number; updated_at: string }>;
+}
+
+export function exportSnapshot(): WorkshopSnapshot {
+  return {
+    app: 'ward14-workshop',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    kv: db.prepare('SELECT key, value FROM kv_store ORDER BY key').all() as WorkshopSnapshot['kv'],
+    members: db.prepare('SELECT id, name, role, joined_at FROM members').all() as WorkshopSnapshot['members'],
+    ex1: db
+      .prepare('SELECT member_id, words_json, submitted, updated_at FROM ex1_submissions')
+      .all() as WorkshopSnapshot['ex1'],
+  };
+}
+
+const isStr = (v: unknown): v is string => typeof v === 'string';
+
+export function isValidSnapshot(raw: unknown): raw is WorkshopSnapshot {
+  const s = raw as WorkshopSnapshot;
+  return (
+    !!s &&
+    s.app === 'ward14-workshop' &&
+    s.version === 1 &&
+    Array.isArray(s.kv) &&
+    s.kv.every((r) => r && isStr(r.key) && isStr(r.value)) &&
+    Array.isArray(s.members) &&
+    s.members.every((m) => m && isStr(m.id) && isStr(m.name) && isStr(m.role) && isStr(m.joined_at)) &&
+    Array.isArray(s.ex1) &&
+    s.ex1.every((e) => e && isStr(e.member_id) && isStr(e.words_json) && typeof e.submitted === 'number' && isStr(e.updated_at))
+  );
+}
+
+/** Replace everything with the snapshot (members, words, cards, votes, settings, passcode, sign-in secret). */
+export function importSnapshot(snap: WorkshopSnapshot): void {
+  const memberIds = new Set(snap.members.map((m) => m.id));
+  const tx = db.transaction(() => {
+    db.prepare('DELETE FROM ex1_submissions').run();
+    db.prepare('DELETE FROM priority_votes').run();
+    db.prepare('DELETE FROM ideas').run();
+    db.prepare('DELETE FROM members').run();
+    db.prepare('DELETE FROM kv_store').run();
+    const kv = db.prepare('INSERT INTO kv_store (key, value) VALUES (?, ?)');
+    for (const r of snap.kv) kv.run(r.key, r.value);
+    const mem = db.prepare('INSERT INTO members (id, name, role, joined_at) VALUES (?, ?, ?, ?)');
+    for (const m of snap.members) mem.run(m.id, m.name, m.role, m.joined_at);
+    const ex = db.prepare(
+      'INSERT INTO ex1_submissions (member_id, words_json, submitted, updated_at) VALUES (?, ?, ?, ?)'
+    );
+    for (const e of snap.ex1) if (memberIds.has(e.member_id)) ex.run(e.member_id, e.words_json, e.submitted, e.updated_at);
+  });
+  tx();
+}
+
+/** True when nobody has joined and no Rose / Thorn / Bud card exists: a fresh or wiped server. */
+export function isWorkshopEmpty(): boolean {
+  const members = (db.prepare('SELECT COUNT(*) AS n FROM members').get() as { n: number }).n;
+  return members === 0 && getRtbStore().cards.length === 0;
+}

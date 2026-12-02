@@ -167,6 +167,8 @@ export interface ClientWorkshopState {
   rtb: RtbView;
   roadmap: StrategicRoadmap | null;
   authStatus: AuthBootstrapStatus;
+  // Where the workshop data lives. persistent=false means a server restart can wipe it.
+  storage: { persistent: boolean; empty: boolean };
   // Who the server recognizes this caller as (from their verified session token)
   viewer: {
     member: Member | null;

@@ -9,6 +9,7 @@ import { FacilitatorAuthModal } from './components/FacilitatorAuthModal.tsx';
 import { ConfigModal } from './components/ConfigModal.tsx';
 import { ResetModal } from './components/ResetModal.tsx';
 import { LoadingScreen } from './components/LoadingScreen.tsx';
+import { BackupModal, formatBackupTime } from './components/BackupModal.tsx';
 import { useWorkshop } from './hooks/useWorkshop.ts';
 import type { WorkshopStage } from './shared/types.ts';
 
@@ -17,6 +18,9 @@ export default function App() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [configModalOpen, setConfigModalOpen] = useState(false);
   const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [backupOpen, setBackupOpen] = useState(false);
+  const [restoreMsg, setRestoreMsg] = useState<string | null>(null);
+  const [restoring, setRestoring] = useState(false);
 
   const workshop = useWorkshop();
 
@@ -63,8 +67,43 @@ export default function App() {
           onLockFacilitator={workshop.logoutFacilitator}
           memberCount={workshop.state.memberCount}
           submittedEx1Count={workshop.state.submittedEx1Count}
+          onOpenBackup={() => setBackupOpen(true)}
+          storagePersistent={workshop.state.storage.persistent}
         />
       )}
+
+      {/* The server came back empty (e.g. a restart wiped its disk) but this browser has the workshop. */}
+      {workshop.isFacilitator &&
+        !workshop.demoMode &&
+        !workshop.projectorMode &&
+        workshop.state.storage.empty &&
+        workshop.localBackup &&
+        (workshop.localBackup.members > 0 || workshop.localBackup.cards > 0) && (
+          <div className="bg-[#FFFBEB] border-b border-[#FDE68A]">
+            <div className="max-w-[75rem] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 text-sm text-[#92400E]">
+              <span>
+                <strong>The server came back empty</strong> (probably a restart). This browser has a backup from{' '}
+                {formatBackupTime(workshop.localBackup.savedAt)}: {workshop.localBackup.members} members,{' '}
+                {workshop.localBackup.cards} cards.
+                {restoreMsg && <span className="block text-[#DC2626]">{restoreMsg}</span>}
+              </span>
+              <button
+                type="button"
+                disabled={restoring}
+                onClick={async () => {
+                  setRestoring(true);
+                  setRestoreMsg(null);
+                  const res = await workshop.restoreBackup(workshop.localBackup!.snapshot);
+                  setRestoring(false);
+                  if (!res.ok) setRestoreMsg(res.error ?? 'Could not restore.');
+                }}
+                className="px-4 py-2 min-h-[40px] bg-[#14532D] hover:bg-[#166534] disabled:opacity-50 text-white text-sm font-medium rounded-md"
+              >
+                {restoring ? 'Restoring…' : 'Restore everything'}
+              </button>
+            </div>
+          </div>
+        )}
 
       {stage === 'welcome' ? (
         <div className="flex-1">
@@ -153,6 +192,15 @@ export default function App() {
         onClose={() => setConfigModalOpen(false)}
         config={workshop.state.config}
         onSave={workshop.updateConfig}
+      />
+
+      <BackupModal
+        open={backupOpen}
+        onClose={() => setBackupOpen(false)}
+        persistent={workshop.state.storage.persistent}
+        localBackup={workshop.localBackup}
+        onDownload={workshop.downloadBackup}
+        onRestore={workshop.restoreBackup}
       />
 
       <ResetModal

@@ -179,7 +179,9 @@ export function JoinBanner({
                 ))}
               </ol>
             </MotionConfig>
-            <p className="text-sm sm:text-base leading-relaxed text-[#475569]">Enter your name below to join.</p>
+            {!(isFacilitator && !currentMember) && (
+              <p className="text-sm sm:text-base leading-relaxed text-[#475569]">Enter your name below to join.</p>
+            )}
           </div>
 
           {/* Name-first Join Panel (hidden in Projector-Safe mode to keep projection clean) */}
