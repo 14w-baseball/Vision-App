@@ -116,11 +116,11 @@ export function Exercise1View({
         <>
           <section aria-label="Vision and Mission" className="space-y-6 max-w-3xl">
             {[
-              { label: 'Vision', text: state.config.vision },
-              { label: 'Mission', text: state.config.mission },
+              { label: '14th Ward Vision', text: state.config.vision },
+              { label: '14th Ward Mission', text: state.config.mission },
             ].map((item) => (
               <div key={item.label} className="space-y-1.5">
-                <h2 className="text-xs font-normal tracking-wide uppercase text-[#14532D]">
+                <h2 className="text-sm font-normal text-[#14532D]">
                   {item.label}
                 </h2>
                 <p className="text-sm sm:text-base font-normal leading-relaxed text-[#1C1917]">

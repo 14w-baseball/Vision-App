@@ -41,7 +41,7 @@ export const DEFAULT_CONFIG: SessionConfig = {
 };
 
 export const EXERCISE_1_PROMPT =
-  'Looking ahead, share 3 words for each Vision & Mission pillar that capture what it means to you personally—and what you’re invested in building, protecting, or pushing forward.';
+  'Looking ahead, share 3 words for 14th Ward Vision & Mission pillars that capture what it means to you personally—and what you’re invested in building, protecting, or pushing forward.';
 
 export const BOARD_ROLES: string[] = [
   'President',
