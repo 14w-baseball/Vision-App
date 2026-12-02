@@ -89,7 +89,7 @@ export function ConfigModal({ open, onClose, config, onSave }: ConfigModalProps)
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="overflow-y-auto p-6 space-y-6">
+        <form onSubmit={handleSubmit} className="overflow-y-auto p-4 space-y-4">
           <div className="space-y-4">
             <div>
               <label className="block text-xs font-medium text-[#475569] mb-1">
@@ -183,7 +183,7 @@ export function ConfigModal({ open, onClose, config, onSave }: ConfigModalProps)
                       className="w-full px-2.5 py-2 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded text-[#334155]"
                     />
                   </div>
-                  <div className="sm:col-span-1 flex sm:justify-end sm:pt-6">
+                  <div className="sm:col-span-1 flex sm:justify-end sm:pt-4">
                     <button
                       type="button"
                       onClick={() => removePillar(idx)}

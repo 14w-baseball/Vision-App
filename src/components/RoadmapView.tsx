@@ -58,9 +58,9 @@ export function RoadmapView({
   };
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       {/* Header */}
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E2E8F0] pb-6">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E2E8F0] pb-3">
         <div className="space-y-2 max-w-2xl">
           <div className="text-xs font-mono tracking-wide text-[#64748B]">
             FACILITATOR ONLY · DRAFT FOR THE BOARD TO REVIEW
@@ -107,7 +107,7 @@ export function RoadmapView({
 
       {/* Progress & Error */}
       {isRunning && (
-        <div className="p-5 bg-[#F1F5F9] border border-[#CBD5E1] rounded-lg space-y-1.5">
+        <div className="p-4 bg-[#F1F5F9] border border-[#CBD5E1] rounded-lg space-y-1.5">
           <div className="text-sm font-semibold text-[#334155]">
             Synthesizing the 2027 Strategic Action Plan…
           </div>
@@ -118,7 +118,7 @@ export function RoadmapView({
       {synthProgress.error && (
         <div
           role="alert"
-          className="p-5 bg-[#FEF2F2] border border-[#FECACA] rounded-lg flex flex-wrap items-center justify-between gap-4"
+          className="p-4 bg-[#FEF2F2] border border-[#FECACA] rounded-lg flex flex-wrap items-center justify-between gap-4"
         >
           <div className="flex items-start gap-2.5 text-sm text-[#DC2626]">
             <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
@@ -149,7 +149,7 @@ export function RoadmapView({
       )}
 
       {!roadmap ? (
-        <div className="p-10 bg-white border border-[#E2E8F0] rounded-lg text-center space-y-2.5">
+        <div className="p-6 bg-white border border-[#E2E8F0] rounded-lg text-center space-y-2.5">
           <h2 className="font-display text-xl text-[#334155]">No plan drafted yet</h2>
           <p className="text-sm text-[#64748B] max-w-lg mx-auto leading-relaxed">
             When the priorities above look right, draft the plan: Vision &amp; Mission check, 3 focus
@@ -158,7 +158,7 @@ export function RoadmapView({
           </p>
         </div>
       ) : (
-        <div className="space-y-12">
+        <div className="space-y-6">
           {/* 1. Vision & Mission Alignment */}
           <section className="space-y-4">
             <h2 className="font-display text-xl sm:text-2xl font-medium text-[#334155]">
@@ -167,14 +167,14 @@ export function RoadmapView({
             <p className="text-base leading-relaxed text-[#334155] max-w-3xl">
               {roadmap.visionMissionAlignment.assessment}
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
-              <div className="bg-white border border-[#E2E8F0] rounded-lg p-5 space-y-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+              <div className="bg-white border border-[#E2E8F0] rounded-lg p-4 space-y-2">
                 <div className="text-xs font-semibold text-[#14532D]">Recommended Vision</div>
                 <p className="font-display text-base leading-relaxed text-[#334155]">
                   “{roadmap.visionMissionAlignment.recommendedVision}”
                 </p>
               </div>
-              <div className="bg-white border border-[#E2E8F0] rounded-lg p-5 space-y-2">
+              <div className="bg-white border border-[#E2E8F0] rounded-lg p-4 space-y-2">
                 <div className="text-xs font-semibold text-[#14532D]">Recommended Mission</div>
                 <p className="font-display text-base leading-relaxed text-[#334155]">
                   “{roadmap.visionMissionAlignment.recommendedMission}”
@@ -188,11 +188,11 @@ export function RoadmapView({
             <h2 className="font-display text-xl sm:text-2xl font-medium text-[#334155]">
               02. 2027 Focus Areas
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {roadmap.focusAreas.map((area, idx) => (
                 <div
                   key={`${area.title}-${idx}`}
-                  className="bg-white border border-[#E2E8F0] rounded-lg p-5 space-y-2"
+                  className="bg-white border border-[#E2E8F0] rounded-lg p-4 space-y-2"
                 >
                   <div className="font-mono text-xs tabular-nums text-[#64748B]">
                     Focus Area 0{idx + 1}
@@ -250,7 +250,7 @@ export function RoadmapView({
             <h2 className="font-display text-xl sm:text-2xl font-medium text-[#14532D]">
               04. Keep-Doing List (2027)
             </h2>
-            <div className="bg-white border border-[#E2E8F0] rounded-lg p-6">
+            <div className="bg-white border border-[#E2E8F0] rounded-lg p-4">
               <ul className="space-y-3 text-sm sm:text-base text-[#334155] leading-relaxed">
                 {(roadmap.keepDoingList ?? []).map((item, idx) => (
                   <li key={idx} className="flex items-baseline gap-3">
@@ -269,7 +269,7 @@ export function RoadmapView({
             <h2 className="font-display text-xl sm:text-2xl font-medium text-[#DC2626]">
               05. Stop-Doing List (2027)
             </h2>
-            <div className="bg-white border border-[#E2E8F0] rounded-lg p-6">
+            <div className="bg-white border border-[#E2E8F0] rounded-lg p-4">
               <ul className="space-y-3 text-sm sm:text-base text-[#334155] leading-relaxed">
                 {roadmap.stopDoingList.map((item, idx) => (
                   <li key={idx} className="flex items-baseline gap-3">

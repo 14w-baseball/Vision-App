@@ -99,7 +99,7 @@ export function FacilitatorAuthModal({
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-4">
           {isFacilitator ? (
             <div className="space-y-4">
               <p className="text-sm text-[#475569] leading-relaxed">

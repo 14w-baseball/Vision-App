@@ -60,7 +60,7 @@ export function ResetModal({ open, demoMode, onClose, onConfirmReset }: ResetMod
           </button>
         </div>
 
-        <div className="p-6 space-y-4">
+        <div className="p-4 space-y-4">
           {step === 1 ? (
             <>
               <p className="text-sm text-[#475569] leading-relaxed">

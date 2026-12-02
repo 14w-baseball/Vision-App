@@ -68,11 +68,11 @@ export function PrioritiesView({
 
   if (!items) {
     return (
-      <div className="space-y-8">
-        <header className="border-b border-[#E2E8F0] pb-6">
+      <div className="space-y-5">
+        <header className="border-b border-[#E2E8F0] pb-3">
           <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">Our 2027 Priorities</h1>
         </header>
-        <div className="p-8 bg-white border border-[#E2E8F0] rounded-lg text-center space-y-3">
+        <div className="p-5 bg-white border border-[#E2E8F0] rounded-lg text-center space-y-3">
           <p className="font-display text-lg text-[#334155]">Priorities appear when Ideas voting closes</p>
           <p className="text-sm text-[#64748B] max-w-lg mx-auto">
             The top-voted Rose, Thorn and Bud cards become the board’s 2027 priorities.
@@ -95,8 +95,8 @@ export function PrioritiesView({
   const position = new Map(items.map((item, i) => [item.id, i + 1]));
 
   return (
-    <div className="space-y-10">
-      <header className="space-y-2 border-b border-[#E2E8F0] pb-6">
+    <div className="space-y-6">
+      <header className="space-y-2 border-b border-[#E2E8F0] pb-3">
         <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">Our 2027 Priorities</h1>
         <p className="text-sm sm:text-base text-[#475569] max-w-3xl">
           Chosen by the board’s Rose, Thorn &amp; Bud votes. These are the priorities we take into 2027.
@@ -139,7 +139,7 @@ export function PrioritiesView({
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-start">
         {GROUPS.map((group) => {
           const groupItems = items.filter((i) => group.types.includes(i.type));
           return (
@@ -213,7 +213,7 @@ export function PrioritiesView({
       </div>
 
       {isFacilitator && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <section className="bg-white border border-[#E2E8F0] rounded-lg p-4 space-y-3">
             <h2 className="text-sm font-semibold text-[#334155]">Runner-up cards</h2>
             {runnersUp.length === 0 && <p className="text-sm text-[#64748B]">No other cards received votes.</p>}
@@ -273,7 +273,7 @@ export function PrioritiesView({
       )}
 
       {isFacilitator && (
-        <div className="border-t border-[#E2E8F0] pt-10">
+        <div className="border-t border-[#E2E8F0] pt-6">
           <RoadmapView
             state={state}
             isFacilitator={isFacilitator}

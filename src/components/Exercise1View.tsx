@@ -28,6 +28,16 @@ function buildEmptyWords(pillars: ClientWorkshopState['config']['pillars']) {
   return map;
 }
 
+// Each word box holds at most 3 words. Typing a 4th word is blocked; a long paste keeps the first 3.
+function countWords(value: string): number {
+  return value.trim().split(/\s+/).filter(Boolean).length;
+}
+function limitToThreeWords(previous: string, next: string): string {
+  if (countWords(next) <= 3) return next;
+  if (countWords(previous) >= 3) return previous;
+  return next.trim().split(/\s+/).slice(0, 3).join(' ');
+}
+
 export function Exercise1View({
   state,
   currentMember,
@@ -88,7 +98,7 @@ export function Exercise1View({
   const lens = state.facilitatorData?.synthesis1Facilitator?.facilitator_lens ?? null;
 
   return (
-    <div className="space-y-8 sm:space-y-10">
+    <div className="space-y-5 sm:space-y-6">
       {/* Title, instructions, Vision and Mission read as one block */}
       <header className="space-y-4">
         <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">Ward Up!</h1>
@@ -118,7 +128,7 @@ export function Exercise1View({
 
       {/* Once a member submits, they're done with this page. */}
       {submitted && !projectorMode && (
-        <div className="p-6 sm:p-8 bg-white border border-[#E2E8F0] rounded-lg flex items-start gap-3">
+        <div className="p-4 sm:p-5 bg-white border border-[#E2E8F0] rounded-lg flex items-start gap-3">
           <Check className="w-6 h-6 mt-0.5 shrink-0 text-[#14532D]" />
           <div>
             <p className="font-display text-xl text-[#334155]">Your words are in. Thank you!</p>
@@ -140,16 +150,16 @@ export function Exercise1View({
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div className="bg-white border border-[#E2E8F0] rounded-lg overflow-hidden">
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-[#E2E8F0] bg-[#F1F5F9]/70 text-xs font-semibold text-[#475569]">
-                      <th scope="col" className="py-3.5 px-4 sm:px-6 w-full md:w-[44%]">
+                      <th scope="col" className="py-2.5 px-4 sm:px-6 w-full md:w-[44%]">
                         Vision &amp; Mission Pillar
                       </th>
-                      <th scope="col" className="hidden md:table-cell py-3.5 px-6 w-[56%]">
-                        Your Forward-Looking 1-3 Words
+                      <th scope="col" className="hidden md:table-cell py-2.5 px-6 w-[56%]">
+                        Your Forward-Looking Words (up to 3 per box)
                       </th>
                     </tr>
                   </thead>
@@ -158,7 +168,7 @@ export function Exercise1View({
                       const triplet = words[pillar.name] ?? ['', '', ''];
                       return (
                         <tr key={pillar.name} className="align-top">
-                          <td className="block md:table-cell pt-4 pb-2 md:py-5 px-4 sm:px-6">
+                          <td className="block md:table-cell pt-3 pb-1.5 md:py-3 px-4 sm:px-6">
                             <div className="flex items-baseline gap-2">
                               <span className="font-mono text-xs tabular-nums text-[#64748B]">
                                 0{rowIdx + 1}.
@@ -173,7 +183,7 @@ export function Exercise1View({
                               </p>
                             )}
                           </td>
-                          <td className="block md:table-cell pt-2 pb-5 md:py-5 px-4 sm:px-6">
+                          <td className="block md:table-cell pt-1.5 pb-3 md:py-3 px-4 sm:px-6">
                             <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                               {([0, 1, 2] as const).map((slot) => (
                                 <input
@@ -185,7 +195,7 @@ export function Exercise1View({
                                   placeholder={`Word ${slot + 1}`}
                                   value={triplet[slot]}
                                   onChange={(e) =>
-                                    handleWordChange(pillar.name, slot, e.target.value)
+                                    handleWordChange(pillar.name, slot, limitToThreeWords(triplet[slot], e.target.value))
                                   }
                                   className="w-full min-w-0 min-h-[44px] px-2.5 sm:px-3 py-2 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md text-[#334155] placeholder:text-[#94A3B8] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D]"
                                 />
@@ -235,7 +245,7 @@ export function Exercise1View({
       {isFacilitator && !projectorMode && lens && (
         <section
           aria-label="Facilitator Only Private Lens"
-          className="bg-[#1E293B] text-[#F8FAFC] rounded-lg border border-[#334155] p-6 sm:p-8 space-y-6"
+          className="bg-[#1E293B] text-[#F8FAFC] rounded-lg border border-[#334155] p-4 sm:p-5 space-y-4"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#334155] pb-4">
             <div>
@@ -252,7 +262,7 @@ export function Exercise1View({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <LensBlock
               title="Fault Lines"
               subtitle="Cross-pillar or cross-role tensions to navigate"
@@ -290,7 +300,7 @@ function LensBlock({
   items: string[];
 }) {
   return (
-    <div className="bg-[#273549] border border-[#334155] rounded-md p-5 space-y-2.5">
+    <div className="bg-[#273549] border border-[#334155] rounded-md p-4 space-y-2.5">
       <div>
         <h3 className="text-sm font-semibold text-white">{title}</h3>
         <p className="text-xs text-[#94A3B8]">{subtitle}</p>

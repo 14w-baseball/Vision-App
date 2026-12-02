@@ -252,7 +252,10 @@ async function startServer() {
       const rawArr = Array.isArray(inputMap[pillar.name]) ? (inputMap[pillar.name] as unknown[]) : [];
       const triplet: [string, string, string] = ['', '', ''];
       for (let i = 0; i < 3; i++) {
-        const val = typeof rawArr[i] === 'string' ? (rawArr[i] as string).trim().slice(0, 60) : '';
+        const val =
+          typeof rawArr[i] === 'string'
+            ? (rawArr[i] as string).trim().split(/\s+/).filter(Boolean).slice(0, 3).join(' ').slice(0, 60)
+            : '';
         triplet[i] = val;
         if (val) totalEntered += 1;
       }

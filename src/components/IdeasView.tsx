@@ -275,7 +275,7 @@ function PostBoard({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
         {COLUMNS.map((col) => (
           <ColumnShell key={col.id} col={col}>
@@ -519,7 +519,7 @@ function ResultsBoard({ state }: { state: ClientWorkshopState }) {
 
 function StatusCard({ title, body }: { title: string; body: string }) {
   return (
-    <div className="p-6 sm:p-8 bg-white border border-[#E2E8F0] rounded-lg flex items-start gap-3">
+    <div className="p-4 sm:p-5 bg-white border border-[#E2E8F0] rounded-lg flex items-start gap-3">
       <Check className="w-6 h-6 mt-0.5 shrink-0 text-[#14532D]" />
       <div>
         <p className="font-display text-xl text-[#334155]">{title}</p>
@@ -627,7 +627,7 @@ export function IdeasView({
   const canParticipate = Boolean(currentMember) && !projectorMode;
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-4 sm:space-y-5">
       <header className="space-y-3">
         <span
           className={`inline-block text-xs font-semibold px-2.5 py-1 rounded-full ${

@@ -126,8 +126,8 @@ export function JoinBanner({
 
   return (
     <section className="border-b border-[#E2E8F0] bg-[#F1F5F9]/60">
-      <div className="max-w-[75rem] mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+      <div className="max-w-[75rem] mx-auto px-4 sm:px-6 py-3 sm:py-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10 items-start">
           <div className="lg:col-span-12 space-y-3 max-w-3xl">
             <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">
               Visioning
@@ -149,7 +149,7 @@ export function JoinBanner({
             <MotionConfig reducedMotion="user">
               <ol
                 aria-label="How the three exercises connect"
-                className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 pt-1"
+                className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-8 pt-1"
               >
                 {VISION_STEPS.map((step, i) => (
                   <motion.li
@@ -186,7 +186,7 @@ export function JoinBanner({
           {!projectorMode && (
             <div className="lg:col-span-6">
               {demoMode ? (
-                <div className="bg-white border border-[#E2E8F0] rounded-lg p-5">
+                <div className="bg-white border border-[#E2E8F0] rounded-lg p-4">
                   <div className="text-sm font-semibold text-[#334155]">
                     Local Rehearsal Demo Active
                   </div>
@@ -198,7 +198,7 @@ export function JoinBanner({
               ) : !currentMember || editing ? (
                 <form
                   onSubmit={handleSubmit}
-                  className="bg-white border border-[#E2E8F0] rounded-lg p-5 space-y-3.5"
+                  className="bg-white border border-[#E2E8F0] rounded-lg p-4 space-y-3.5"
                 >
                   <h2 className="font-display text-lg font-medium text-[#334155]">
                     {currentMember ? 'Update your name' : 'Join the session'}

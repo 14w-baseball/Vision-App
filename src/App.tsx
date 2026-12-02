@@ -79,9 +79,9 @@ export default function App() {
           />
         </div>
       ) : (
-        <main className="flex-1 max-w-[75rem] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <main className="flex-1 max-w-[75rem] w-full mx-auto px-4 sm:px-6 py-4 sm:py-5">
           {showJoinNotice && (
-            <div className="mb-6 p-4 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg text-sm text-[#475569] flex flex-wrap items-center justify-between gap-3">
+            <div className="mb-4 p-4 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg text-sm text-[#475569] flex flex-wrap items-center justify-between gap-3">
               <span>You haven't joined the session yet.</span>
               <button
                 type="button"
@@ -132,7 +132,7 @@ export default function App() {
       )}
 
       {stage !== 'welcome' && (
-        <footer className="hidden sm:block border-t border-[#E2E8F0] py-6 px-4 sm:px-6 text-xs text-[#64748B]">
+        <footer className="hidden sm:block border-t border-[#E2E8F0] py-3 px-4 sm:px-6 text-xs text-[#64748B]">
           <div className="max-w-[75rem] mx-auto flex flex-wrap items-center justify-between gap-3">
             <span>14th Ward Youth Baseball Association · Board Visioning &amp; Strategy Workshop</span>
             <span>T-Ball through Super Colt · Volunteer-Run Community Baseball</span>

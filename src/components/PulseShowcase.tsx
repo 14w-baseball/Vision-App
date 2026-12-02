@@ -21,10 +21,10 @@ interface Chip {
 }
 
 function chipSize(count: number): string {
-  if (count >= 4) return 'text-2xl sm:text-3xl';
-  if (count === 3) return 'text-xl sm:text-2xl';
-  if (count === 2) return 'text-lg sm:text-xl';
-  return 'text-base sm:text-lg';
+  if (count >= 4) return 'text-lg sm:text-xl';
+  if (count === 3) return 'text-base sm:text-lg';
+  if (count === 2) return 'text-sm sm:text-base';
+  return 'text-sm';
 }
 
 function WordChip({ chip, layoutKey, faded }: { chip: Chip; layoutKey: string; faded?: boolean }) {
@@ -35,12 +35,12 @@ function WordChip({ chip, layoutKey, faded }: { chip: Chip; layoutKey: string; f
       initial={{ opacity: 0, scale: 0.6 }}
       animate={{ opacity: faded ? 0.55 : 1, scale: 1 }}
       transition={{ type: 'spring', stiffness: 220, damping: 26 }}
-      className={`inline-flex items-baseline gap-1 px-3 py-1 rounded-full border font-display ${chipSize(
+      className={`inline-flex items-baseline gap-1 px-2.5 py-0.5 rounded-full border font-normal leading-tight ${chipSize(
         chip.count
       )} ${
         chip.count > 1
-          ? 'bg-[#14532D]/10 border-[#14532D]/30 text-[#14532D] font-semibold'
-          : 'bg-white border-[#E2E8F0] text-[#334155]'
+          ? 'bg-[#14532D]/10 border-[#14532D]/30 text-[#14532D]'
+          : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#334155]'
       }`}
     >
       {chip.word}
@@ -125,11 +125,11 @@ export function PulseShowcase({
 
   return (
     <MotionConfig reducedMotion="user">
-      <section aria-label="Live Board Pulse" className="space-y-6">
+      <section aria-label="Live Board Pulse" className="space-y-4">
         {/* Heading & controls */}
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E2E8F0] pb-4">
           <div>
-            <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#334155]">
+            <h2 className="font-display text-xl sm:text-2xl font-medium text-[#334155]">
               Live Board Pulse
             </h2>
             <p className="mt-1 text-sm font-mono tabular-nums text-[#64748B]">
@@ -215,29 +215,31 @@ export function PulseShowcase({
             <p className="text-sm font-mono tabular-nums text-[#64748B]">
               {(state.ex1Pulse ?? []).reduce((n, m) => n + m.total_words, 0)} words · names hidden
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 items-stretch">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 items-start">
               {pillars.map((p) => {
                 const m = state.ex1Pulse?.find((x) => x.pillar === p.name);
                 const words = [...(m?.word_frequency ?? [])].sort((a, b) => b.count - a.count);
                 return (
-                  <section key={p.name} className="bg-white border border-[#E2E8F0] rounded-lg p-4">
-                    <h3 className="font-display text-base font-semibold leading-snug text-[#334155] min-h-[2.6em]">{p.name}</h3>
-                    <div className="mt-1 mb-3 pb-2.5 border-b border-[#E2E8F0] text-xs font-mono text-[#64748B]">
-                      {m?.total_words ?? 0} words
+                  <section key={p.name} className="bg-white border border-[#E2E8F0] rounded-lg p-3">
+                    <div className="flex items-baseline justify-between gap-2 mb-2 pb-1.5 border-b border-[#E2E8F0]">
+                      <h3 className="text-sm leading-snug text-[#334155]">{p.name}</h3>
+                      <span className="shrink-0 text-[11px] font-mono text-[#64748B]">{m?.total_words ?? 0}</span>
                     </div>
                     {words.length === 0 ? (
                       <p className="text-xs text-[#64748B]">Words appear as members submit.</p>
                     ) : (
-                      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1.5">
+                      <div className="flex flex-wrap gap-1">
                         {words.map((w) => (
                           <span
                             key={w.word}
-                            className={`font-display leading-tight ${
-                              w.count > 1 ? 'text-[#14532D] font-semibold' : 'text-[#334155]'
-                            } ${w.count >= 4 ? 'text-2xl' : w.count === 3 ? 'text-xl' : w.count === 2 ? 'text-lg' : 'text-[15px]'}`}
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-xs font-normal leading-tight ${
+                              w.count > 1
+                                ? 'bg-[#14532D]/10 border-[#14532D]/30 text-[#14532D]'
+                                : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#334155]'
+                            }`}
                           >
                             {w.word}
-                            {w.count > 1 && <span className="ml-0.5 font-mono text-[11px] font-normal">×{w.count}</span>}
+                            {w.count > 1 && <span className="font-mono text-[10px]">×{w.count}</span>}
                           </span>
                         ))}
                       </div>
@@ -247,7 +249,7 @@ export function PulseShowcase({
               })}
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs text-[#64748B]">Bigger, green words = said by more than one person (×count).</span>
+              <span className="text-xs text-[#64748B]">Green pills = said by more than one person (×count).</span>
               <button
                 type="button"
                 onClick={() => {
@@ -283,7 +285,7 @@ export function PulseShowcase({
         </div>
 
         {/* Stage */}
-        <div className="bg-white border border-[#E2E8F0] rounded-lg p-5 sm:p-8 space-y-6 min-h-[320px]">
+        <div className="bg-white border border-[#E2E8F0] rounded-lg p-4 sm:p-5 space-y-4 ">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h3 className="font-display text-2xl sm:text-3xl font-medium text-[#334155]">
               {pillar.name}
@@ -296,12 +298,12 @@ export function PulseShowcase({
           <LayoutGroup id={pillar.name}>
             {!isLanded || !groups ? (
               chips.length === 0 ? (
-                <p className="py-12 text-center text-sm text-[#64748B]">
+                <p className="py-6 text-center text-sm text-[#64748B]">
                   Words appear here as board members submit.
                 </p>
               ) : (
                 <div
-                  className={`flex flex-wrap justify-center gap-2.5 sm:gap-3 py-6 ${
+                  className={`flex flex-wrap justify-center gap-2.5 sm:gap-3 py-3 ${
                     isRunning ? 'animate-pulse' : ''
                   }`}
                 >
@@ -311,7 +313,7 @@ export function PulseShowcase({
                 </div>
               )
             ) : (
-              <div className="space-y-6">
+              <div className="space-y-4">
                 {pillarSynth && pillarSynth.consensus_words.length > 0 && (
                   <motion.div
                     initial={{ opacity: 0, y: 8 }}
@@ -364,7 +366,7 @@ export function PulseShowcase({
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: 0.9 }}
-                    className="grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-[#E2E8F0] pt-5"
+                    className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-[#E2E8F0] pt-3"
                   >
                     <div>
                       <div className="text-xs font-semibold text-[#64748B]">What this tells us</div>
