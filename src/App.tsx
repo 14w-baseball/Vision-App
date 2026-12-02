@@ -98,10 +98,7 @@ export default function App() {
               currentMember={workshop.currentMember}
               isFacilitator={workshop.isFacilitator}
               projectorMode={workshop.projectorMode}
-              synthProgress={workshop.synthProgress}
               onSubmitWords={workshop.submitExercise1}
-              onRunSynthesis1={() => workshop.triggerSynthesis(1)}
-              onClearSynthError={workshop.clearSynthError}
               onGoToExercise2={() => setStage('ideas')}
             />
           ) : stage === 'ideas' ? (
