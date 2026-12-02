@@ -1,13 +1,38 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { MotionConfig, motion } from 'motion/react';
 import { BOARD_ROLES } from '../shared/constants.ts';
 import type { Member } from '../shared/types.ts';
 
 // How each exercise feeds the next, shown as a three-step strip on the Visioning page.
 const VISION_STEPS = [
-  { name: 'Ward Up!', text: 'Share what you personally care about' },
-  { name: 'Rose / Thorn / Bud', text: 'Use it to suggest what to protect, fix, or build' },
-  { name: 'Priorities', text: 'The ideas you vote up become our 2027 priorities' },
+  {
+    name: 'Ward Up!',
+    icon: '💬',
+    text: 'Share what you personally care about',
+    card: 'bg-gradient-to-br from-[#EFF6FF] to-[#DBEAFE] border-[#93C5FD]',
+    label: 'text-[#1D4ED8]',
+    title: 'text-[#1E3A8A]',
+    body: 'text-[#1E40AF]',
+  },
+  {
+    name: 'Rose / Thorn / Bud',
+    icon: '🌹🌵🌱',
+    text: 'Use it to suggest what to protect, fix, or build',
+    card: 'bg-gradient-to-br from-[#FFF1F2] via-[#FFFBEB] to-[#F0FDF4] border-[#FCD34D]',
+    label: 'text-[#B45309]',
+    title: 'text-[#7C2D12]',
+    body: 'text-[#78350F]',
+  },
+  {
+    name: 'Priorities',
+    icon: '🎯',
+    text: 'The ideas you vote up become our 2027 priorities',
+    card: 'bg-gradient-to-br from-[#166534] to-[#14532D] border-[#14532D] shadow-lg shadow-[#14532D]/20',
+    label: 'text-[#BBF7D0]',
+    title: 'text-white',
+    body: 'text-[#DCFCE7]',
+  },
 ];
 
 interface JoinBannerProps {
@@ -63,29 +88,60 @@ export function JoinBanner({
             <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#1C1917]">
               Visioning
             </h1>
-            <ol aria-label="How the three exercises connect" className="flex flex-col sm:flex-row sm:items-stretch gap-2 sm:gap-0 pt-2">
-              {VISION_STEPS.map((step, i) => (
-                <li key={step.name} className="flex flex-col sm:flex-row sm:items-center sm:flex-1">
-                  <div
-                    className={`flex-1 rounded-lg border p-3.5 ${
-                      i === VISION_STEPS.length - 1
-                        ? 'border-[#14532D] border-2 bg-[#14532D]/5'
-                        : 'border-[#D6D0C4] bg-white'
-                    }`}
-                  >
-                    <div className="text-xs text-[#6B655D]">Step {i + 1}</div>
-                    <div className="font-semibold text-[#1C1917]">{step.name}</div>
-                    <p className="mt-1 text-sm leading-snug text-[#475569]">{step.text}</p>
-                  </div>
-                  {i < VISION_STEPS.length - 1 && (
-                    <span aria-hidden="true" className="self-center text-[#9C958B] px-2 py-0.5 sm:py-0">
-                      <span className="sm:hidden">↓</span>
-                      <span className="hidden sm:inline">→</span>
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ol>
+            <div className="space-y-3 text-base leading-relaxed text-[#1C1917]">
+              <p>
+                We’ve had another successful year. Before another busy season kicks into gear, let’s
+                step back, zoom out, hear every voice in the room, and align on where 14th Ward should
+                go next.
+              </p>
+              <p>
+                <strong className="font-semibold">Tonight’s goal:</strong> Imagine a brighter future and
+                focus it into strategic priorities we execute together. Over three short exercises,
+                we’ll share what matters most to each of us, name what to protect, fix, and build, and
+                identify high-impact priorities for 2027 and beyond.
+              </p>
+            </div>
+            <MotionConfig reducedMotion="user">
+              <ol
+                aria-label="How the three exercises connect"
+                className="flex flex-col sm:flex-row sm:items-stretch gap-1 sm:gap-0 pt-2"
+              >
+                {VISION_STEPS.map((step, i) => (
+                  <li key={step.name} className="flex flex-col sm:flex-row sm:items-center sm:flex-1">
+                    <motion.div
+                      initial={{ opacity: 0, y: 14, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      transition={{ delay: 0.15 + i * 0.35, type: 'spring', stiffness: 180, damping: 18 }}
+                      whileHover={{ y: -3 }}
+                      className={`flex-1 h-full rounded-xl border p-4 ${step.card}`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className={`text-xs font-semibold tracking-wide uppercase ${step.label}`}>
+                          Step {i + 1}
+                        </span>
+                        <span aria-hidden="true" className="text-xl leading-none">
+                          {step.icon}
+                        </span>
+                      </div>
+                      <div className={`mt-1 font-display text-lg font-semibold ${step.title}`}>{step.name}</div>
+                      <p className={`mt-1 text-sm leading-snug ${step.body}`}>{step.text}</p>
+                    </motion.div>
+                    {i < VISION_STEPS.length - 1 && (
+                      <motion.span
+                        aria-hidden="true"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: [0.35, 1, 0.35], scale: [1, 1.25, 1] }}
+                        transition={{ delay: 0.35 + i * 0.35, duration: 1.6, repeat: Infinity }}
+                        className="self-center text-2xl font-bold text-[#14532D] px-2 py-0.5 sm:py-0"
+                      >
+                        <span className="sm:hidden">↓</span>
+                        <span className="hidden sm:inline">→</span>
+                      </motion.span>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </MotionConfig>
             <p className="text-base leading-relaxed text-[#475569]">Enter your name below to join.</p>
           </div>
 
