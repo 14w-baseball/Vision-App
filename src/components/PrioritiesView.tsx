@@ -1,10 +1,8 @@
 import { useState } from 'react';
-import { Undo2 } from 'lucide-react';
-import { RTB_META } from '../shared/rtb.ts';
 import type { PriorityAction, PriorityItem, RtbType } from '../shared/rtb.ts';
 import type { ClientWorkshopState } from '../shared/types.ts';
 import type { SynthesisProgressState } from '../hooks/useWorkshop.ts';
-import { CardSentence, TypeTag } from './IdeasView.tsx';
+import { TypeTag } from './IdeasView.tsx';
 import { RoadmapView } from './RoadmapView.tsx';
 
 interface PrioritiesViewProps {
@@ -30,8 +28,6 @@ const ADD_OPTIONS: Array<{ type: RtbType; label: string }> = [
   { type: 'bud', label: 'Build (Bud)' },
 ];
 
-const smallBtn =
-  'px-2.5 py-1.5 text-xs font-medium border border-[#CBD5E1] rounded-md bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#475569] disabled:opacity-50';
 
 function votesLabel(item: PriorityItem): string {
   if (item.custom) return 'Added in the room';
@@ -51,7 +47,6 @@ export function PrioritiesView({
 }: PrioritiesViewProps) {
   const rtb = state.rtb;
   const items = rtb.priorities;
-  const [mergeFrom, setMergeFrom] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [addType, setAddType] = useState<RtbType>('thorn_fix');
@@ -89,175 +84,94 @@ export function PrioritiesView({
     );
   }
 
-  const inPriorities = new Set(items.flatMap((i) => i.sources.map((s) => s.cardId)));
-  const runnersUp = (rtb.results ?? []).filter((c) => c.votes > 0 && !inPriorities.has(c.id));
-  const position = new Map(items.map((item, i) => [item.id, i + 1]));
-
   return (
     <div className="space-y-6">
       <header className="space-y-2 border-b border-[#E2E8F0] pb-3">
         <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">Our 2027 Priorities</h1>
         <p className="text-sm sm:text-base text-[#475569] max-w-3xl">
-          Chosen by the board’s Rose, Thorn &amp; Bud votes. These are the priorities we take into 2027.
+          The top 3 in each category from the board’s Rose, Thorn &amp; Bud votes.
         </p>
       </header>
 
-      {isFacilitator && (
-        <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-[#1E293B] text-[#E2E8F0] rounded-lg text-sm">
-          <span>
-            <span className="font-semibold text-white">Facilitator · </span>
-            {mergeFrom ? 'Now choose the priority to merge it into.' : 'Merge, remove, promote a runner-up, or add one.'}
-            {error && <span className="block text-xs text-[#FCA5A5] mt-1">{error}</span>}
-          </span>
-          <div className="flex gap-2">
-            {mergeFrom && (
-              <button type="button" className="px-3 py-2 rounded-md border border-[#475569]" onClick={() => setMergeFrom(null)}>
-                Cancel merge
-              </button>
-            )}
-            <button
-              type="button"
-              disabled={busy || rtb.priorityUndoCount === 0}
-              onClick={() => act({ kind: 'undo' })}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#475569] disabled:opacity-40"
-            >
-              <Undo2 className="w-4 h-4" /> Undo
-            </button>
-          </div>
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-start">
+      {/* Top 3 per category; in Stop / Fix the Fix priorities come first, then Stop. */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
         {GROUPS.map((group) => {
-          const groupItems = items.filter((i) => group.types.includes(i.type));
+          const groupItems = group.types.flatMap((t) => items.filter((i) => i.type === t));
           return (
             <section key={group.name} className="space-y-3">
               <h2 className={`text-lg font-semibold ${group.ink}`}>
                 {group.emoji} {group.name}
               </h2>
               {groupItems.length === 0 && <p className="text-sm text-[#64748B]">No priority here.</p>}
-              {groupItems.map((item) => {
-                const [first, ...rest] = item.sources;
-                const isSource = mergeFrom === item.id;
-                return (
-                  <article
-                    key={item.id}
-                    className={`bg-white border border-[#E2E8F0] border-t-4 ${group.border} rounded-lg p-4 space-y-2 ${
-                      isSource ? 'ring-2 ring-[#14532D]' : ''
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="font-display text-lg leading-snug text-[#334155]">
-                        <TypeTag type={item.type} />
-                        {first.text}
-                      </p>
-                      <span className="text-xs font-mono text-[#64748B] shrink-0">#{position.get(item.id)}</span>
-                    </div>
-                    {rest.map((s, i) => (
-                      <p key={i} className="text-sm text-[#475569] border-l-2 border-[#E2E8F0] pl-2">
-                        + {s.text}
-                      </p>
-                    ))}
+              {groupItems.map((item) => (
+                <article
+                  key={item.id}
+                  className={`bg-white border border-[#E2E8F0] border-t-4 ${group.border} rounded-lg p-4 space-y-2`}
+                >
+                  <p className="font-display text-lg leading-snug text-[#334155]">
+                    <TypeTag type={item.type} />
+                    {item.sources[0].text}
+                  </p>
+                  <div className="flex items-center justify-between gap-2">
                     <p className="text-xs text-[#64748B]">{votesLabel(item)}</p>
-                    {item.tie && isFacilitator && (
-                      <p className="text-xs font-medium text-[#D97706]">
-                        Tie beyond {RTB_META[item.type].maxQualify}: remove extras if the room agrees.
-                      </p>
+                    {/* Only priorities added in the room can be taken back out (e.g. a typo). */}
+                    {isFacilitator && item.custom && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => act({ kind: 'remove', id: item.id })}
+                        className="text-xs font-medium text-[#64748B] hover:text-[#DC2626] disabled:opacity-50"
+                      >
+                        Remove
+                      </button>
                     )}
-                    {isFacilitator && (
-                      <div className="flex flex-wrap gap-2 pt-1">
-                        {mergeFrom && !isSource ? (
-                          <button
-                            type="button"
-                            disabled={busy}
-                            className={smallBtn}
-                            onClick={async () => {
-                              if (await act({ kind: 'merge', targetId: item.id, sourceId: mergeFrom })) setMergeFrom(null);
-                            }}
-                          >
-                            Merge into this
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            disabled={busy || items.length < 2}
-                            className={smallBtn}
-                            onClick={() => setMergeFrom(isSource ? null : item.id)}
-                          >
-                            {isSource ? 'Merging…' : 'Merge with…'}
-                          </button>
-                        )}
-                        <button type="button" disabled={busy} className={smallBtn} onClick={() => act({ kind: 'remove', id: item.id })}>
-                          Remove
-                        </button>
-                      </div>
-                    )}
-                  </article>
-                );
-              })}
+                  </div>
+                </article>
+              ))}
             </section>
           );
         })}
       </div>
 
       {isFacilitator && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <section className="bg-white border border-[#E2E8F0] rounded-lg p-4 space-y-3">
-            <h2 className="text-sm font-semibold text-[#334155]">Runner-up cards</h2>
-            {runnersUp.length === 0 && <p className="text-sm text-[#64748B]">No other cards received votes.</p>}
-            <ul className="space-y-2">
-              {runnersUp.map((c) => (
-                <li key={c.id} className="flex items-start justify-between gap-3 text-sm">
-                  <span className="text-[#475569] leading-snug">
-                    <TypeTag type={c.type} />
-                    <CardSentence type={c.type} part1={c.part1} part2={c.part2} />{' '}
-                    <span className="font-mono text-xs text-[#64748B]">({c.votes})</span>
-                  </span>
-                  <button type="button" disabled={busy} className={smallBtn} onClick={() => act({ kind: 'promote', cardId: c.id })}>
-                    Promote
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section className="bg-white border border-[#E2E8F0] rounded-lg p-4 space-y-3">
-            <h2 className="text-sm font-semibold text-[#334155]">+ Add a priority from the room</h2>
-            <form
-              className="space-y-2"
-              onSubmit={async (e) => {
-                e.preventDefault();
-                if (await act({ kind: 'add', type: addType, text: addText })) setAddText('');
-              }}
+        <section className="bg-white border border-[#E2E8F0] rounded-lg p-4 space-y-3 max-w-2xl">
+          <h2 className="text-sm font-semibold text-[#334155]">+ Add a priority from the room</h2>
+          <form
+            className="flex flex-col sm:flex-row gap-2"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (await act({ kind: 'add', type: addType, text: addText })) setAddText('');
+            }}
+          >
+            <select
+              value={addType}
+              onChange={(e) => setAddType(e.target.value as RtbType)}
+              className="min-h-[40px] px-3 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md"
             >
-              <select
-                value={addType}
-                onChange={(e) => setAddType(e.target.value as RtbType)}
-                className="w-full min-h-[40px] px-3 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md"
-              >
-                {ADD_OPTIONS.map((o) => (
-                  <option key={o.type} value={o.type}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-              <input
-                type="text"
-                maxLength={160}
-                value={addText}
-                onChange={(e) => setAddText(e.target.value)}
-                placeholder="Write the priority as the room said it"
-                className="w-full min-h-[40px] px-3 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md"
-              />
-              <button
-                type="submit"
-                disabled={busy || addText.trim().length < 3}
-                className="px-3.5 py-2 min-h-[40px] bg-[#14532D] hover:bg-[#166534] disabled:opacity-50 text-white text-xs font-semibold rounded-md"
-              >
-                Add priority
-              </button>
-            </form>
-          </section>
-        </div>
+              {ADD_OPTIONS.map((o) => (
+                <option key={o.type} value={o.type}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+            <input
+              type="text"
+              maxLength={160}
+              value={addText}
+              onChange={(e) => setAddText(e.target.value)}
+              placeholder="Write the priority as the room said it"
+              className="flex-1 min-w-0 min-h-[40px] px-3 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md"
+            />
+            <button
+              type="submit"
+              disabled={busy || addText.trim().length < 3}
+              className="px-3.5 py-2 min-h-[40px] bg-[#14532D] hover:bg-[#166534] disabled:opacity-50 text-white text-sm font-semibold rounded-md whitespace-nowrap"
+            >
+              Add priority
+            </button>
+          </form>
+          {error && <p className="text-xs text-[#DC2626]">{error}</p>}
+        </section>
       )}
 
       {isFacilitator && (

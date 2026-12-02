@@ -26,8 +26,8 @@ interface RtbTypeMeta {
 
 export const RTB_META: Record<RtbType, RtbTypeMeta> = {
   rose: { column: 'rose', tag: null, starter: 'I want to protect', connector: 'because', picks: 2, slots: 3, maxQualify: 3 },
-  thorn_fix: { column: 'thorn', tag: 'FIX', starter: 'I want to fix', connector: 'by', picks: 1, slots: 3, maxQualify: 3 },
-  thorn_stop: { column: 'thorn', tag: 'STOP', starter: 'I want to stop', connector: 'because', picks: 1, slots: 3, maxQualify: 3 },
+  thorn_fix: { column: 'thorn', tag: 'FIX', starter: 'I want to fix', connector: 'by', picks: 2, slots: 3, maxQualify: 3 },
+  thorn_stop: { column: 'thorn', tag: 'STOP', starter: 'I want to stop', connector: 'because', picks: 2, slots: 3, maxQualify: 3 },
   bud: { column: 'bud', tag: null, starter: 'I want to build a new', connector: null, picks: 2, slots: 3, maxQualify: 3 },
 };
 
@@ -126,7 +126,7 @@ export function isRtbType(value: unknown): value is RtbType {
 /** The card as one readable sentence, e.g. "I want to fix rainouts by publishing one calendar". */
 /** Bud reads "I want to build a new …", so a leading "a", "an", "the" or "a new" would double up. */
 export function displayPart1(type: RtbType, part1: string): string {
-  return type === 'bud' ? part1.replace(/^(a new|an|a|the)\s+/i, '') : part1;
+  return type === 'bud' ? part1.replace(/^(a new|new|an|a|the)\s+/i, '') : part1;
 }
 
 export function cardSentence(card: { type: RtbType; part1: string; part2: string }): string {

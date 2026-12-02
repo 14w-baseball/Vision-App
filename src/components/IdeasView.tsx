@@ -472,9 +472,9 @@ function VoteBoard({ state, onSubmitVote }: { state: ClientWorkshopState; onSubm
   return (
     <div className="space-y-4">
       <p className="text-sm text-[#475569] max-w-3xl">
-        Pick up to <strong className="text-[#334155]">2 Roses</strong>, <strong className="text-[#334155]">2 Buds</strong>, and
-        in Thorn <strong className="text-[#334155]">1 Fix + 1 Stop</strong>. Tap again to unpick. You can’t vote for your own
-        cards.
+        You can vote for up to <strong className="text-[#334155]">2 Roses</strong>, <strong className="text-[#334155]">2 Buds</strong>,{' '}
+        <strong className="text-[#334155]">2 Fix</strong> and <strong className="text-[#334155]">2 Stop</strong>. Tap again to unpick.
+        You can’t vote for your own cards.
       </p>
 
       {/* Phone: one column at a time */}
@@ -621,7 +621,15 @@ function StatusCard({ title, body }: { title: string; body: string }) {
   );
 }
 
-function FacilitatorControls({ state, onSetPhase }: { state: ClientWorkshopState; onSetPhase: IdeasViewProps['onSetPhase'] }) {
+function FacilitatorControls({
+  state,
+  onSetPhase,
+  onGoToPriorities,
+}: {
+  state: ClientWorkshopState;
+  onSetPhase: IdeasViewProps['onSetPhase'];
+  onGoToPriorities: () => void;
+}) {
   const rtb = state.rtb;
   const total = state.memberCount;
   const [busy, setBusy] = useState(false);
@@ -640,6 +648,8 @@ function FacilitatorControls({ state, onSetPhase }: { state: ClientWorkshopState
     const res = await onSetPhase(phase);
     setBusy(false);
     if (!res.ok) setError(res.error ?? 'Could not change the step.');
+    // Closing voting goes straight to the 2027 Priorities.
+    else if (phase === 'results') onGoToPriorities();
   };
 
   return (
@@ -706,11 +716,11 @@ function FacilitatorControls({ state, onSetPhase }: { state: ClientWorkshopState
               onClick={() =>
                 go(
                   'results',
-                  rtb.votedCount < total ? `${rtb.votedCount} of ${total} have voted. Close voting and show results?` : undefined
+                  rtb.votedCount < total ? `${rtb.votedCount} of ${total} have voted. Close voting and show priorities?` : undefined
                 )
               }
             >
-              Close voting & show results →
+              Close voting & show priorities →
             </button>
           </>
         )}
@@ -775,7 +785,7 @@ export function IdeasView({
         )}
       </header>
 
-      {isFacilitator && <FacilitatorControls state={state} onSetPhase={onSetPhase} />}
+      {isFacilitator && <FacilitatorControls state={state} onSetPhase={onSetPhase} onGoToPriorities={onGoToPriorities} />}
 
       {rtb.phase === 'post' && isFacilitator && rtb.liveCards && <LiveBoard cards={rtb.liveCards} />}
 
