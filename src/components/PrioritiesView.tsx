@@ -64,7 +64,7 @@ export function PrioritiesView({
   if (!items) {
     return (
       <div className="space-y-5">
-        <header className="border-b border-[#E2E8F0] pb-3">
+        <header className="bg-white border border-[#E2E8F0] rounded-xl shadow-sm p-4 sm:p-5">
           <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">Our 2027 Priorities</h1>
         </header>
         <div className="p-5 bg-white border border-[#E2E8F0] rounded-lg text-center space-y-3">
@@ -86,7 +86,7 @@ export function PrioritiesView({
 
   return (
     <div className="space-y-6">
-      <header className="space-y-2 border-b border-[#E2E8F0] pb-3">
+      <header className="bg-white border border-[#E2E8F0] rounded-xl shadow-sm p-4 sm:p-5 space-y-2">
         <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">Our 2027 Priorities</h1>
         <p className="text-sm sm:text-base text-[#475569] max-w-3xl">
           The top 3 in each category from the board’s Rose, Thorn &amp; Bud votes.

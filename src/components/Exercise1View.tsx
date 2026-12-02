@@ -92,7 +92,7 @@ export function Exercise1View({
   return (
     <div className="space-y-5 sm:space-y-6">
       {/* Title, instructions, Vision and Mission read as one block */}
-      <header className="space-y-4">
+      <header className="bg-white border border-[#E2E8F0] rounded-xl shadow-sm p-4 sm:p-5 space-y-4">
         <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">Ward Up!</h1>
         {(!submitted || isFacilitator) && !projectorMode && (
           <>

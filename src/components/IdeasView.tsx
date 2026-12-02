@@ -757,7 +757,7 @@ export function IdeasView({
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <header className="space-y-3">
+      <header className="bg-white border border-[#E2E8F0] rounded-xl shadow-sm p-4 sm:p-5 space-y-3">
         <span
           className={`inline-block text-xs font-semibold px-2.5 py-1 rounded-full ${
             rtb.phase === 'vote' ? 'bg-[#D1FAE5] text-[#059669]' : 'bg-[#F1F5F9] text-[#475569]'
