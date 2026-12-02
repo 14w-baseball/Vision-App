@@ -217,7 +217,7 @@ export function JoinBanner({
       <div className="max-w-[75rem] mx-auto px-4 sm:px-6 py-3 sm:py-5">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10 items-start">
           <div className="lg:col-span-12 space-y-3">
-            <div className="max-w-3xl bg-white border border-[#E2E8F0] rounded-xl shadow-sm p-4 sm:p-5 space-y-3">
+            <div className="max-w-4xl bg-white border border-[#E2E8F0] rounded-xl shadow-sm p-4 sm:p-5 space-y-3">
             <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">
               Visioning
             </h1>
