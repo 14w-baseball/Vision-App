@@ -299,7 +299,7 @@ function PostBoard({
           </p>
         )}
         <span className="text-xs text-[#64748B]">
-          {rtb.myDone ? 'Marked done. You can still edit until voting opens.' : 'Only you see your cards until voting opens.'}
+          {rtb.myDone ? 'Marked done. You can still edit until voting opens.' : 'Your cards go on the shared board without your name.'}
         </span>
         <button
           type="button"
@@ -367,6 +367,39 @@ function VoteList({
         );
       })}
     </div>
+  );
+}
+
+/** Facilitator's live board while people post: every card, no names, laid out the way voting will show it. */
+function LiveBoard({ cards }: { cards: RtbVoteCard[] }) {
+  const ofType = (type: RtbType) => cards.filter((c) => c.type === type);
+  const card = (c: RtbVoteCard) => (
+    <div key={c.id} className="p-3 rounded-lg border-[1.5px] border-[#E2E8F0] bg-white text-sm leading-snug text-[#334155]">
+      <TypeTag type={c.type} />
+      <CardSentence type={c.type} part1={c.part1} part2={c.part2} />
+    </div>
+  );
+  return (
+    <section aria-label="Live board" className="space-y-2">
+      <p className="text-sm font-mono tabular-nums text-[#64748B]">
+        Live board · {cards.length} {cards.length === 1 ? 'card' : 'cards'} · names hidden
+      </p>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+        {COLUMNS.map((col) => {
+          const n = col.types.reduce((sum, t) => sum + ofType(t).length, 0);
+          return (
+            <ColumnShell key={col.id} col={col} aside={`${n} ${n === 1 ? 'card' : 'cards'}`}>
+              {n === 0 && <p className="text-xs text-[#64748B] px-1">Cards appear here as people post.</p>}
+              {col.types.map((type) => (
+                <div key={type} className="space-y-2">
+                  {ofType(type).map(card)}
+                </div>
+              ))}
+            </ColumnShell>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
@@ -657,25 +690,28 @@ export function IdeasView({
 
       {isFacilitator && <FacilitatorControls state={state} onSetPhase={onSetPhase} />}
 
+      {rtb.phase === 'post' && isFacilitator && rtb.liveCards && <LiveBoard cards={rtb.liveCards} />}
+
       {rtb.phase === 'post' &&
         (projectorMode ? (
-          <StatusCard
-            title={`${rtb.doneCount} of ${state.memberCount} done posting`}
-            body={
-              isFacilitator
-                ? 'Cards stay private until voting opens. Projector-Safe Mode hides the entry boxes; turn it off to post your own cards.'
-                : 'Cards stay private until voting opens.'
-            }
-          />
+          !isFacilitator && (
+            <StatusCard
+              title={`${rtb.doneCount} of ${state.memberCount} done posting`}
+              body="Cards appear when voting opens."
+            />
+          )
         ) : (
           // Shown to everyone; disabled until the viewer has joined (the page shows a join notice).
-          <PostBoard
-            state={state}
-            disabled={!currentMember}
-            onSaveCard={onSaveCard}
-            onRemoveCard={onRemoveCard}
-            onSetDone={onSetDone}
-          />
+          <div className="space-y-2">
+            {isFacilitator && <p className="text-sm font-semibold text-[#334155] pt-2">Your own cards</p>}
+            <PostBoard
+              state={state}
+              disabled={!currentMember}
+              onSaveCard={onSaveCard}
+              onRemoveCard={onRemoveCard}
+              onSetDone={onSetDone}
+            />
+          </div>
         ))}
 
       {rtb.phase === 'vote' &&

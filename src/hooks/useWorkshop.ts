@@ -28,6 +28,7 @@ const EMPTY_INITIAL_STATE: ClientWorkshopState = {
     myVote: null,
     votedCount: 0,
     voteCards: [],
+    liveCards: null,
     results: null,
     priorities: null,
     priorityUndoCount: 0,
@@ -282,7 +283,7 @@ export function useWorkshop() {
       const result = change(store);
       if (!result.ok) return { ok: false, error: result.error };
       demoRtbRef.current = store;
-      setDemoState((prev) => ({ ...prev, rtb: buildRtbView(store, 'demo-1', DEMO_MEMBER_IDS) }));
+      setDemoState((prev) => ({ ...prev, rtb: buildRtbView(store, 'demo-1', DEMO_MEMBER_IDS, true) }));
       return { ok: true };
     },
     []

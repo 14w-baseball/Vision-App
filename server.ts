@@ -71,7 +71,7 @@ function buildClientState(claims: SessionClaims): ClientWorkshopState {
     ? computeCodeMetrics(config, members, submissions).metrics
     : null;
 
-  const rtb = buildRtbView(getRtbStore(), validMemberId, new Set(memberMap.keys()));
+  const rtb = buildRtbView(getRtbStore(), validMemberId, new Set(memberMap.keys()), isFacilitator);
 
   let facilitatorData: ClientWorkshopState['facilitatorData'] = null;
   if (isFacilitator) {

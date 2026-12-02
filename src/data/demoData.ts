@@ -583,7 +583,7 @@ export function createInitialDemoState(): ClientWorkshopState {
     },
     ex1Pulse: structuredClone(DEMO_PULSE),
     synthesis1Shared: structuredClone(DEMO_SYNTHESIS1_SHARED),
-    rtb: buildRtbView(createDemoRtbStore(), 'demo-1', DEMO_MEMBER_IDS),
+    rtb: buildRtbView(createDemoRtbStore(), 'demo-1', DEMO_MEMBER_IDS, true),
     roadmap: structuredClone(DEMO_ROADMAP),
     authStatus: { hasEnvPasscode: false, isClaimed: true },
     viewer: { member: structuredClone(DEMO_MEMBERS[0]), isFacilitator: true },

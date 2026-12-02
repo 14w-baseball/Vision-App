@@ -93,6 +93,8 @@ export interface RtbView {
   myVote: RtbPicks | null;
   votedCount: number;
   voteCards: RtbVoteCard[];
+  /** Facilitator only, while posting: every card so far, anonymous, in the order voting will show. */
+  liveCards: RtbVoteCard[] | null;
   results: RtbResultCard[] | null;
   priorities: PriorityItem[] | null;
   priorityUndoCount: number;
@@ -334,17 +336,20 @@ function orderKey(seed: string, viewerId: string, cardId: string): number {
   return h;
 }
 
-export function buildRtbView(store: RtbStore, viewerId: string | null, validMemberIds: Set<string>): RtbView {
+export function buildRtbView(
+  store: RtbStore,
+  viewerId: string | null,
+  validMemberIds: Set<string>,
+  isFacilitator = false
+): RtbView {
   const me = viewerId ?? '';
   const cards = store.cards.filter((c) => validMemberIds.has(c.memberId));
   const strip = (c: RtbCard): RtbVoteCard => ({ id: c.id, type: c.type, part1: c.part1, part2: c.part2, isOwn: c.memberId === me });
 
-  const voteCards =
-    store.phase === 'post'
-      ? []
-      : cards
-          .map(strip)
-          .sort((a, b) => orderKey(store.seed, me, a.id) - orderKey(store.seed, me, b.id));
+  const ordered = () =>
+    cards.map(strip).sort((a, b) => orderKey(store.seed, me, a.id) - orderKey(store.seed, me, b.id));
+  const voteCards = store.phase === 'post' ? [] : ordered();
+  const liveCards = isFacilitator && store.phase === 'post' ? ordered() : null;
 
   let results: RtbResultCard[] | null = null;
   if (store.phase === 'results') {
@@ -365,6 +370,7 @@ export function buildRtbView(store: RtbStore, viewerId: string | null, validMemb
     myVote: store.votes[me] ?? null,
     votedCount: Object.keys(store.votes).filter((id) => validMemberIds.has(id)).length,
     voteCards,
+    liveCards,
     results,
     priorities: store.phase === 'results' ? store.priorities?.items ?? [] : null,
     priorityUndoCount: store.phase === 'results' ? store.priorities?.history.length ?? 0 : 0,
