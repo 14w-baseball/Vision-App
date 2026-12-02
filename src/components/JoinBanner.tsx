@@ -217,7 +217,7 @@ export function JoinBanner({
                         type="text"
                         required
                         maxLength={80}
-                        placeholder="e.g. Jordan Rivera"
+                        placeholder="Jordan Rivera"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         className="w-full min-h-[44px] px-3 py-2 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md text-[#334155] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D]"
