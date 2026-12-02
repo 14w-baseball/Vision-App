@@ -19,7 +19,11 @@
 }
 
 @layer base {
+  /* Text and spacing scale with the device: 16px on phones and tablets, growing
+     smoothly to about 18px on large monitors (everything sized in rem follows). */
   html {
+    font-size: clamp(16px, 0.2vw + 13.95px, 18px);
+    -webkit-text-size-adjust: 100%;
     font-family: var(--font-sans);
     background-color: var(--color-alabaster);
     color: var(--color-ink);
@@ -29,6 +33,22 @@
   h1, h2, h3, .font-display {
     font-family: var(--font-serif);
     text-wrap: balance;
+  }
+
+  /* Installed app: keep content clear of the iPhone notch and home bar. */
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* iPhones zoom the page when a typing box's text is under 16px; keep it at 16px on phones. */
+  @media (max-width: 640px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
   }
 
   .tabular-nums {

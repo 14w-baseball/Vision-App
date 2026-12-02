@@ -518,6 +518,11 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
+    // The service worker and manifest must never be cached by the browser, or updates get stuck.
+    app.get(['/sw.js', '/manifest.webmanifest'], (req: Request, res: Response, next) => {
+      res.setHeader('Cache-Control', 'no-cache');
+      next();
+    });
     app.use(express.static(distDir));
     app.get('*', (_req: Request, res: Response) => {
       res.sendFile(path.join(distDir, 'index.html'));

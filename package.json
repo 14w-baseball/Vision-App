@@ -12,6 +12,9 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/fraunces": "5",
+    "@fontsource/ibm-plex-mono": "5",
+    "@fontsource/plus-jakarta-sans": "5",
     "@google/genai": "^3.6.1",
     "@tailwindcss/vite": "^4.3.3",
     "@types/better-sqlite3": "^9.6.0",

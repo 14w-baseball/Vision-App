@@ -25,7 +25,7 @@ export function FacilitatorBar({
 }: FacilitatorBarProps) {
   return (
     <div className="bg-[#1E293B] text-[#F8FAFC] border-b border-[#334155]">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+      <div className="max-w-[75rem] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[#CBD5E1]">
           <span className="font-semibold text-white">Facilitator Controls</span>
           <span aria-hidden="true">·</span>

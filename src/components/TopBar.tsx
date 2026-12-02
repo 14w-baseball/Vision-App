@@ -31,9 +31,9 @@ export function TopBar({
       : 'Facilitator Access';
 
   return (
-    <header className="sticky top-0 z-30 bg-[#FBF9F5]/95 backdrop-blur-sm border-b border-[#E2DDD3]">
+    <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] bg-[#FBF9F5]/95 backdrop-blur-sm border-b border-[#E2DDD3]">
       {/* Strict 3-Zone Top Bar Contract: Brand | 4 Single-Line Links | 1 Primary Action */}
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 sm:gap-8">
+      <div className="max-w-[75rem] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 sm:gap-8">
         <button
           type="button"
           onClick={() => onSelectStage('welcome')}

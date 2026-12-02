@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#14532D"/>
+  <circle cx="256" cy="256" r="168" fill="#FBF9F5"/>
+  <path d="M128 150C170 210 170 302 128 362" fill="none" stroke="#C0392B" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 20"/>
+  <path d="M384 150C342 210 342 302 384 362" fill="none" stroke="#C0392B" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 20"/>
+  <text x="256" y="286" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="84" fill="#14532D">14W</text>
+</svg>

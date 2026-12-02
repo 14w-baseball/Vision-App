@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { MotionConfig, motion } from 'motion/react';
 import { BOARD_ROLES } from '../shared/constants.ts';
@@ -6,34 +6,78 @@ import type { Member } from '../shared/types.ts';
 
 // How each exercise feeds the next, shown as a three-step strip on the Visioning page.
 const VISION_STEPS = [
-  {
-    name: 'Ward Up!',
-    icon: '💬',
-    text: 'Share what you personally care about',
-    card: 'bg-gradient-to-br from-[#EFF6FF] to-[#DBEAFE] border-[#93C5FD]',
-    label: 'text-[#1D4ED8]',
-    title: 'text-[#1E3A8A]',
-    body: 'text-[#1E40AF]',
-  },
-  {
-    name: 'Rose / Thorn / Bud',
-    icon: '🌹🌵🌱',
-    text: 'Use it to suggest what to protect, fix, or build',
-    card: 'bg-gradient-to-br from-[#FFF1F2] via-[#FFFBEB] to-[#F0FDF4] border-[#FCD34D]',
-    label: 'text-[#B45309]',
-    title: 'text-[#7C2D12]',
-    body: 'text-[#78350F]',
-  },
-  {
-    name: 'Priorities',
-    icon: '🎯',
-    text: 'The ideas you vote up become our 2027 priorities',
-    card: 'bg-gradient-to-br from-[#166534] to-[#14532D] border-[#14532D] shadow-lg shadow-[#14532D]/20',
-    label: 'text-[#BBF7D0]',
-    title: 'text-white',
-    body: 'text-[#DCFCE7]',
-  },
+  { name: 'Ward Up!', text: 'Share what you personally care about', box: 'bg-[#F3F4F6] border-[#D1D5DB]' },
+  { name: 'Rose / Thorn / Bud', text: 'Use it to suggest what to protect, fix, or build', box: 'bg-[#ECFDF3] border-[#A7F3D0]' },
+  { name: 'Priorities', text: 'The ideas you vote up become our 2027 priorities', box: 'bg-[#D1FAE5] border-[#6EE7B7]' },
 ];
+
+interface InstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+}
+
+// Small "install this app" tip: a button where the browser supports it (Android, desktop Chrome/Edge),
+// instructions on iPhone/iPad Safari, nothing once installed or dismissed.
+function InstallTip() {
+  const [promptEvent, setPromptEvent] = useState<InstallPromptEvent | null>(null);
+  const [dismissed, setDismissed] = useState(() => {
+    try {
+      return window.localStorage.getItem('ward14-install-tip') === 'dismissed';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    const onPrompt = (e: Event) => {
+      e.preventDefault();
+      setPromptEvent(e as InstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    return () => window.removeEventListener('beforeinstallprompt', onPrompt);
+  }, []);
+
+  const installed =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (installed || dismissed || (!promptEvent && !isIOS)) return null;
+
+  const dismiss = () => {
+    setDismissed(true);
+    try {
+      window.localStorage.setItem('ward14-install-tip', 'dismissed');
+    } catch {
+      // Storage unavailable: the tip just comes back next time.
+    }
+  };
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-[#475569] border border-dashed border-[#D6D0C4] rounded-lg px-3.5 py-2.5">
+      <span>
+        {promptEvent
+          ? 'Add this workshop to your home screen for a full-screen app.'
+          : 'Add to your home screen: tap Share, then “Add to Home Screen”.'}
+      </span>
+      <span className="flex items-center gap-2">
+        {promptEvent && (
+          <button
+            type="button"
+            onClick={async () => {
+              await promptEvent.prompt();
+              setPromptEvent(null);
+            }}
+            className="px-3 py-1.5 rounded-md bg-[#14532D] text-white text-xs font-semibold"
+          >
+            Install app
+          </button>
+        )}
+        <button type="button" onClick={dismiss} className="text-xs text-[#6B655D] hover:text-[#1C1917]">
+          Not now
+        </button>
+      </span>
+    </div>
+  );
+}
 
 interface JoinBannerProps {
   currentMember: Member | null;
@@ -82,7 +126,7 @@ export function JoinBanner({
 
   return (
     <section className="border-b border-[#E2DDD3] bg-[#F3EFE8]/60">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <div className="max-w-[75rem] mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
           <div className="lg:col-span-12 space-y-3 max-w-3xl">
             <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#1C1917]">
@@ -101,44 +145,37 @@ export function JoinBanner({
                 identify high-impact priorities for 2027 and beyond.
               </p>
             </div>
+            {/* Three equal boxes, light grey to light green, joined by thin grey arrows */}
             <MotionConfig reducedMotion="user">
               <ol
                 aria-label="How the three exercises connect"
-                className="flex flex-col sm:flex-row sm:items-stretch gap-1 sm:gap-0 pt-2"
+                className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 pt-1"
               >
                 {VISION_STEPS.map((step, i) => (
-                  <li key={step.name} className="flex flex-col sm:flex-row sm:items-center sm:flex-1">
-                    <motion.div
-                      initial={{ opacity: 0, y: 14, scale: 0.96 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={{ delay: 0.15 + i * 0.35, type: 'spring', stiffness: 180, damping: 18 }}
-                      whileHover={{ y: -3 }}
-                      className={`flex-1 h-full rounded-xl border p-3 sm:p-4 ${step.card}`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className={`text-xs font-semibold tracking-wide uppercase ${step.label}`}>
-                          Step {i + 1}
-                        </span>
-                        <span aria-hidden="true" className="text-lg sm:text-xl leading-none">
-                          {step.icon}
-                        </span>
+                  <motion.li
+                    key={step.name}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.1 + i * 0.15, duration: 0.35, ease: 'easeOut' }}
+                    className="relative"
+                  >
+                    <div className={`h-full rounded-xl border px-4 py-3.5 ${step.box}`}>
+                      <div className="text-xs font-medium text-[#475569]">Step {i + 1}</div>
+                      <div className="mt-0.5 font-display text-base sm:text-lg font-semibold text-[#1C1917]">
+                        {step.name}
                       </div>
-                      <div className={`mt-0.5 sm:mt-1 font-display text-base sm:text-lg font-semibold ${step.title}`}>{step.name}</div>
-                      <p className={`mt-0.5 sm:mt-1 text-[13px] sm:text-sm leading-snug ${step.body}`}>{step.text}</p>
-                    </motion.div>
+                      <p className="mt-1 text-[13px] sm:text-sm leading-snug text-[#475569]">{step.text}</p>
+                    </div>
                     {i < VISION_STEPS.length - 1 && (
-                      <motion.span
+                      <span
                         aria-hidden="true"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: [0.35, 1, 0.35], scale: [1, 1.25, 1] }}
-                        transition={{ delay: 0.35 + i * 0.35, duration: 1.6, repeat: Infinity }}
-                        className="self-center text-lg sm:text-2xl font-bold text-[#14532D] px-2 py-0 leading-none"
+                        className="absolute left-1/2 -bottom-6 -translate-x-1/2 text-[#9CA3AF] text-lg leading-6 sm:left-auto sm:bottom-auto sm:top-1/2 sm:-right-7 sm:translate-x-0 sm:-translate-y-1/2"
                       >
                         <span className="sm:hidden">↓</span>
                         <span className="hidden sm:inline">→</span>
-                      </motion.span>
+                      </span>
                     )}
-                  </li>
+                  </motion.li>
                 ))}
               </ol>
             </MotionConfig>
@@ -284,6 +321,9 @@ export function JoinBanner({
                   </div>
                 </div>
               )}
+              <div className="mt-3">
+                <InstallTip />
+              </div>
             </div>
           )}
         </div>
