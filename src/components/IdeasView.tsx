@@ -549,30 +549,32 @@ function topThreeIds(cards: RtbResultCard[]): Set<string> {
   return new Set(cards.filter((c) => c.votes > 0 && c.votes >= cutoff).map((c) => c.id));
 }
 
+/** Same cards as the live voting board, frozen at the final count; the top 3 get a light grey. */
 function ResultRows({ cards }: { cards: RtbResultCard[] }) {
-  const max = Math.max(1, ...cards.map((c) => c.votes));
   const top = topThreeIds(cards);
   if (cards.length === 0) return <p className="text-xs text-[#64748B] px-1">No cards.</p>;
   return (
-    <div className="space-y-1.5">
-      {cards.map((c) => {
-        const isTop = top.has(c.id);
-        return (
-          <div
-            key={c.id}
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg border border-[#E2E8F0] ${isTop ? 'bg-[#F4F6F8]' : c.votes === 0 ? 'bg-white opacity-55' : 'bg-white'}`}
+    <div className="space-y-2">
+      {cards.map((c) => (
+        <div
+          key={c.id}
+          className={`p-3 rounded-lg border-[1.5px] text-sm leading-snug text-[#334155] flex items-start gap-3 ${
+            top.has(c.id) ? 'bg-[#F4F6F8]' : 'bg-white'
+          } ${c.votes > 0 ? 'border-[#14532D]/30' : 'border-[#E2E8F0]'}`}
+        >
+          <span className="flex-1 min-w-0 [overflow-wrap:anywhere]">
+            <TypeTag type={c.type} />
+            <CardSentence type={c.type} part1={c.part1} part2={c.part2} />
+          </span>
+          <span
+            className={`shrink-0 min-w-[2rem] text-center px-2 py-0.5 rounded-full text-xs font-mono tabular-nums ${
+              c.votes > 0 ? 'bg-[#14532D] text-white' : 'bg-[#F1F5F9] text-[#94A3B8]'
+            }`}
           >
-            <p className={`flex-1 min-w-0 text-sm leading-snug ${isTop ? 'text-[#334155]' : 'text-[#475569]'}`}>
-              <TypeTag type={c.type} />
-              <CardSentence type={c.type} part1={c.part1} part2={c.part2} />
-            </p>
-            <div className="w-16 h-1.5 bg-white/70 rounded overflow-hidden shrink-0">
-              <div className="h-full bg-[#14532D]" style={{ width: `${(100 * c.votes) / max}%` }} />
-            </div>
-            <span className="w-6 text-right font-mono text-sm font-semibold tabular-nums">{c.votes}</span>
-          </div>
-        );
-      })}
+            {c.votes}
+          </span>
+        </div>
+      ))}
     </div>
   );
 }
