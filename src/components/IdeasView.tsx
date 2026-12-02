@@ -554,13 +554,13 @@ function ResultRows({ cards }: { cards: RtbResultCard[] }) {
   const top = topThreeIds(cards);
   if (cards.length === 0) return <p className="text-xs text-[#64748B] px-1">No cards.</p>;
   return (
-    <div className="divide-y divide-[#E2E8F0] border-y border-[#E2E8F0] -mx-3.5">
+    <div className="space-y-1.5">
       {cards.map((c) => {
         const isTop = top.has(c.id);
         return (
           <div
             key={c.id}
-            className={`flex items-center gap-3 px-3.5 py-2.5 ${isTop ? 'bg-[#F4F6F8]' : c.votes === 0 ? 'opacity-55' : ''}`}
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg border border-[#E2E8F0] ${isTop ? 'bg-[#F4F6F8]' : c.votes === 0 ? 'bg-white opacity-55' : 'bg-white'}`}
           >
             <p className={`flex-1 min-w-0 text-sm leading-snug ${isTop ? 'text-[#334155]' : 'text-[#475569]'}`}>
               <TypeTag type={c.type} />
