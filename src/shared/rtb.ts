@@ -79,6 +79,10 @@ export interface RtbVoteCard {
   isOwn: boolean;
 }
 
+export interface RtbLiveCard extends RtbVoteCard {
+  votes?: number;
+}
+
 export interface RtbResultCard extends RtbVoteCard {
   votes: number;
   isPriority: boolean;
@@ -93,8 +97,11 @@ export interface RtbView {
   myVote: RtbPicks | null;
   votedCount: number;
   voteCards: RtbVoteCard[];
-  /** Facilitator only, while posting: every card so far, anonymous, in the order voting will show. */
-  liveCards: RtbVoteCard[] | null;
+  /**
+   * Facilitator only: every card, anonymous. While posting, in the order voting will show;
+   * while voting, with the running vote count, most votes first.
+   */
+  liveCards: RtbLiveCard[] | null;
   results: RtbResultCard[] | null;
   priorities: PriorityItem[] | null;
   priorityUndoCount: number;
@@ -117,10 +124,15 @@ export function isRtbType(value: unknown): value is RtbType {
 }
 
 /** The card as one readable sentence, e.g. "I want to fix rainouts by publishing one calendar". */
+/** Bud reads "I want to build a new …", so a leading "a", "an", "the" or "a new" would double up. */
+export function displayPart1(type: RtbType, part1: string): string {
+  return type === 'bud' ? part1.replace(/^(a new|an|a|the)\s+/i, '') : part1;
+}
+
 export function cardSentence(card: { type: RtbType; part1: string; part2: string }): string {
   const meta = RTB_META[card.type];
   const second = meta.connector && card.part2 ? ` ${meta.connector} ${card.part2}` : '';
-  return `${meta.starter} ${card.part1}${second}`;
+  return `${meta.starter} ${displayPart1(card.type, card.part1)}${second}`;
 }
 
 function escapeRe(s: string): string {
@@ -148,7 +160,7 @@ export function upsertCard(
   if (store.phase !== 'post') return fail('Posting is closed.');
   if (!isRtbType(input.type)) return fail('Unknown card type.');
   const meta = RTB_META[input.type];
-  const part1 = cleanPart(input.part1, [meta.starter, 'I want to']);
+  const part1 = displayPart1(input.type, cleanPart(input.part1, [meta.starter, 'I want to']));
   const part2 = meta.connector ? cleanPart(input.part2, [meta.connector]) : '';
   if (part1.length < 2) return fail(`Finish the sentence after "${meta.starter}…".`);
   if (meta.connector && part2.length < 2) {
@@ -349,7 +361,16 @@ export function buildRtbView(
   const ordered = () =>
     cards.map(strip).sort((a, b) => orderKey(store.seed, me, a.id) - orderKey(store.seed, me, b.id));
   const voteCards = store.phase === 'post' ? [] : ordered();
-  const liveCards = isFacilitator && store.phase === 'post' ? ordered() : null;
+  let liveCards: RtbLiveCard[] | null = null;
+  if (isFacilitator && store.phase === 'post') liveCards = ordered();
+  if (isFacilitator && store.phase === 'vote') {
+    const tally = tallyVotes(store);
+    // Stable: ties keep the voting order, so cards only move when a count changes.
+    liveCards = ordered()
+      .map((c, i) => ({ c: { ...c, votes: tally.get(c.id) ?? 0 }, i }))
+      .sort((a, b) => b.c.votes - a.c.votes || a.i - b.i)
+      .map((x) => x.c);
+  }
 
   let results: RtbResultCard[] | null = null;
   if (store.phase === 'results') {

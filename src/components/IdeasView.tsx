@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { Check } from 'lucide-react';
-import { RTB_MAX_CHARS, RTB_META, emptyPicks } from '../shared/rtb.ts';
-import type { RtbColumn, RtbPhase, RtbPicks, RtbResultCard, RtbType, RtbVoteCard } from '../shared/rtb.ts';
+import { RTB_MAX_CHARS, RTB_META, displayPart1, emptyPicks } from '../shared/rtb.ts';
+import type { RtbColumn, RtbLiveCard, RtbPhase, RtbPicks, RtbResultCard, RtbType, RtbVoteCard } from '../shared/rtb.ts';
+import { LayoutGroup, motion } from 'motion/react';
 import type { ClientWorkshopState, Member } from '../shared/types.ts';
 
 type ActionResult = Promise<{ ok: boolean; error?: string }>;
@@ -74,7 +75,7 @@ export function CardSentence({ type, part1, part2 }: { type: RtbType; part1: str
   const meta = RTB_META[type];
   return (
     <>
-      {meta.starter} <strong className="font-semibold">{part1}</strong>
+      {meta.starter} <strong className="font-semibold">{displayPart1(type, part1)}</strong>
       {meta.connector && part2 ? (
         <>
           {' '}
@@ -358,7 +359,7 @@ function VoteList({
             >
               {on && <Check className="w-4 h-4" />}
             </span>
-            <span className="text-sm leading-snug text-[#334155]">
+            <span className="min-w-0 text-sm leading-snug text-[#334155] [overflow-wrap:anywhere]">
               <TypeTag type={type} />
               <CardSentence type={card.type} part1={card.part1} part2={card.part2} />
               {card.isOwn && <span className="block text-[11px] text-[#64748B] mt-0.5">Your card</span>}
@@ -370,35 +371,70 @@ function VoteList({
   );
 }
 
-/** Facilitator's live board while people post: every card, no names, laid out the way voting will show it. */
-function LiveBoard({ cards }: { cards: RtbVoteCard[] }) {
+/**
+ * Facilitator's live board, no names. While posting: every card as it arrives, laid out the way voting will show it.
+ * While voting: each card carries its running count and slides up or down as votes come in.
+ */
+function LiveBoard({ cards, votedCount, total }: { cards: RtbLiveCard[]; votedCount?: number; total?: number }) {
+  const voting = cards.some((c) => c.votes !== undefined);
   const ofType = (type: RtbType) => cards.filter((c) => c.type === type);
-  const card = (c: RtbVoteCard) => (
-    <div key={c.id} className="p-3 rounded-lg border-[1.5px] border-[#E2E8F0] bg-white text-sm leading-snug text-[#334155]">
-      <TypeTag type={c.type} />
-      <CardSentence type={c.type} part1={c.part1} part2={c.part2} />
-    </div>
+  const card = (c: RtbLiveCard) => (
+    <motion.div
+      key={c.id}
+      layout
+      transition={{ type: 'spring', stiffness: 260, damping: 30 }}
+      className={`p-3 rounded-lg border-[1.5px] bg-white text-sm leading-snug text-[#334155] flex items-start gap-3 ${
+        voting && (c.votes ?? 0) > 0 ? 'border-[#14532D]/30' : 'border-[#E2E8F0]'
+      }`}
+    >
+      <span className="flex-1 min-w-0 [overflow-wrap:anywhere]">
+        <TypeTag type={c.type} />
+        <CardSentence type={c.type} part1={c.part1} part2={c.part2} />
+      </span>
+      {voting && (
+        <motion.span
+          key={c.votes}
+          initial={{ scale: 1.4 }}
+          animate={{ scale: 1 }}
+          className={`shrink-0 min-w-[2rem] text-center px-2 py-0.5 rounded-full text-xs font-mono tabular-nums ${
+            (c.votes ?? 0) > 0 ? 'bg-[#14532D] text-white' : 'bg-[#F1F5F9] text-[#94A3B8]'
+          }`}
+        >
+          {c.votes}
+        </motion.span>
+      )}
+    </motion.div>
   );
   return (
     <section aria-label="Live board" className="space-y-2">
       <p className="text-sm font-mono tabular-nums text-[#64748B]">
-        Live board · {cards.length} {cards.length === 1 ? 'card' : 'cards'} · names hidden
+        {voting
+          ? `Live votes · ${votedCount ?? 0} of ${total ?? 0} voted · names hidden`
+          : `Live board · ${cards.length} ${cards.length === 1 ? 'card' : 'cards'} · names hidden`}
       </p>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
-        {COLUMNS.map((col) => {
-          const n = col.types.reduce((sum, t) => sum + ofType(t).length, 0);
-          return (
-            <ColumnShell key={col.id} col={col} aside={`${n} ${n === 1 ? 'card' : 'cards'}`}>
-              {n === 0 && <p className="text-xs text-[#64748B] px-1">Cards appear here as people post.</p>}
-              {col.types.map((type) => (
-                <div key={type} className="space-y-2">
-                  {ofType(type).map(card)}
-                </div>
-              ))}
-            </ColumnShell>
-          );
-        })}
-      </div>
+      <LayoutGroup>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+          {COLUMNS.map((col) => {
+            const colCards = col.types.flatMap((t) => ofType(t));
+            const n = colCards.length;
+            const votes = colCards.reduce((sum, c) => sum + (c.votes ?? 0), 0);
+            return (
+              <ColumnShell
+                key={col.id}
+                col={col}
+                aside={voting ? `${votes} ${votes === 1 ? 'vote' : 'votes'}` : `${n} ${n === 1 ? 'card' : 'cards'}`}
+              >
+                {n === 0 && <p className="text-xs text-[#64748B] px-1">Cards appear here as people post.</p>}
+                {col.types.map((type) => (
+                  <div key={type} className="space-y-2">
+                    {ofType(type).map(card)}
+                  </div>
+                ))}
+              </ColumnShell>
+            );
+          })}
+        </div>
+      </LayoutGroup>
     </section>
   );
 }
@@ -741,11 +777,21 @@ export function IdeasView({
           </div>
         ))}
 
+      {rtb.phase === 'vote' && isFacilitator && rtb.liveCards && (
+        <LiveBoard cards={rtb.liveCards} votedCount={rtb.votedCount} total={state.memberCount} />
+      )}
+
       {rtb.phase === 'vote' &&
+        !(isFacilitator && projectorMode) &&
         (rtb.myVote ? (
-          <StatusCard title="Your votes are in. You’re done." body="Look up at the main screen for the results." />
+          isFacilitator ? null : (
+            <StatusCard title="Your votes are in. You’re done." body="Look up at the main screen for the results." />
+          )
         ) : canParticipate ? (
-          <VoteBoard state={state} onSubmitVote={onSubmitVote} />
+          <div className="space-y-2">
+            {isFacilitator && <p className="text-sm font-semibold text-[#334155] pt-2">Your own votes</p>}
+            <VoteBoard state={state} onSubmitVote={onSubmitVote} />
+          </div>
         ) : (
           <StatusCard title={`${rtb.votedCount} of ${state.memberCount} voted`} body="Results appear when voting closes." />
         ))}

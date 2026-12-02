@@ -30,6 +30,11 @@
     scroll-behavior: smooth;
   }
 
+  /* Long unbroken words (pasted links, typos) wrap instead of spilling out of cards. */
+  body {
+    overflow-wrap: break-word;
+  }
+
   h1, h2, h3, .font-display {
     font-family: var(--font-serif);
     font-weight: 700 !important;
