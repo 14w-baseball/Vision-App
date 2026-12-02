@@ -3,9 +3,8 @@ import { TopBar } from './components/TopBar.tsx';
 import { FacilitatorBar } from './components/FacilitatorBar.tsx';
 import { JoinBanner } from './components/JoinBanner.tsx';
 import { Exercise1View } from './components/Exercise1View.tsx';
-import { Exercise2View } from './components/Exercise2View.tsx';
-import { Exercise3View } from './components/Exercise3View.tsx';
-import { RoadmapView } from './components/RoadmapView.tsx';
+import { IdeasView } from './components/IdeasView.tsx';
+import { PrioritiesView } from './components/PrioritiesView.tsx';
 import { FacilitatorAuthModal } from './components/FacilitatorAuthModal.tsx';
 import { ConfigModal } from './components/ConfigModal.tsx';
 import { ResetModal } from './components/ResetModal.tsx';
@@ -100,42 +99,30 @@ export default function App() {
               onSubmitWords={workshop.submitExercise1}
               onRunSynthesis1={() => workshop.triggerSynthesis(1)}
               onClearSynthError={workshop.clearSynthError}
-              onGoToExercise2={() => setStage('ex2')}
+              onGoToExercise2={() => setStage('ideas')}
             />
-          ) : stage === 'ex2' ? (
-            <Exercise2View
+          ) : stage === 'ideas' ? (
+            <IdeasView
               state={workshop.state}
               currentMember={workshop.currentMember}
               isFacilitator={workshop.isFacilitator}
               projectorMode={workshop.projectorMode}
-              synthProgress={workshop.synthProgress}
-              onAddIdea={workshop.addIdea}
-              onToggleVote={workshop.toggleIdeaVote}
-              onDeleteIdea={workshop.removeIdea}
-              onRunSynthesis2={() => workshop.triggerSynthesis(2)}
-              onClearSynthError={workshop.clearSynthError}
-              onGoToExercise3={() => setStage('ex3')}
-            />
-          ) : stage === 'ex3' ? (
-            <Exercise3View
-              state={workshop.state}
-              currentMember={workshop.currentMember}
-              isFacilitator={workshop.isFacilitator}
-              projectorMode={workshop.projectorMode}
-              synthProgress={workshop.synthProgress}
-              onSubmitVote={workshop.submitPriorityVote}
-              onAddCustomPriority={workshop.addCustomPriority}
-              onRunSynthesis3={() => workshop.triggerSynthesis(3)}
-              onClearSynthError={workshop.clearSynthError}
-              onGoToPlan={() => setStage('plan')}
+              onSaveCard={workshop.saveCard}
+              onRemoveCard={workshop.removeCard}
+              onSetDone={workshop.setPostDone}
+              onSubmitVote={workshop.submitRtbVote}
+              onSetPhase={workshop.setRtbPhase}
+              onGoToPriorities={() => setStage('priorities')}
             />
           ) : (
-            <RoadmapView
+            <PrioritiesView
               state={workshop.state}
               isFacilitator={workshop.isFacilitator}
               synthProgress={workshop.synthProgress}
+              onPriorityAction={workshop.priorityAction}
               onRunSynthesis3={() => workshop.triggerSynthesis(3)}
               onClearSynthError={workshop.clearSynthError}
+              onGoToIdeas={() => setStage('ideas')}
             />
           )}
         </main>

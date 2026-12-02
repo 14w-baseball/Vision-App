@@ -1,15 +1,13 @@
 import Database from 'better-sqlite3';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DEFAULT_CONFIG } from '../src/shared/constants.ts';
+import { emptyRtbStore } from '../src/shared/rtb.ts';
+import type { RtbStore } from '../src/shared/rtb.ts';
 import type {
   Exercise1Submission,
-  IdeaCard,
-  IdeaType,
   Member,
-  PriorityCandidate,
-  PriorityCandidatesResult,
-  PriorityVote,
   SessionConfig,
   StrategicRoadmap,
   Synthesis1Facilitator,
@@ -228,77 +226,6 @@ export function saveEx1Submission(
   ).run(memberId, JSON.stringify(words), submitted ? 1 : 0, now);
 }
 
-// Exercise 2 Ideas
-export function listIdeas(): IdeaCard[] {
-  const rows = db
-    .prepare('SELECT id, type, text, author_id, votes_json, created_at FROM ideas ORDER BY created_at DESC')
-    .all() as Array<{
-    id: string;
-    type: IdeaType;
-    text: string;
-    author_id: string;
-    votes_json: string;
-    created_at: string;
-  }>;
-
-  return rows.map((r) => ({
-    id: r.id,
-    type: r.type,
-    text: r.text,
-    authorId: r.author_id,
-    authorLabel: 'Board Member',
-    votes: JSON.parse(r.votes_json) as string[],
-    createdAt: r.created_at,
-  }));
-}
-
-export function getIdea(id: string): IdeaCard | null {
-  const r = db
-    .prepare('SELECT id, type, text, author_id, votes_json, created_at FROM ideas WHERE id = ?')
-    .get(id) as
-    | {
-        id: string;
-        type: IdeaType;
-        text: string;
-        author_id: string;
-        votes_json: string;
-        created_at: string;
-      }
-    | undefined;
-  if (!r) return null;
-  return {
-    id: r.id,
-    type: r.type,
-    text: r.text,
-    authorId: r.author_id,
-    authorLabel: 'Board Member',
-    votes: JSON.parse(r.votes_json) as string[],
-    createdAt: r.created_at,
-  };
-}
-
-export function createIdea(idea: Omit<IdeaCard, 'authorLabel' | 'isOwn'>): void {
-  db.prepare(
-    'INSERT INTO ideas (id, type, text, author_id, votes_json, created_at) VALUES (?, ?, ?, ?, ?, ?)'
-  ).run(idea.id, idea.type, idea.text, idea.authorId, JSON.stringify(idea.votes), idea.createdAt);
-}
-
-export function toggleIdeaVote(ideaId: string, memberId: string): IdeaCard | null {
-  const idea = getIdea(ideaId);
-  if (!idea) return null;
-  const hasVote = idea.votes.includes(memberId);
-  const nextVotes = hasVote
-    ? idea.votes.filter((id) => id !== memberId)
-    : [...idea.votes, memberId];
-  db.prepare('UPDATE ideas SET votes_json = ? WHERE id = ?').run(JSON.stringify(nextVotes), ideaId);
-  return { ...idea, votes: nextVotes };
-}
-
-export function deleteIdea(ideaId: string): boolean {
-  const res = db.prepare('DELETE FROM ideas WHERE id = ?').run(ideaId);
-  return res.changes > 0;
-}
-
 // Synthesis 1 (Shared & Facilitator stored strictly separately)
 export function getSynthesis1Shared(): Synthesis1Shared | null {
   return getJson<Synthesis1Shared>('synthesis1_shared');
@@ -319,67 +246,18 @@ export function saveSynthesis1(
   tx();
 }
 
-// Synthesis 2 & Custom Priority Candidates
-export function getPriorityCandidatesResult(): PriorityCandidatesResult | null {
-  return getJson<PriorityCandidatesResult>('candidates_result');
+// Rose / Thorn / Bud: the whole exercise lives in one JSON store, read and written
+// synchronously, so each request's read-modify-write is atomic in this single process.
+export function getRtbStore(): RtbStore {
+  const stored = getJson<RtbStore>('rtb');
+  if (stored) return stored;
+  const fresh = emptyRtbStore(crypto.randomBytes(8).toString('hex'));
+  setJson('rtb', fresh);
+  return fresh;
 }
 
-export function getCustomCandidates(): PriorityCandidate[] {
-  return getJson<PriorityCandidate[]>('custom_candidates') ?? [];
-}
-
-export function addCustomCandidate(candidate: PriorityCandidate): void {
-  const existing = getCustomCandidates();
-  setJson('custom_candidates', [...existing, candidate]);
-}
-
-export function savePriorityCandidatesResultAndResetVotes(result: PriorityCandidatesResult): void {
-  const tx = db.transaction(() => {
-    setJson('candidates_result', result);
-    // Reset votes when Synthesis 2 is re-run so old picks never match stale candidate IDs
-    db.prepare('DELETE FROM priority_votes').run();
-  });
-  tx();
-}
-
-// Exercise 3 Priority Votes
-export function listPriorityVotes(): PriorityVote[] {
-  const rows = db
-    .prepare(
-      `SELECT v.member_id, m.name, m.role, v.picks_json, v.rationale, v.updated_at
-       FROM priority_votes v
-       JOIN members m ON m.id = v.member_id
-       ORDER BY v.updated_at ASC`
-    )
-    .all() as Array<{
-    member_id: string;
-    name: string;
-    role: string;
-    picks_json: string;
-    rationale: string;
-    updated_at: string;
-  }>;
-
-  return rows.map((r) => ({
-    memberId: r.member_id,
-    name: r.name,
-    role: r.role,
-    picks: JSON.parse(r.picks_json) as string[],
-    rationale: r.rationale,
-    updatedAt: r.updated_at,
-  }));
-}
-
-export function savePriorityVote(memberId: string, picks: string[], rationale: string): void {
-  const now = new Date().toISOString();
-  db.prepare(
-    `INSERT INTO priority_votes (member_id, picks_json, rationale, updated_at)
-     VALUES (?, ?, ?, ?)
-     ON CONFLICT(member_id) DO UPDATE SET
-       picks_json = excluded.picks_json,
-       rationale = excluded.rationale,
-       updated_at = excluded.updated_at`
-  ).run(memberId, JSON.stringify(picks), rationale, now);
+export function saveRtbStore(store: RtbStore): void {
+  setJson('rtb', store);
 }
 
 // Synthesis 3 Roadmap
@@ -403,6 +281,8 @@ export function resetSession(): void {
     deleteKey('candidates_result');
     deleteKey('custom_candidates');
     deleteKey('roadmap');
+    // Fresh Rose / Thorn / Bud store: phase back to post, no cards, votes, done flags or priority edits
+    deleteKey('rtb');
   });
   tx();
 }

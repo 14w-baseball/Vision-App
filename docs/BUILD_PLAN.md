@@ -149,7 +149,7 @@ Most of the work is in the Ideas and Priorities pages and the server rules behin
 | --- | --- |
 | Ideas data (`server/db.ts`) | Card types become `rose`, `thorn_stop`, `thorn_fix`, `bud`. The idea and the because / by part are stored in separate fields (`part1`, `part2`). Server enforces 1 card of each type per member and the 120-character cap. |
 | Ideas votes | New per-member vote record: up to 2 Rose, 2 Bud, 1 Fix and 1 Stop picks, never own card, submitted once. Replaces today's unlimited +1 toggle. |
-| Database upgrade | Existing `workshop.sqlite` files get the new fields added safely (column checks before `ALTER TABLE`); old start / stop / reimagine cards are ignored. |
+| Database upgrade | None needed: the whole exercise is stored as one JSON record in the existing key-value table, so existing `workshop.sqlite` files work unchanged; old start / stop / reimagine cards are ignored. |
 | Reset | A session reset also sets the phase back to `post` and clears votes, done-posting flags and priority edits. |
 | Ideas phase | New session setting `post` → `vote` → `results`, changed only by the facilitator; every phone follows it live over the existing WebSocket. |
 | Visibility | While posting, members receive only their own cards and everyone sees "X of N done posting". While voting, all cards without authors and without counts, plus "X of N voted". Counts are sent to nobody, the facilitator included, until results (the server can't tell when a screen is being projected). |
@@ -168,7 +168,7 @@ Each change is tested in a real browser with 10 simulated members before it reac
 
 1. Build on the branch; type-check and production build must pass.
 2. Browser run with 10 simulated members on phone and laptop sizes: join, Ward Up! submit, post cards, vote 2 per column, results, Priorities, Draft Plan with a test key.
-3. Rule checks: a second card of the same type is refused; extra picks (3rd Rose, 2nd Fix) or a pick of your own card are refused; counts never reach any screen before results; ties produce extra options; 0-vote cards never qualify; merge, remove, promote and undo work; card order stays put across live updates; an old database file upgrades cleanly.
+3. Rule checks: a second card of the same type is refused; extra picks (3rd Rose, 2nd Fix) or a pick of your own card are refused; counts never reach any screen before results; ties produce extra options; 0-vote cards never qualify; merge, remove, promote and undo work; card order stays put across live updates; an existing database file keeps working.
 4. Screenshots of every new screen for review before merging.
 5. Update `main` only after sign-off; then pull into AI Studio.
 6. Rehearsal: facilitator runs the whole night in Local Demo Mode, and confirms the Gemini key works with the model the app uses (`gemini-4-hydrogen` in `server/synthesis.ts`).

@@ -11,9 +11,8 @@ interface TopBarProps {
 const NAV_ITEMS: Array<{ id: WorkshopStage; label: string; shortLabel: string }> = [
   { id: 'welcome', label: 'Visioning', shortLabel: 'Visioning' },
   { id: 'ex1', label: 'Ward Up!', shortLabel: 'Ward Up!' },
-  { id: 'ex2', label: '2. Start / Stop / Reimagine', shortLabel: '2. Ideas' },
-  { id: 'ex3', label: '3. Top 2 Priorities', shortLabel: '3. Priorities' },
-  { id: 'plan', label: '2027 Plan', shortLabel: '2027 Plan' },
+  { id: 'ideas', label: 'Ideas', shortLabel: 'Ideas' },
+  { id: 'priorities', label: 'Priorities', shortLabel: 'Priorities' },
 ];
 
 export function TopBar({

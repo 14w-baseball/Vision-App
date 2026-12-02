@@ -63,10 +63,10 @@ export function RoadmapView({
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E2DDD3] pb-6">
         <div className="space-y-2 max-w-2xl">
           <div className="text-xs font-mono tracking-wide text-[#6B655D]">
-            14TH WARD YOUTH BASEBALL ASSOCIATION · OUTCOME DOCUMENT
+            FACILITATOR ONLY · DRAFT FOR THE BOARD TO REVIEW
           </div>
           <h1 className="font-display text-2xl sm:text-4xl font-medium text-[#1C1917]">
-            2027 Strategic Action Plan
+            Draft 2027 Plan
           </h1>
         </div>
 
@@ -99,7 +99,7 @@ export function RoadmapView({
               className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] bg-[#14532D] hover:bg-[#166534] disabled:opacity-50 text-white text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap"
             >
               <RefreshCw className={`w-4 h-4 ${isRunning ? 'animate-spin' : ''}`} />
-              {isRunning ? 'Generating…' : roadmap ? 'Regenerate Plan' : 'Generate 2027 Plan'}
+              {isRunning ? 'Drafting…' : roadmap ? 'Redraft 2027 Plan' : 'Draft 2027 Plan'}
             </button>
           )}
         </div>
@@ -141,7 +141,7 @@ export function RoadmapView({
                 onClick={onRunSynthesis3}
                 className="px-3.5 py-2 text-xs font-medium bg-[#991B1B] text-white rounded-md"
               >
-                Retry Synthesis 3
+                Retry
               </button>
             )}
           </div>
@@ -150,13 +150,11 @@ export function RoadmapView({
 
       {!roadmap ? (
         <div className="p-10 bg-white border border-[#E2DDD3] rounded-lg text-center space-y-2.5">
-          <h2 className="font-display text-xl text-[#1C1917]">
-            The 2027 Strategic Action Plan is waiting on Synthesis 3
-          </h2>
+          <h2 className="font-display text-xl text-[#1C1917]">No plan drafted yet</h2>
           <p className="text-sm text-[#6B655D] max-w-lg mx-auto leading-relaxed">
-            Once the board completes Exercise 3 voting, the Facilitator will generate the executive
-            roadmap uniting Vision &amp; Mission alignment, 3 focus areas, quarterly initiatives with
-            role owners and success metrics, and an explicit Stop-Doing list.
+            When the priorities above look right, draft the plan: Vision &amp; Mission check, 3 focus
+            areas, quarterly initiatives with owners and success measures, and Keep-doing and
+            Stop-doing lists. It takes about a minute.
           </p>
         </div>
       ) : (
@@ -247,10 +245,29 @@ export function RoadmapView({
             </div>
           </section>
 
-          {/* 4. Stop-Doing List */}
+          {/* 4. Keep-Doing List */}
+          <section className="space-y-4">
+            <h2 className="font-display text-xl sm:text-2xl font-medium text-[#14532D]">
+              04. Keep-Doing List (2027)
+            </h2>
+            <div className="bg-white border border-[#E2DDD3] rounded-lg p-6">
+              <ul className="space-y-3 text-sm sm:text-base text-[#1C1917] leading-relaxed">
+                {(roadmap.keepDoingList ?? []).map((item, idx) => (
+                  <li key={idx} className="flex items-baseline gap-3">
+                    <span className="font-mono text-xs tabular-nums text-[#14532D] shrink-0">
+                      0{idx + 1}.
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+
+          {/* 5. Stop-Doing List */}
           <section className="space-y-4">
             <h2 className="font-display text-xl sm:text-2xl font-medium text-[#991B1B]">
-              04. Stop-Doing List (2027)
+              05. Stop-Doing List (2027)
             </h2>
             <div className="bg-white border border-[#E2DDD3] rounded-lg p-6">
               <ul className="space-y-3 text-sm sm:text-base text-[#1C1917] leading-relaxed">

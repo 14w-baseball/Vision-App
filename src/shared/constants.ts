@@ -1,4 +1,4 @@
-import type { PillarConfig, PriorityCandidate, SessionConfig, StrategicRoadmap } from './types.ts';
+import type { PillarConfig, SessionConfig, StrategicRoadmap } from './types.ts';
 
 export const DEFAULT_VISION =
   'To be the premier developmental community baseball league dedicated to building character, fostering community, and enabling every child to reach their full potential.';
@@ -59,44 +59,6 @@ export const BOARD_ROLES: string[] = [
   'Incoming Board Member',
 ];
 
-export const STARTER_PRIORITY_CANDIDATES: PriorityCandidate[] = [
-  {
-    id: 'starter-coach-dev',
-    title: 'Standardize Coach Development & Practice Playbooks',
-    description:
-      'Equip volunteer coaches across T-Ball through Super Colt with age-appropriate drills, preseason clinics, and clear sportsmanship standards.',
-    origin: 'Starter option (before Synthesis 2)',
-  },
-  {
-    id: 'starter-field-quality',
-    title: 'Elevate Field Maintenance & Game-Day Readiness',
-    description:
-      'Establish repeatable turf, dugout, and scheduling standards so every division plays on safe, well-kept neighborhood diamonds.',
-    origin: 'Starter option (before Synthesis 2)',
-  },
-  {
-    id: 'starter-family-access',
-    title: 'Expand Neighborhood Outreach & Inclusive Access',
-    description:
-      'Broaden scholarships, equipment swaps, and welcoming outreach so every family across the 14th Ward feels at home at the ballpark.',
-    origin: 'Starter option (before Synthesis 2)',
-  },
-  {
-    id: 'starter-upper-retention',
-    title: 'Strengthen Middle-School & Upper-Division Pathways',
-    description:
-      'Keep older players engaged through Majors, Pony, and Super Colt with competitive balance, skill clinics, and strong team identity.',
-    origin: 'Starter option (before Synthesis 2)',
-  },
-  {
-    id: 'starter-volunteer-pipeline',
-    title: 'Build Sustainable Volunteer & Board Succession',
-    description:
-      'Replace last-minute scrambling with clear role playbooks, shared field duties, and early recruitment of next-generation parent leaders.',
-    origin: 'Starter option (before Synthesis 2)',
-  },
-];
-
 // Normalize a word for matching: lowercase, non-alphanumerics to spaces, trimmed.
 // Shared by the server's word counts and the facilitator's pulse view.
 export function normalizeWord(raw: string): string {
@@ -133,6 +95,12 @@ export function formatRoadmapMarkdown(roadmap: StrategicRoadmap): string {
     lines.push(
       `| ${clean(item.focusArea)} | ${clean(item.initiative)} | ${clean(item.timeline)} | ${clean(item.owner)} | ${clean(item.successMetric)} |`
     );
+  });
+  lines.push('');
+  lines.push('## Keep-Doing List (2027)');
+  lines.push('');
+  (roadmap.keepDoingList ?? []).forEach((item) => {
+    lines.push(`- ${item}`);
   });
   lines.push('');
   lines.push('## Stop-Doing List (2027)');

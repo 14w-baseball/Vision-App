@@ -1,12 +1,11 @@
 import { DEFAULT_CONFIG } from '../shared/constants.ts';
+import { RTB_META, RTB_TYPES, buildRtbView, emptyPicks } from '../shared/rtb.ts';
+import type { RtbCard, RtbStore, RtbType } from '../shared/rtb.ts';
 import type {
   ClientWorkshopState,
-  IdeaCard,
   Member,
   NamedPillarSynthesis,
   PillarCodeMetrics,
-  PriorityCandidatesResult,
-  PriorityVote,
   SharedPillarSynthesis,
   StrategicRoadmap,
   Synthesis1Facilitator,
@@ -397,249 +396,79 @@ const DEMO_PULSE: PillarCodeMetrics[] = DEMO_NAMED_PILLARS.map((p) => {
   };
 });
 
-const DEMO_IDEAS: IdeaCard[] = [
-  {
-    id: 'demo-idea-1',
-    type: 'start',
-    text: 'Run mandatory 90-minute preseason Coach Playbook clinics by division with 6-station zero-standing drill cards.',
-    authorId: 'demo-3',
-    authorLabel: 'Board Member',
-    votes: ['demo-1', 'demo-3', 'demo-4', 'demo-7', 'demo-9', 'demo-10', 'demo-12', 'demo-6', 'demo-2'],
-    createdAt: '2026-12-01T10:30:00Z',
-  },
-  {
-    id: 'demo-idea-2',
-    type: 'start',
-    text: 'Launch a free Spring Gear Library and automatic no-questions-asked scholarship checkbox directly inside registration.',
-    authorId: 'demo-2',
-    authorLabel: 'Board Member',
-    votes: ['demo-2', 'demo-6', 'demo-11', 'demo-4', 'demo-1', 'demo-12', 'demo-8'],
-    createdAt: '2026-12-01T10:31:00Z',
-  },
-  {
-    id: 'demo-idea-3',
-    type: 'start',
-    text: 'Create a teen Youth Umpire Academy paired with a visible zero-tolerance sideline respect pact signed by every parent.',
-    authorId: 'demo-7',
-    authorLabel: 'Board Member',
-    votes: ['demo-7', 'demo-8', 'demo-1', 'demo-5', 'demo-10', 'demo-12'],
-    createdAt: '2026-12-01T10:32:00Z',
-  },
-  {
-    id: 'demo-idea-4',
-    type: 'start',
-    text: 'Publish a 1-page "First Season at 14th Ward" bilingual guide for new T-Ball and AA families.',
-    authorId: 'demo-4',
-    authorLabel: 'Board Member',
-    votes: ['demo-4', 'demo-6', 'demo-11', 'demo-12', 'demo-9'],
-    createdAt: '2026-12-01T10:33:00Z',
-  },
-  {
-    id: 'demo-idea-5',
-    type: 'stop',
-    text: 'Stop allowing unbalanced team drafts in AAA/Majors caused by informal friend-stacking and inconsistent player evaluations.',
-    authorId: 'demo-10',
-    authorLabel: 'Board Member',
-    votes: ['demo-10', 'demo-7', 'demo-8', 'demo-1', 'demo-3', 'demo-9', 'demo-2', 'demo-5'],
-    createdAt: '2026-12-01T10:34:00Z',
-  },
-  {
-    id: 'demo-idea-6',
-    type: 'stop',
-    text: 'Stop relying on 2–3 heroic volunteers for last-minute field prep after rainouts without a shared team field-duty schedule.',
-    authorId: 'demo-5',
-    authorLabel: 'Board Member',
-    votes: ['demo-5', 'demo-1', 'demo-2', 'demo-7', 'demo-8', 'demo-10', 'demo-3'],
-    createdAt: '2026-12-01T10:35:00Z',
-  },
-  {
-    id: 'demo-idea-7',
-    type: 'stop',
-    text: 'Stop running practices where 10 kids stand in line waiting to take 4 swings while coaches pitch one by one.',
-    authorId: 'demo-3',
-    authorLabel: 'Board Member',
-    votes: ['demo-3', 'demo-4', 'demo-9', 'demo-10', 'demo-12', 'demo-6'],
-    createdAt: '2026-12-01T10:36:00Z',
-  },
-  {
-    id: 'demo-idea-8',
-    type: 'stop',
-    text: 'Stop tolerating passive-aggressive comments toward youth umpires without immediate division commissioner follow-up.',
-    authorId: 'demo-12',
-    authorLabel: 'Board Member',
-    votes: ['demo-12', 'demo-1', 'demo-7', 'demo-6', 'demo-8'],
-    createdAt: '2026-12-01T10:37:00Z',
-  },
-  {
-    id: 'demo-idea-9',
-    type: 'reimagine',
-    text: 'Reimagine Fall Ball as a low-pressure Development Academy focusing on pitching/catching clinics and cross-division scrimmages.',
-    authorId: 'demo-8',
-    authorLabel: 'Board Member',
-    votes: ['demo-8', 'demo-3', 'demo-7', 'demo-10', 'demo-1', 'demo-9', 'demo-5', 'demo-4'],
-    createdAt: '2026-12-01T10:38:00Z',
-  },
-  {
-    id: 'demo-idea-10',
-    type: 'reimagine',
-    text: 'Reimagine Opening Day as a true 14th Ward Neighborhood Festival with local food vendors, gear swap, and division parade.',
-    authorId: 'demo-6',
-    authorLabel: 'Board Member',
-    votes: ['demo-6', 'demo-11', 'demo-4', 'demo-1', 'demo-2', 'demo-12'],
-    createdAt: '2026-12-01T10:39:00Z',
-  },
-  {
-    id: 'demo-idea-11',
-    type: 'reimagine',
-    text: 'Reimagine All-Star selection with transparent preseason criteria, open tryout feedback, and a community summer sandlot option.',
-    authorId: 'demo-10',
-    authorLabel: 'Board Member',
-    votes: ['demo-10', 'demo-7', 'demo-8', 'demo-3', 'demo-1'],
-    createdAt: '2026-12-01T10:40:00Z',
-  },
-  {
-    id: 'demo-idea-12',
-    type: 'reimagine',
-    text: 'Reimagine volunteer roles into bite-sized 3-hour micro-shifts tied to each team so every family shares field & concession pride.',
-    authorId: 'demo-1',
-    authorLabel: 'Board Member',
-    votes: ['demo-1', 'demo-5', 'demo-2', 'demo-6', 'demo-11', 'demo-12', 'demo-4'],
-    createdAt: '2026-12-01T10:41:00Z',
-  },
+// Sample Rose / Thorn / Bud cards from the other 11 demo members. `pop` steers the sample
+// votes so the rehearsal results look like a real room (clear leaders, a few ties).
+const DEMO_CARD_SEEDS: Array<{ m: number; type: RtbType; part1: string; part2: string; pop: number }> = [
+  { m: 2, type: 'rose', part1: 'the neighborhood feel at every field', part2: 'it is why families stay for years', pop: 9 },
+  { m: 3, type: 'rose', part1: 'our preseason volunteer coach clinics', part2: 'prepared coaches make every practice better', pop: 8 },
+  { m: 4, type: 'rose', part1: 'the T-Ball "everyone bats" rule', part2: 'our youngest players learn to love the game first', pop: 4 },
+  { m: 5, type: 'rose', part1: 'free registration for families who need it', part2: 'cost should never keep a kid off the field', pop: 6 },
+  { m: 6, type: 'rose', part1: 'opening day parade', part2: 'it brings the whole ward together', pop: 3 },
+  { m: 7, type: 'rose', part1: 'equal playing time through AAA', part2: 'development matters more than wins at that age', pop: 5 },
+  { m: 8, type: 'rose', part1: 'our Pony+ teams staying in the league', part2: 'older players are role models for the little ones', pop: 2 },
+  { m: 9, type: 'rose', part1: 'small-sided games for 6U', part2: 'kids get more touches and more fun', pop: 2 },
+  { m: 10, type: 'rose', part1: 'the end-of-season picnic', part2: 'volunteers feel thanked', pop: 1 },
+  { m: 11, type: 'rose', part1: 'bilingual sign-ups', part2: 'every family should feel welcome', pop: 3 },
+  { m: 2, type: 'thorn_fix', part1: 'how we schedule rainout makeups', part2: 'publishing one makeup calendar in March', pop: 9 },
+  { m: 3, type: 'thorn_fix', part1: 'how we tell parents about field closures', part2: 'using one text alert instead of group chats', pop: 6 },
+  { m: 5, type: 'thorn_fix', part1: 'lining fields before games', part2: 'training a crew of parent volunteers per field', pop: 3 },
+  { m: 7, type: 'thorn_fix', part1: 'draft night rules', part2: 'writing them down and sharing them in January', pop: 4 },
+  { m: 9, type: 'thorn_fix', part1: 'end-of-season equipment return', part2: 'collecting bags at the last game', pop: 2 },
+  { m: 11, type: 'thorn_fix', part1: 'concession volunteer sign-ups', part2: 'moving them online with reminders', pop: 2 },
+  { m: 12, type: 'thorn_fix', part1: 'uniform ordering delays', part2: 'ordering in February with a size kit', pop: 1 },
+  { m: 4, type: 'thorn_stop', part1: 'scrambling for umpires the week of games', part2: 'it burns out commissioners every spring', pop: 8 },
+  { m: 6, type: 'thorn_stop', part1: 'travel-team tryouts for 10U', part2: 'it splits friends too early', pop: 5 },
+  { m: 8, type: 'thorn_stop', part1: '8:30 pm weeknight starts for 8U', part2: 'young kids are exhausted the next day', pop: 5 },
+  { m: 10, type: 'thorn_stop', part1: 'paper registration forms', part2: 'they get lost and slow everything down', pop: 3 },
+  { m: 12, type: 'thorn_stop', part1: 'announcing changes in group chats', part2: 'half the parents never see them', pop: 2 },
+  { m: 2, type: 'bud', part1: 'paid teen umpire program', part2: '', pop: 9 },
+  { m: 3, type: 'bud', part1: "girls' softball pathway", part2: '', pop: 7 },
+  { m: 4, type: 'bud', part1: 'Fall Ball skills academy for 9–12 year olds', part2: '', pop: 6 },
+  { m: 5, type: 'bud', part1: 'parent coaching certification night', part2: '', pop: 3 },
+  { m: 6, type: 'bud', part1: 'sponsor wall at the main field', part2: '', pop: 2 },
+  { m: 7, type: 'bud', part1: 'alumni mentor program', part2: '', pop: 3 },
+  { m: 8, type: 'bud', part1: 'Saturday pitching clinic', part2: '', pop: 4 },
+  { m: 9, type: 'bud', part1: 'league app for schedules', part2: '', pop: 2 },
+  { m: 10, type: 'bud', part1: 'spring break camp', part2: '', pop: 1 },
+  { m: 11, type: 'bud', part1: 'field lights fundraiser', part2: '', pop: 1 },
 ];
 
-const DEMO_CANDIDATES_RESULT: PriorityCandidatesResult = {
-  generatedAt: '2026-12-01T10:48:00Z',
-  bridgeSummary:
-    'The board translated Exercise 1’s call for prepared coaching, competitive parity, and welcoming neighborhood access into concrete operational shifts. Rather than adding travel-team complexity, your highest-voted cards focus on standardizing practice quality, sharing field & volunteer load, and removing barriers for first-time families.',
-  candidates: [
-    {
-      id: 'demo-cand-1',
-      title: 'Standardize Coach Clinics & Active Practice Playbooks',
-      description:
-        'Launch division-specific preseason coaching clinics and station-based drill playbooks to end standing-in-line practices and build an age-by-age skill ladder.',
-      origin: 'Start & Stop',
-    },
-    {
-      id: 'demo-cand-2',
-      title: 'Overhaul Upper-Division Parity & Evaluation Process',
-      description:
-        'Replace informal friend-stacking with transparent skill evaluations, balanced AAA/Majors drafts, and clear preseason All-Star selection criteria.',
-      origin: 'Stop & Reimagine',
-    },
-    {
-      id: 'demo-cand-3',
-      title: 'Build Shared Field Crews & Micro-Shift Volunteering',
-      description:
-        'End burnout on 2–3 field heroes by assigning team-linked micro-shifts for rainout prep, dugouts, and game-day setup across every division.',
-      origin: 'Stop & Reimagine',
-    },
-    {
-      id: 'demo-cand-4',
-      title: 'Remove New-Family Financial & Onboarding Barriers',
-      description:
-        'Pair a Spring Gear Library and built-in registration scholarships with a plain-language bilingual First Season Guide and Opening Day neighborhood festival.',
-      origin: 'Start & Reimagine',
-    },
-    {
-      id: 'demo-cand-5',
-      title: 'Launch Fall Development Academy & Pitching Clinics',
-      description:
-        'Reimagine Fall Ball around pitching, catching, and transition-year readiness so players stepping up to Majors, Pony, and Super Colt thrive.',
-      origin: 'Reimagine',
-    },
-    {
-      id: 'demo-cand-6',
-      title: 'Protect Sideline Culture & Teen Umpire Academy',
-      description:
-        'Pair teen umpire training and mentorship with an enforced parent sportsmanship pact and clear commissioner follow-up protocol.',
-      origin: 'Start & Stop',
-    },
-  ],
-};
+/** A fresh rehearsal store: the other 11 members have posted and voted; the viewer (demo-1) has not. */
+export function createDemoRtbStore(): RtbStore {
+  const cards: RtbCard[] = DEMO_CARD_SEEDS.map((c, i) => ({
+    id: `demo-card-${i + 1}`,
+    memberId: `demo-${c.m}`,
+    type: c.type,
+    part1: c.part1,
+    part2: c.part2,
+    createdAt: `2026-12-01T10:${String(20 + i).padStart(2, '0')}:00Z`,
+  }));
+  const pop = new Map(DEMO_CARD_SEEDS.map((c, i) => [`demo-card-${i + 1}`, c.pop]));
+  const votes: RtbStore['votes'] = {};
+  for (let v = 2; v <= 12; v++) {
+    const memberId = `demo-${v}`;
+    const picks = emptyPicks();
+    for (const type of RTB_TYPES) {
+      picks[type] = cards
+        .filter((c) => c.type === type && c.memberId !== memberId)
+        .map((c, idx) => ({ id: c.id, score: (pop.get(c.id) ?? 0) * 10 + ((v * 7 + idx * 3) % 23) }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, RTB_META[type].picks)
+        .map((c) => c.id);
+    }
+    votes[memberId] = picks;
+  }
+  return {
+    phase: 'post',
+    seed: 'demo-seed',
+    cards,
+    votes,
+    done: DEMO_MEMBERS.filter((m) => m.id !== 'demo-1').map((m) => m.id),
+    priorities: null,
+  };
+}
 
-const DEMO_VOTES: PriorityVote[] = [
-  {
-    memberId: 'demo-1',
-    name: 'Dan Kowalski',
-    role: 'President',
-    picks: ['demo-cand-1', 'demo-cand-3'],
-    rationale: 'Great coaches and sustainable volunteer crews are the two levers that improve every single family’s season.',
-    updatedAt: '2026-12-01T10:52:00Z',
-  },
-  {
-    memberId: 'demo-2',
-    name: 'Rachel Alvarez',
-    role: 'Treasurer',
-    picks: ['demo-cand-4', 'demo-cand-3'],
-    rationale: 'Removing cost friction grows enrollment while shared micro-shifts protect our core volunteer base.',
-    updatedAt: '2026-12-01T10:52:30Z',
-  },
-  {
-    memberId: 'demo-3',
-    name: 'Marcus Webb',
-    role: 'Player & Coach Dev',
-    picks: ['demo-cand-1', 'demo-cand-5'],
-    rationale: 'Spring playbooks plus a Fall Development Academy finally give us a coherent T-Ball-to-Colt skill ladder.',
-    updatedAt: '2026-12-01T10:53:00Z',
-  },
-  {
-    memberId: 'demo-4',
-    name: 'Priya Nair',
-    role: 'T-Ball Commissioner',
-    picks: ['demo-cand-1', 'demo-cand-4'],
-    rationale: 'First-year T-Ball parents become lifelong 14th Ward families when practices are active and onboarding is effortless.',
-    updatedAt: '2026-12-01T10:53:30Z',
-  },
-  {
-    memberId: 'demo-5',
-    name: 'Tom Gallagher',
-    role: 'Fields Director',
-    picks: ['demo-cand-3', 'demo-cand-1'],
-    rationale: 'We cannot maintain six neighborhood diamonds safely without moving from heroic individuals to team-shared field shifts.',
-    updatedAt: '2026-12-01T10:54:00Z',
-  },
-  {
-    memberId: 'demo-6',
-    name: 'Hannah Brooks',
-    role: 'Community & Events',
-    picks: ['demo-cand-4', 'demo-cand-6'],
-    rationale: 'True neighborhood belonging requires both financial welcome at registration and respectful culture in the stands.',
-    updatedAt: '2026-12-01T10:54:30Z',
-  },
-  {
-    memberId: 'demo-7',
-    name: 'Devon Patel',
-    role: 'Majors Commissioner',
-    picks: ['demo-cand-2', 'demo-cand-1'],
-    rationale: 'Balanced rosters and prepared coaches eliminate 90% of Majors complaints and keep games genuinely competitive.',
-    updatedAt: '2026-12-01T10:55:00Z',
-  },
-  {
-    memberId: 'demo-8',
-    name: 'Elena Morales',
-    role: 'Pony+ Commissioner',
-    picks: ['demo-cand-5', 'demo-cand-2'],
-    rationale: 'Retaining 13–16 year olds depends on meaningful competitive balance in spring and strong pitching development in fall.',
-    updatedAt: '2026-12-01T10:55:30Z',
-  },
-  {
-    memberId: 'demo-9',
-    name: 'Chris Okafor',
-    role: 'AA Commissioner',
-    picks: ['demo-cand-1', 'demo-cand-4'],
-    rationale: 'Station-based AA practices keep every kid swinging and fielding instead of staring at clouds in right field.',
-    updatedAt: '2026-12-01T10:56:00Z',
-  },
-  {
-    memberId: 'demo-10',
-    name: 'Sarah Lindqvist',
-    role: 'AAA Commissioner',
-    picks: ['demo-cand-2', 'demo-cand-6'],
-    rationale: 'Fair AAA drafts and protected youth umpires set the standard as kids enter kid-pitch baseball.',
-    updatedAt: '2026-12-01T10:56:30Z',
-  },
-];
+export const DEMO_MEMBER_IDS = new Set(DEMO_MEMBERS.map((m) => m.id));
 
 const DEMO_ROADMAP: StrategicRoadmap = {
   generatedAt: '2026-12-01T11:02:00Z',
@@ -725,6 +554,10 @@ const DEMO_ROADMAP: StrategicRoadmap = {
       successMetric: '180+ fall registrants and 80%+ spring-to-spring retention among rising Majors and Pony players.',
     },
   ],
+  keepDoingList: [
+    'Keep the neighborhood feel at every field: local diamonds, local coaches, families who stay for years.',
+    'Keep the preseason volunteer coach clinics as the standard entry point for every new head coach.',
+  ],
   stopDoingList: [
     'Stop running single-file batting lines where most players stand idle for half of practice.',
     'Stop permitting informal team stacking or unverified drafts in AAA, Majors, and Pony+.',
@@ -734,13 +567,6 @@ const DEMO_ROADMAP: StrategicRoadmap = {
 };
 
 export function createInitialDemoState(): ClientWorkshopState {
-  const ideaAuthors: Record<string, { name: string; role: string }> = {};
-  const memberById = new Map(DEMO_MEMBERS.map((m) => [m.id, m]));
-  for (const idea of DEMO_IDEAS) {
-    const m = memberById.get(idea.authorId);
-    if (m) ideaAuthors[idea.id] = { name: m.name, role: m.role };
-  }
-
   return {
     config: structuredClone(DEFAULT_CONFIG),
     memberCount: DEMO_MEMBERS.length,
@@ -757,20 +583,7 @@ export function createInitialDemoState(): ClientWorkshopState {
     },
     ex1Pulse: structuredClone(DEMO_PULSE),
     synthesis1Shared: structuredClone(DEMO_SYNTHESIS1_SHARED),
-    ideas: DEMO_IDEAS.map((i) => ({ ...i, isOwn: i.authorId === 'demo-1' })),
-    priorityCandidatesResult: structuredClone(DEMO_CANDIDATES_RESULT),
-    customCandidates: [],
-    myPriorityVote: {
-      picks: ['demo-cand-1', 'demo-cand-3'],
-      rationale:
-        'Great coaches and sustainable volunteer crews are the two levers that improve every single family’s season.',
-    },
-    priorityVotesShared: DEMO_VOTES.map((v) => ({
-      picks: v.picks,
-      rationale: v.rationale,
-      isOwn: v.memberId === 'demo-1',
-    })),
-    priorityVoterCount: DEMO_VOTES.length,
+    rtb: buildRtbView(createDemoRtbStore(), 'demo-1', DEMO_MEMBER_IDS),
     roadmap: structuredClone(DEMO_ROADMAP),
     authStatus: { hasEnvPasscode: false, isClaimed: true },
     viewer: { member: structuredClone(DEMO_MEMBERS[0]), isFacilitator: true },
@@ -778,8 +591,6 @@ export function createInitialDemoState(): ClientWorkshopState {
       members: structuredClone(DEMO_MEMBERS),
       submittedMemberIds: DEMO_MEMBERS.map((m) => m.id),
       synthesis1Facilitator: structuredClone(DEMO_SYNTHESIS1_FACILITATOR),
-      priorityVotesNamed: structuredClone(DEMO_VOTES),
-      ideaAuthors,
     },
   };
 }

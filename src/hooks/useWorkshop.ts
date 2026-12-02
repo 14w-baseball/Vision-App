@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createInitialDemoState } from '../data/demoData.ts';
+import { DEMO_MEMBER_IDS, createDemoRtbStore, createInitialDemoState } from '../data/demoData.ts';
 import { DEFAULT_CONFIG } from '../shared/constants.ts';
-import type {
-  ClientWorkshopState,
-  IdeaType,
-  Member,
-  SessionConfig,
-} from '../shared/types.ts';
+import {
+  applyPriorityAction,
+  buildRtbView,
+  deleteCard,
+  setDone,
+  setPhase,
+  submitVote,
+  upsertCard,
+} from '../shared/rtb.ts';
+import type { PriorityAction, RtbPhase, RtbPicks, RtbStore, RtbType } from '../shared/rtb.ts';
+import type { ClientWorkshopState, Member, SessionConfig } from '../shared/types.ts';
 
 const EMPTY_INITIAL_STATE: ClientWorkshopState = {
   config: DEFAULT_CONFIG,
@@ -15,12 +20,18 @@ const EMPTY_INITIAL_STATE: ClientWorkshopState = {
   mySubmission: null,
   ex1Pulse: null,
   synthesis1Shared: null,
-  ideas: [],
-  priorityCandidatesResult: null,
-  customCandidates: [],
-  myPriorityVote: null,
-  priorityVotesShared: [],
-  priorityVoterCount: 0,
+  rtb: {
+    phase: 'post',
+    myCards: [],
+    myDone: false,
+    doneCount: 0,
+    myVote: null,
+    votedCount: 0,
+    voteCards: [],
+    results: null,
+    priorities: null,
+    priorityUndoCount: 0,
+  },
   roadmap: null,
   authStatus: { hasEnvPasscode: false, isClaimed: false },
   viewer: { member: null, isFacilitator: false },
@@ -54,7 +65,7 @@ function writeStoredToken(token: string | null): void {
 }
 
 export interface SynthesisProgressState {
-  stage: 1 | 2 | 3 | null;
+  stage: 1 | 3 | null;
   message: string;
   error: string | null;
 }
@@ -77,6 +88,8 @@ export function useWorkshop() {
   // Facilitator-only local rehearsal demo mode (never writes to live server)
   const [demoMode, setDemoMode] = useState(false);
   const [demoState, setDemoState] = useState<ClientWorkshopState>(() => createInitialDemoState());
+  // The rehearsal's Rose / Thorn / Bud store, run through the same rules as the server
+  const demoRtbRef = useRef<RtbStore>(createDemoRtbStore());
 
   // Facilitator projector-safe presentation toggle
   const [projectorMode, setProjectorMode] = useState(false);
@@ -258,148 +271,92 @@ export function useWorkshop() {
     [authHeaders, demoMode]
   );
 
-  const addIdea = useCallback(
-    async (type: IdeaType, text: string): Promise<{ ok: boolean; error?: string }> => {
-      if (demoMode) {
-        const trimmed = text.trim();
-        if (trimmed.length < 2) return { ok: false, error: 'Enter a brief idea first.' };
-        setDemoState((prev) => ({
-          ...prev,
-          ideas: [
-            {
-              id: `demo-idea-${Date.now()}`,
-              type,
-              text: trimmed,
-              authorId: 'demo-1',
-              authorLabel: 'Your Card',
-              votes: ['demo-1'],
-              createdAt: new Date().toISOString(),
-              isOwn: true,
-            },
-            ...prev.ideas,
-          ],
-        }));
-        return { ok: true };
-      }
-      try {
-        const res = await fetch('/api/ideas', {
-          method: 'POST',
-          headers: authHeaders(),
-          body: JSON.stringify({ type, text }),
-        });
-        const data = (await res.json()) as { error?: string };
-        if (!res.ok) return { ok: false, error: data.error ?? 'Could not post idea.' };
-        return { ok: true };
-      } catch {
-        return { ok: false, error: 'Network error while posting idea.' };
-      }
+  // --- Rose / Thorn / Bud ---
+
+  type ActionResult = { ok: boolean; error?: string };
+
+  // Demo: apply the same rule function to the local store, then rebuild the view.
+  const runDemoRtb = useCallback(
+    (change: (store: RtbStore) => { ok: true } | { ok: false; error: string }): ActionResult => {
+      const store = structuredClone(demoRtbRef.current);
+      const result = change(store);
+      if (!result.ok) return { ok: false, error: result.error };
+      demoRtbRef.current = store;
+      setDemoState((prev) => ({ ...prev, rtb: buildRtbView(store, 'demo-1', DEMO_MEMBER_IDS) }));
+      return { ok: true };
     },
-    [authHeaders, demoMode]
+    []
   );
 
-  const toggleIdeaVote = useCallback(
-    async (ideaId: string): Promise<{ ok: boolean; error?: string }> => {
-      if (demoMode) {
-        setDemoState((prev) => ({
-          ...prev,
-          ideas: prev.ideas.map((idea) => {
-            if (idea.id !== ideaId) return idea;
-            const has = idea.votes.includes('demo-1');
-            return {
-              ...idea,
-              votes: has
-                ? idea.votes.filter((v) => v !== 'demo-1')
-                : [...idea.votes, 'demo-1'],
-            };
-          }),
-        }));
-        return { ok: true };
-      }
+  const callRtb = useCallback(
+    async (url: string, method: string, body?: unknown): Promise<ActionResult> => {
       try {
-        const res = await fetch(`/api/ideas/${encodeURIComponent(ideaId)}/vote`, {
-          method: 'POST',
+        const res = await fetch(url, {
+          method,
           headers: authHeaders(),
-        });
-        const data = (await res.json()) as { error?: string };
-        if (!res.ok) return { ok: false, error: data.error ?? 'Could not update vote.' };
-        return { ok: true };
-      } catch {
-        return { ok: false, error: 'Network error while voting.' };
-      }
-    },
-    [authHeaders, demoMode]
-  );
-
-  const removeIdea = useCallback(
-    async (ideaId: string): Promise<{ ok: boolean; error?: string }> => {
-      if (demoMode) {
-        setDemoState((prev) => ({
-          ...prev,
-          ideas: prev.ideas.filter((i) => i.id !== ideaId),
-        }));
-        return { ok: true };
-      }
-      try {
-        const res = await fetch(`/api/ideas/${encodeURIComponent(ideaId)}`, {
-          method: 'DELETE',
-          headers: authHeaders(),
-        });
-        const data = (await res.json()) as { error?: string };
-        if (!res.ok) return { ok: false, error: data.error ?? 'Could not delete card.' };
-        return { ok: true };
-      } catch {
-        return { ok: false, error: 'Network error while deleting card.' };
-      }
-    },
-    [authHeaders, demoMode]
-  );
-
-  const submitPriorityVote = useCallback(
-    async (picks: string[], rationale: string): Promise<{ ok: boolean; error?: string }> => {
-      if (demoMode) {
-        setDemoState((prev) => {
-          const filteredShared = prev.priorityVotesShared.filter((v) => !v.isOwn);
-          const nextShared = [...filteredShared, { picks, rationale, isOwn: true }];
-          const nextNamed = prev.facilitatorData
-            ? [
-                ...prev.facilitatorData.priorityVotesNamed.filter((v) => v.memberId !== 'demo-1'),
-                {
-                  memberId: 'demo-1',
-                  name: 'Dan Kowalski',
-                  role: 'President',
-                  picks,
-                  rationale,
-                  updatedAt: new Date().toISOString(),
-                },
-              ]
-            : [];
-          return {
-            ...prev,
-            myPriorityVote: { picks, rationale },
-            priorityVotesShared: nextShared,
-            priorityVoterCount: nextShared.length,
-            facilitatorData: prev.facilitatorData
-              ? { ...prev.facilitatorData, priorityVotesNamed: nextNamed }
-              : null,
-          };
-        });
-        return { ok: true };
-      }
-      try {
-        const res = await fetch('/api/priorities/vote', {
-          method: 'POST',
-          headers: authHeaders(),
-          body: JSON.stringify({ picks, rationale }),
+          body: body === undefined ? undefined : JSON.stringify(body),
         });
         const data = (await res.json()) as { error?: string; state?: ClientWorkshopState };
-        if (!res.ok) return { ok: false, error: data.error ?? 'Could not save vote.' };
+        if (!res.ok) return { ok: false, error: data.error ?? 'Something went wrong. Please try again.' };
         if (data.state) setLiveState(data.state);
         return { ok: true };
       } catch {
-        return { ok: false, error: 'Network error while saving vote.' };
+        return { ok: false, error: 'Network error. Please try again.' };
       }
     },
-    [authHeaders, demoMode]
+    [authHeaders]
+  );
+
+  const saveCard = useCallback(
+    (type: RtbType, part1: string, part2: string): Promise<ActionResult> =>
+      demoMode
+        ? Promise.resolve(
+            runDemoRtb((st) =>
+              upsertCard(st, 'demo-1', { type, part1, part2 }, () => `demo-card-${Date.now()}`, new Date().toISOString())
+            )
+          )
+        : callRtb('/api/rtb/cards', 'PUT', { type, part1, part2 }),
+    [callRtb, demoMode, runDemoRtb]
+  );
+
+  const removeCard = useCallback(
+    (type: RtbType): Promise<ActionResult> =>
+      demoMode
+        ? Promise.resolve(runDemoRtb((st) => deleteCard(st, 'demo-1', type)))
+        : callRtb(`/api/rtb/cards/${encodeURIComponent(type)}`, 'DELETE'),
+    [callRtb, demoMode, runDemoRtb]
+  );
+
+  const setPostDone = useCallback(
+    (done: boolean): Promise<ActionResult> =>
+      demoMode
+        ? Promise.resolve(runDemoRtb((st) => setDone(st, 'demo-1', done)))
+        : callRtb('/api/rtb/done', 'POST', { done }),
+    [callRtb, demoMode, runDemoRtb]
+  );
+
+  const submitRtbVote = useCallback(
+    (picks: RtbPicks): Promise<ActionResult> =>
+      demoMode
+        ? Promise.resolve(runDemoRtb((st) => submitVote(st, 'demo-1', picks)))
+        : callRtb('/api/rtb/vote', 'POST', { picks }),
+    [callRtb, demoMode, runDemoRtb]
+  );
+
+  const setRtbPhase = useCallback(
+    (phase: RtbPhase): Promise<ActionResult> =>
+      demoMode
+        ? Promise.resolve(runDemoRtb((st) => setPhase(st, phase)))
+        : callRtb('/api/facilitator/rtb/phase', 'POST', { phase }),
+    [callRtb, demoMode, runDemoRtb]
+  );
+
+  const priorityAction = useCallback(
+    (action: PriorityAction): Promise<ActionResult> =>
+      demoMode
+        ? Promise.resolve(runDemoRtb((st) => applyPriorityAction(st, action, () => `demo-${Date.now()}`)))
+        : callRtb('/api/facilitator/priorities', 'POST', { action }),
+    [callRtb, demoMode, runDemoRtb]
   );
 
   // --- Facilitator Auth & Controls ---
@@ -500,46 +457,11 @@ export function useWorkshop() {
     [authHeaders, demoMode]
   );
 
-  const addCustomPriority = useCallback(
-    async (title: string, description: string): Promise<{ ok: boolean; error?: string }> => {
-      if (demoMode) {
-        setDemoState((prev) => ({
-          ...prev,
-          customCandidates: [
-            ...prev.customCandidates,
-            {
-              id: `demo-custom-${Date.now()}`,
-              title: title.trim(),
-              description: description.trim(),
-              origin: 'Added by Facilitator',
-              isCustom: true,
-            },
-          ],
-        }));
-        return { ok: true };
-      }
-      try {
-        const res = await fetch('/api/facilitator/candidates/custom', {
-          method: 'POST',
-          headers: authHeaders(),
-          body: JSON.stringify({ title, description }),
-        });
-        const data = (await res.json()) as { error?: string };
-        if (!res.ok) return { ok: false, error: data.error ?? 'Could not add priority option.' };
-        return { ok: true };
-      } catch {
-        return { ok: false, error: 'Network error while adding custom priority.' };
-      }
-    },
-    [authHeaders, demoMode]
-  );
-
   const triggerSynthesis = useCallback(
-    async (stage: 1 | 2 | 3): Promise<{ ok: boolean; error?: string }> => {
-      const stageMessages: Record<1 | 2 | 3, string> = {
+    async (stage: 1 | 3): Promise<{ ok: boolean; error?: string }> => {
+      const stageMessages: Record<1 | 3, string> = {
         1: 'Analyzing pillar themes & facilitator lens in parallel, then verifying every receipt against board entries…',
-        2: 'Clustering top-voted Start, Stop & Reimagine cards into 5–6 actionable Priority Candidates…',
-        3: 'Drafting the 2027 Strategic Action Plan from all three workshop exercises…',
+        3: 'Drafting the 2027 Strategic Action Plan from the board’s priorities…',
       };
 
       setSynthProgress({ stage, message: stageMessages[stage], error: null });
@@ -561,15 +483,6 @@ export function useWorkshop() {
                     },
                   }
                 : null,
-            };
-          }
-          if (stage === 2) {
-            return {
-              ...prev,
-              priorityCandidatesResult: {
-                ...fresh.priorityCandidatesResult!,
-                generatedAt: new Date().toISOString(),
-              },
             };
           }
           return {
@@ -613,6 +526,7 @@ export function useWorkshop() {
 
   const resetLiveSession = useCallback(async (): Promise<{ ok: boolean; error?: string }> => {
     if (demoMode) {
+      demoRtbRef.current = createDemoRtbStore();
       setDemoState(createInitialDemoState());
       return { ok: true };
     }
@@ -640,6 +554,7 @@ export function useWorkshop() {
     if (!isFacilitator) return;
     setDemoMode((prev) => {
       if (!prev) {
+        demoRtbRef.current = createDemoRtbStore();
         setDemoState(createInitialDemoState());
       }
       return !prev;
@@ -661,15 +576,16 @@ export function useWorkshop() {
     clearSynthError,
     joinWorkshop,
     submitExercise1,
-    addIdea,
-    toggleIdeaVote,
-    removeIdea,
-    submitPriorityVote,
+    saveCard,
+    removeCard,
+    setPostDone,
+    submitRtbVote,
+    setRtbPhase,
+    priorityAction,
     claimFacilitator,
     loginFacilitator,
     logoutFacilitator,
     updateConfig,
-    addCustomPriority,
     triggerSynthesis,
     resetLiveSession,
   };

@@ -1,0 +1,680 @@
+import { useEffect, useState } from 'react';
+import type { FormEvent, ReactNode } from 'react';
+import { Check } from 'lucide-react';
+import { RTB_MAX_CHARS, RTB_META, emptyPicks } from '../shared/rtb.ts';
+import type { RtbColumn, RtbPhase, RtbPicks, RtbResultCard, RtbType, RtbVoteCard } from '../shared/rtb.ts';
+import type { ClientWorkshopState, Member } from '../shared/types.ts';
+
+type ActionResult = Promise<{ ok: boolean; error?: string }>;
+
+interface IdeasViewProps {
+  state: ClientWorkshopState;
+  currentMember: Member | null;
+  isFacilitator: boolean;
+  projectorMode: boolean;
+  onSaveCard: (type: RtbType, part1: string, part2: string) => ActionResult;
+  onRemoveCard: (type: RtbType) => ActionResult;
+  onSetDone: (done: boolean) => ActionResult;
+  onSubmitVote: (picks: RtbPicks) => ActionResult;
+  onSetPhase: (phase: RtbPhase) => ActionResult;
+  onGoToPriorities: () => void;
+}
+
+const COLUMNS: Array<{
+  id: RtbColumn;
+  emoji: string;
+  name: string;
+  question: string;
+  types: RtbType[];
+  head: string;
+  ink: string;
+}> = [
+  {
+    id: 'rose',
+    emoji: '🌹',
+    name: 'Rose',
+    question: 'What’s working well that we must protect and not lose?',
+    types: ['rose'],
+    head: 'bg-[#FFF1F2]',
+    ink: 'text-[#9F1239]',
+  },
+  {
+    id: 'thorn',
+    emoji: '🌵',
+    name: 'Thorn',
+    question: 'What’s draining energy or no longer serving us?',
+    types: ['thorn_fix', 'thorn_stop'],
+    head: 'bg-[#FFFBEB]',
+    ink: 'text-[#92400E]',
+  },
+  {
+    id: 'bud',
+    emoji: '🌱',
+    name: 'Bud',
+    question: 'What new idea could bloom into something big for 14th Ward?',
+    types: ['bud'],
+    head: 'bg-[#F0FDF4]',
+    ink: 'text-[#166534]',
+  },
+];
+
+const PHASE_LABEL: Record<RtbPhase, string> = {
+  post: 'Step 1 of 3 · Post your ideas',
+  vote: 'Step 2 of 3 · Voting is open',
+  results: 'Step 3 of 3 · Results',
+};
+
+const primaryBtn =
+  'px-4 py-2.5 min-h-[44px] bg-[#14532D] hover:bg-[#166534] disabled:opacity-50 text-white text-sm font-medium rounded-md transition-colors whitespace-nowrap';
+const ghostBtn =
+  'px-4 py-2.5 min-h-[44px] bg-white border border-[#D6D0C4] hover:bg-[#F3EFE8] disabled:opacity-50 text-[#1C1917] text-sm font-medium rounded-md transition-colors whitespace-nowrap';
+
+/** "I want to fix <b>rainouts</b> by <b>one calendar</b>" */
+export function CardSentence({ type, part1, part2 }: { type: RtbType; part1: string; part2: string }) {
+  const meta = RTB_META[type];
+  return (
+    <>
+      {meta.starter} <strong className="font-semibold">{part1}</strong>
+      {meta.connector && part2 ? (
+        <>
+          {' '}
+          {meta.connector} <strong className="font-semibold">{part2}</strong>
+        </>
+      ) : null}
+    </>
+  );
+}
+
+export function TypeTag({ type }: { type: RtbType }) {
+  const tag = RTB_META[type].tag;
+  if (!tag) return null;
+  return (
+    <span
+      className={`mr-1.5 align-[1px] text-[10px] font-bold tracking-wide px-1.5 py-0.5 rounded ${
+        tag === 'STOP' ? 'bg-[#FEE2E2] text-[#991B1B]' : 'bg-[#FEF3C7] text-[#92400E]'
+      }`}
+    >
+      {tag}
+    </span>
+  );
+}
+
+function ColumnShell({ col, aside, children }: { col: (typeof COLUMNS)[number]; aside?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="bg-white border border-[#E2DDD3] rounded-lg overflow-hidden">
+      <div className={`${col.head} px-4 py-3.5 border-b border-[#E2DDD3]`}>
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className={`text-lg font-semibold ${col.ink}`}>
+            {col.emoji} {col.name}
+          </h2>
+          {aside && <span className="text-xs font-mono tabular-nums text-[#6B655D]">{aside}</span>}
+        </div>
+        <p className="mt-1 text-sm text-[#475569] leading-snug">{col.question}</p>
+      </div>
+      <div className="p-3.5 space-y-3">{children}</div>
+    </section>
+  );
+}
+
+function CardForm({
+  type,
+  saved,
+  disabled,
+  onSave,
+  onRemove,
+}: {
+  type: RtbType;
+  saved: { part1: string; part2: string } | undefined;
+  disabled: boolean;
+  onSave: (type: RtbType, part1: string, part2: string) => ActionResult;
+  onRemove: (type: RtbType) => ActionResult;
+}) {
+  const meta = RTB_META[type];
+  const [part1, setPart1] = useState(saved?.part1 ?? '');
+  const [part2, setPart2] = useState(saved?.part2 ?? '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPart1(saved?.part1 ?? '');
+    setPart2(saved?.part2 ?? '');
+  }, [saved?.part1, saved?.part2]);
+
+  const dirty = (saved?.part1 ?? '') !== part1.trim() || (saved?.part2 ?? '') !== part2.trim();
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    const res = await onSave(type, part1, part2);
+    setBusy(false);
+    if (!res.ok) setError(res.error ?? 'Could not save your card.');
+  };
+
+  const remove = async () => {
+    setBusy(true);
+    setError(null);
+    const res = await onRemove(type);
+    setBusy(false);
+    if (!res.ok) setError(res.error ?? 'Could not delete your card.');
+  };
+
+  const field =
+    'w-full min-h-[44px] px-3 py-2 text-sm bg-[#FBF9F5] border border-[#D6D0C4] rounded-md text-[#1C1917] placeholder:text-[#9C958B] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D]';
+
+  return (
+    <form onSubmit={submit} className="border border-[#E2DDD3] rounded-md p-3 space-y-2 bg-white">
+      <label className="block text-sm font-semibold text-[#1C1917]">
+        {meta.starter}…
+        <input
+          type="text"
+          maxLength={RTB_MAX_CHARS}
+          value={part1}
+          disabled={disabled || busy}
+          onChange={(e) => setPart1(e.target.value)}
+          aria-label={`${meta.starter}`}
+          className={`${field} mt-1 font-normal`}
+        />
+      </label>
+      {meta.connector && (
+        <label className="block text-sm font-semibold text-[#1C1917]">
+          {meta.connector}…
+          <input
+            type="text"
+            maxLength={RTB_MAX_CHARS}
+            value={part2}
+            disabled={disabled || busy}
+            onChange={(e) => setPart2(e.target.value)}
+            aria-label={`${meta.starter} … ${meta.connector}`}
+            className={`${field} mt-1 font-normal`}
+          />
+        </label>
+      )}
+      {error && (
+        <p role="alert" className="text-xs font-medium text-[#991B1B]">
+          {error}
+        </p>
+      )}
+      <div className="flex items-center justify-between gap-2 pt-0.5">
+        <span className="text-xs text-[#14532D] font-medium">
+          {saved && !dirty ? (
+            <span className="inline-flex items-center gap-1">
+              <Check className="w-3.5 h-3.5" /> Posted
+            </span>
+          ) : null}
+        </span>
+        <div className="flex items-center gap-2">
+          {saved && (
+            <button
+              type="button"
+              onClick={remove}
+              disabled={disabled || busy}
+              className="text-xs font-medium text-[#6B655D] hover:text-[#991B1B] px-2 py-2"
+            >
+              Delete
+            </button>
+          )}
+          <button
+            type="submit"
+            disabled={disabled || busy || (saved !== undefined && !dirty)}
+            className="px-3.5 py-2 min-h-[40px] bg-[#14532D] hover:bg-[#166534] disabled:opacity-50 text-white text-xs font-semibold rounded-md"
+          >
+            {busy ? 'Saving…' : saved ? 'Update' : 'Post'}
+          </button>
+        </div>
+      </div>
+    </form>
+  );
+}
+
+function PostBoard({
+  state,
+  disabled,
+  onSaveCard,
+  onRemoveCard,
+  onSetDone,
+}: {
+  state: ClientWorkshopState;
+  disabled: boolean;
+  onSaveCard: IdeasViewProps['onSaveCard'];
+  onRemoveCard: IdeasViewProps['onRemoveCard'];
+  onSetDone: IdeasViewProps['onSetDone'];
+}) {
+  const rtb = state.rtb;
+  const savedOf = (type: RtbType) => rtb.myCards.find((c) => c.type === type);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const toggleDone = async () => {
+    setBusy(true);
+    setError(null);
+    const res = await onSetDone(!rtb.myDone);
+    setBusy(false);
+    if (!res.ok) setError(res.error ?? 'Could not update.');
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+        {COLUMNS.map((col) => (
+          <ColumnShell key={col.id} col={col}>
+            {col.types.map((type) => (
+              <CardForm
+                key={type}
+                type={type}
+                saved={savedOf(type)}
+                disabled={disabled}
+                onSave={onSaveCard}
+                onRemove={onRemoveCard}
+              />
+            ))}
+          </ColumnShell>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        {error && (
+          <p role="alert" className="text-sm font-medium text-[#991B1B]">
+            {error}
+          </p>
+        )}
+        <span className="text-xs text-[#6B655D]">
+          {rtb.myDone ? 'Marked done. You can still edit until voting opens.' : 'Only you see your cards until voting opens.'}
+        </span>
+        <button
+          type="button"
+          onClick={toggleDone}
+          disabled={disabled || busy || (rtb.myCards.length === 0 && !rtb.myDone)}
+          className={rtb.myDone ? ghostBtn : primaryBtn}
+        >
+          {rtb.myDone ? 'Keep editing' : 'I’m done posting'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function VoteList({
+  type,
+  cards,
+  picks,
+  onToggle,
+}: {
+  type: RtbType;
+  cards: RtbVoteCard[];
+  picks: RtbPicks;
+  onToggle: (type: RtbType, id: string) => void;
+}) {
+  const meta = RTB_META[type];
+  const picked = picks[type];
+  const full = picked.length >= meta.picks;
+  return (
+    <div className="space-y-2">
+      {cards.length === 0 && <p className="text-xs text-[#6B655D] px-1">No cards here.</p>}
+      {cards.map((card) => {
+        const on = picked.includes(card.id);
+        const blocked = card.isOwn || (!on && full && meta.picks > 1);
+        return (
+          <button
+            key={card.id}
+            type="button"
+            disabled={card.isOwn}
+            onClick={() => !blocked && onToggle(type, card.id)}
+            aria-pressed={on}
+            className={`w-full text-left flex gap-3 items-start p-3 rounded-lg border-[1.5px] transition-colors ${
+              on
+                ? 'border-[#14532D] bg-[#F0FDF4]'
+                : card.isOwn
+                  ? 'border-[#E2DDD3] bg-white opacity-55 cursor-not-allowed'
+                  : blocked
+                    ? 'border-[#E2DDD3] bg-white opacity-60'
+                    : 'border-[#E2DDD3] bg-white hover:border-[#9C958B]'
+            }`}
+          >
+            <span
+              className={`mt-0.5 w-6 h-6 shrink-0 rounded-md border-2 flex items-center justify-center ${
+                on ? 'bg-[#14532D] border-[#14532D] text-white' : 'border-[#D6D0C4]'
+              }`}
+            >
+              {on && <Check className="w-4 h-4" />}
+            </span>
+            <span className="text-sm leading-snug text-[#1C1917]">
+              <TypeTag type={type} />
+              <CardSentence type={card.type} part1={card.part1} part2={card.part2} />
+              {card.isOwn && <span className="block text-[11px] text-[#6B655D] mt-0.5">Your card</span>}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function VoteBoard({ state, onSubmitVote }: { state: ClientWorkshopState; onSubmitVote: IdeasViewProps['onSubmitVote'] }) {
+  const cards = state.rtb.voteCards;
+  const [picks, setPicks] = useState<RtbPicks>(emptyPicks);
+  const [tab, setTab] = useState<RtbColumn>('rose');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const ofType = (type: RtbType) => cards.filter((c) => c.type === type);
+  const limitOf = (type: RtbType) => Math.min(RTB_META[type].picks, ofType(type).filter((c) => !c.isOwn).length);
+  const colPicked = (col: (typeof COLUMNS)[number]) => col.types.reduce((n, t) => n + picks[t].length, 0);
+  const colLimit = (col: (typeof COLUMNS)[number]) => col.types.reduce((n, t) => n + limitOf(t), 0);
+
+  const toggle = (type: RtbType, id: string) => {
+    setPicks((prev) => {
+      const list = prev[type];
+      if (list.includes(id)) return { ...prev, [type]: list.filter((x) => x !== id) };
+      if (list.length < RTB_META[type].picks) return { ...prev, [type]: [...list, id] };
+      if (RTB_META[type].picks === 1) return { ...prev, [type]: [id] };
+      return prev;
+    });
+  };
+
+  const submit = async () => {
+    setBusy(true);
+    setError(null);
+    const res = await onSubmitVote(picks);
+    setBusy(false);
+    if (!res.ok) setError(res.error ?? 'Could not submit your votes.');
+  };
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-[#475569] max-w-3xl">
+        Pick up to <strong className="text-[#1C1917]">2 Roses</strong>, <strong className="text-[#1C1917]">2 Buds</strong>, and
+        in Thorn <strong className="text-[#1C1917]">1 Fix + 1 Stop</strong>. Tap again to unpick. You can’t vote for your own
+        cards.
+      </p>
+
+      {/* Phone: one column at a time */}
+      <div className="md:hidden grid grid-cols-3 border border-[#E2DDD3] rounded-lg overflow-hidden bg-white" role="tablist">
+        {COLUMNS.map((col) => {
+          const done = colLimit(col) > 0 && colPicked(col) >= colLimit(col);
+          return (
+            <button
+              key={col.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === col.id}
+              onClick={() => setTab(col.id)}
+              className={`py-2.5 text-sm font-medium ${tab === col.id ? `${col.head} ${col.ink}` : 'text-[#6B655D]'}`}
+            >
+              {col.emoji} {col.name}
+              <span className="block text-[11px] font-mono tabular-nums">
+                {colPicked(col)} of {colLimit(col)} {done ? '✓' : ''}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+        {COLUMNS.map((col) => (
+          <div key={col.id} className={`${tab === col.id ? 'block' : 'hidden'} md:block`}>
+            <ColumnShell col={col} aside={`${colPicked(col)} of ${colLimit(col)} picked`}>
+              {col.types.map((type) =>
+                col.types.length > 1 ? (
+                  <div key={type} className="space-y-2">
+                    <div className="flex items-baseline justify-between px-1">
+                      <span className="text-xs font-semibold text-[#475569]">
+                        <TypeTag type={type} />
+                        pick {limitOf(type)}
+                      </span>
+                      <span className="text-[11px] font-mono tabular-nums text-[#6B655D]">
+                        {picks[type].length} of {limitOf(type)}
+                      </span>
+                    </div>
+                    <VoteList type={type} cards={ofType(type)} picks={picks} onToggle={toggle} />
+                  </div>
+                ) : (
+                  <VoteList key={type} type={type} cards={ofType(type)} picks={picks} onToggle={toggle} />
+                )
+              )}
+            </ColumnShell>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        {error && (
+          <p role="alert" className="text-sm font-medium text-[#991B1B]">
+            {error}
+          </p>
+        )}
+        <span className="text-xs text-[#6B655D]">You can change your picks until you submit.</span>
+        <button type="button" onClick={submit} disabled={busy} className={primaryBtn}>
+          {busy ? 'Submitting…' : 'Submit my votes'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ResultRows({ cards }: { cards: RtbResultCard[] }) {
+  const max = Math.max(1, ...cards.map((c) => c.votes));
+  if (cards.length === 0) return <p className="text-xs text-[#6B655D] px-1">No cards.</p>;
+  return (
+    <div className="divide-y divide-[#E2DDD3] -mx-3.5 -my-3.5">
+      {cards.map((c) => (
+        <div
+          key={c.id}
+          className={`flex items-center gap-3 px-3.5 py-2.5 ${c.isPriority ? 'bg-[#F0FDF4]' : c.votes === 0 ? 'opacity-55' : ''}`}
+        >
+          <p className={`flex-1 text-sm leading-snug ${c.isPriority ? 'text-[#1C1917]' : 'text-[#475569]'}`}>
+            <TypeTag type={c.type} />
+            <CardSentence type={c.type} part1={c.part1} part2={c.part2} />
+            {c.isPriority && (
+              <span className="ml-1.5 inline-block align-[1px] text-[10px] font-bold text-white bg-[#14532D] rounded-full px-2 py-0.5 whitespace-nowrap">
+                ✓ Priority option
+              </span>
+            )}
+          </p>
+          <div className="w-16 h-1.5 bg-[#F3EFE8] rounded overflow-hidden shrink-0">
+            <div className="h-full bg-[#14532D]" style={{ width: `${(100 * c.votes) / max}%` }} />
+          </div>
+          <span className="w-6 text-right font-mono text-sm font-semibold tabular-nums">{c.votes}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ResultsBoard({ state }: { state: ClientWorkshopState }) {
+  const results = state.rtb.results ?? [];
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+      {COLUMNS.map((col) => {
+        const cards = results.filter((c) => col.types.includes(c.type)).sort((a, b) => b.votes - a.votes);
+        return (
+          <ColumnShell key={col.id} col={col} aside={`${cards.length} cards`}>
+            <ResultRows cards={cards} />
+          </ColumnShell>
+        );
+      })}
+    </div>
+  );
+}
+
+function StatusCard({ title, body }: { title: string; body: string }) {
+  return (
+    <div className="p-6 sm:p-8 bg-white border border-[#E2DDD3] rounded-lg flex items-start gap-3">
+      <Check className="w-6 h-6 mt-0.5 shrink-0 text-[#14532D]" />
+      <div>
+        <p className="font-display text-xl text-[#1C1917]">{title}</p>
+        <p className="mt-1 text-sm text-[#475569]">{body}</p>
+      </div>
+    </div>
+  );
+}
+
+function FacilitatorControls({ state, onSetPhase }: { state: ClientWorkshopState; onSetPhase: IdeasViewProps['onSetPhase'] }) {
+  const rtb = state.rtb;
+  const total = state.memberCount;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const go = async (phase: RtbPhase, confirmText?: string) => {
+    if (confirmText && !window.confirm(confirmText)) return;
+    setBusy(true);
+    setError(null);
+    const res = await onSetPhase(phase);
+    setBusy(false);
+    if (!res.ok) setError(res.error ?? 'Could not change the step.');
+  };
+
+  return (
+    <div className="p-4 bg-[#1E293B] text-[#E2E8F0] rounded-lg flex flex-wrap items-center justify-between gap-3">
+      <div className="text-sm">
+        <span className="font-semibold text-white">Facilitator · </span>
+        {rtb.phase === 'post' && `${rtb.doneCount} of ${total} done posting`}
+        {rtb.phase === 'vote' && `${rtb.votedCount} of ${total} voted`}
+        {rtb.phase === 'results' && `Voting closed · ${rtb.votedCount} of ${total} voted`}
+        {error && <span className="block text-xs text-[#FCA5A5] mt-1">{error}</span>}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {rtb.phase === 'post' && (
+          <button
+            type="button"
+            disabled={busy}
+            className="px-4 py-2 min-h-[40px] rounded-md bg-[#22C55E] text-[#0F172A] text-sm font-semibold disabled:opacity-50"
+            onClick={() =>
+              go(
+                'vote',
+                rtb.doneCount < total ? `${rtb.doneCount} of ${total} are done posting. Open voting anyway?` : undefined
+              )
+            }
+          >
+            Open voting →
+          </button>
+        )}
+        {rtb.phase === 'vote' && (
+          <>
+            {rtb.votedCount === 0 && (
+              <button
+                type="button"
+                disabled={busy}
+                className="px-3.5 py-2 min-h-[40px] rounded-md border border-[#475569] text-sm"
+                onClick={() => go('post')}
+              >
+                ← Back to posting
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={busy}
+              className="px-4 py-2 min-h-[40px] rounded-md bg-[#22C55E] text-[#0F172A] text-sm font-semibold disabled:opacity-50"
+              onClick={() =>
+                go(
+                  'results',
+                  rtb.votedCount < total ? `${rtb.votedCount} of ${total} have voted. Close voting and show results?` : undefined
+                )
+              }
+            >
+              Close voting & show results →
+            </button>
+          </>
+        )}
+        {rtb.phase === 'results' && (
+          <button
+            type="button"
+            disabled={busy}
+            className="px-3.5 py-2 min-h-[40px] rounded-md border border-[#475569] text-sm"
+            onClick={() => go('vote', 'Reopen voting? Priority edits made so far will be cleared.')}
+          >
+            ← Reopen voting
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function IdeasView({
+  state,
+  currentMember,
+  isFacilitator,
+  projectorMode,
+  onSaveCard,
+  onRemoveCard,
+  onSetDone,
+  onSubmitVote,
+  onSetPhase,
+  onGoToPriorities,
+}: IdeasViewProps) {
+  const rtb = state.rtb;
+  const canParticipate = Boolean(currentMember) && !projectorMode;
+
+  return (
+    <div className="space-y-8">
+      <header className="space-y-3 border-b border-[#E2DDD3] pb-6">
+        <span
+          className={`inline-block text-xs font-semibold px-2.5 py-1 rounded-full ${
+            rtb.phase === 'vote' ? 'bg-[#DCFCE7] text-[#166534]' : 'bg-[#F3EFE8] text-[#475569]'
+          }`}
+        >
+          {PHASE_LABEL[rtb.phase]}
+        </span>
+        <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#1C1917]">Rose / Thorn / Bud</h1>
+        {rtb.phase === 'post' && (
+          <div className="text-sm sm:text-base leading-relaxed text-[#1C1917] max-w-3xl space-y-1">
+            <p>To shape the future of 14th Ward, share your candid take:</p>
+            <ul className="space-y-0.5">
+              <li>
+                🌹 <strong>Rose:</strong> what’s working, so protect it.
+              </li>
+              <li>
+                🌵 <strong>Thorn:</strong> what’s hurting, so stop or fix it.
+              </li>
+              <li>
+                🌱 <strong>Bud:</strong> what could bloom, so build it.
+              </li>
+            </ul>
+          </div>
+        )}
+      </header>
+
+      {isFacilitator && <FacilitatorControls state={state} onSetPhase={onSetPhase} />}
+
+      {rtb.phase === 'post' &&
+        (canParticipate ? (
+          <PostBoard
+            state={state}
+            disabled={!currentMember}
+            onSaveCard={onSaveCard}
+            onRemoveCard={onRemoveCard}
+            onSetDone={onSetDone}
+          />
+        ) : (
+          <StatusCard
+            title={`${rtb.doneCount} of ${state.memberCount} done posting`}
+            body="Cards stay private until voting opens."
+          />
+        ))}
+
+      {rtb.phase === 'vote' &&
+        (rtb.myVote ? (
+          <StatusCard title="Your votes are in. You’re done." body="Look up at the main screen for the results." />
+        ) : canParticipate ? (
+          <VoteBoard state={state} onSubmitVote={onSubmitVote} />
+        ) : (
+          <StatusCard title={`${rtb.votedCount} of ${state.memberCount} voted`} body="Results appear when voting closes." />
+        ))}
+
+      {rtb.phase === 'results' && (
+        <div className="space-y-4">
+          <p className="text-sm text-[#475569]">
+            {rtb.votedCount} of {state.memberCount} voted · the top Roses and Buds, the top Fix and the top Stop become the
+            Priority options.
+          </p>
+          <ResultsBoard state={state} />
+          <div className="flex justify-end">
+            <button type="button" onClick={onGoToPriorities} className={primaryBtn}>
+              Show the Priority options →
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -6,30 +6,21 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { WebSocketServer, WebSocket } from 'ws';
 import {
-  addCustomCandidate,
-  createIdea,
-  deleteIdea,
   getConfig,
-  getCustomCandidates,
   getEx1Submission,
-  getIdea,
   getMember,
-  getPriorityCandidatesResult,
   getRoadmap,
+  getRtbStore,
   getSynthesis1Facilitator,
   getSynthesis1Shared,
   listEx1Submissions,
-  listIdeas,
   listMembers,
-  listPriorityVotes,
   resetSession,
   saveConfig,
   saveEx1Submission,
-  savePriorityCandidatesResultAndResetVotes,
-  savePriorityVote,
   saveRoadmap,
+  saveRtbStore,
   saveSynthesis1,
-  toggleIdeaVote,
   upsertMember,
 } from './server/db.ts';
 import {
@@ -41,28 +32,21 @@ import {
   verifySessionToken,
 } from './server/auth.ts';
 import type { SessionClaims } from './server/auth.ts';
+import { computeCodeMetrics, runSynthesis1, runSynthesis3 } from './server/synthesis.ts';
 import {
-  computeCodeMetrics,
-  runSynthesis1,
-  runSynthesis2,
-  runSynthesis3,
-} from './server/synthesis.ts';
-import { BOARD_ROLES, STARTER_PRIORITY_CANDIDATES } from './src/shared/constants.ts';
-import type {
-  ClientWorkshopState,
-  IdeaType,
-  PillarConfig,
-  PriorityCandidate,
-} from './src/shared/types.ts';
+  applyPriorityAction,
+  buildRtbView,
+  deleteCard,
+  setDone,
+  setPhase,
+  submitVote,
+  upsertCard,
+} from './src/shared/rtb.ts';
+import type { RtbStore } from './src/shared/rtb.ts';
+import { BOARD_ROLES } from './src/shared/constants.ts';
+import type { ClientWorkshopState, PillarConfig } from './src/shared/types.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
-
-function getActiveCandidates(): PriorityCandidate[] {
-  const synth2 = getPriorityCandidatesResult();
-  const custom = getCustomCandidates();
-  const base = synth2 ? synth2.candidates : STARTER_PRIORITY_CANDIDATES;
-  return [...base, ...custom];
-}
 
 function buildClientState(claims: SessionClaims): ClientWorkshopState {
   const config = getConfig();
@@ -87,66 +71,14 @@ function buildClientState(claims: SessionClaims): ClientWorkshopState {
     ? computeCodeMetrics(config, members, submissions).metrics
     : null;
 
-  const rawIdeas = listIdeas();
-  const ideas = rawIdeas.map((idea) => {
-    const isOwn = validMemberId !== null && idea.authorId === validMemberId;
-    // Anonymize other voters' IDs while preserving exact count and caller's own vote check
-    const safeVotes = idea.votes.map((voterId, idx) =>
-      validMemberId !== null && voterId === validMemberId ? validMemberId : `voter-${idx}`
-    );
-    return {
-      id: idea.id,
-      type: idea.type,
-      text: idea.text,
-      authorId: isOwn ? validMemberId : '',
-      authorLabel: isOwn ? 'Your Card' : 'Board Member',
-      votes: safeVotes,
-      createdAt: idea.createdAt,
-      isOwn,
-    };
-  });
-
-  const priorityCandidatesResult = getPriorityCandidatesResult();
-  const customCandidates = getCustomCandidates();
-  const activeCandidates = getActiveCandidates();
-  const validCandidateIds = new Set(activeCandidates.map((c) => c.id));
-
-  const rawVotes = listPriorityVotes();
-  // Acceptance Check 7: Filter every vote's picks to currently existing candidates only
-  const sanitizedVotes = rawVotes
-    .map((v) => ({
-      ...v,
-      picks: v.picks.filter((pid) => validCandidateIds.has(pid)).slice(0, 2),
-    }))
-    .filter((v) => v.picks.length > 0);
-
-  const myVoteRaw =
-    validMemberId !== null
-      ? sanitizedVotes.find((v) => v.memberId === validMemberId) ?? null
-      : null;
-
-  const priorityVotesShared = sanitizedVotes.map((v) => ({
-    picks: v.picks,
-    rationale: v.rationale,
-    isOwn: validMemberId !== null && v.memberId === validMemberId,
-  }));
+  const rtb = buildRtbView(getRtbStore(), validMemberId, new Set(memberMap.keys()));
 
   let facilitatorData: ClientWorkshopState['facilitatorData'] = null;
   if (isFacilitator) {
-    const ideaAuthors: Record<string, { name: string; role: string }> = {};
-    for (const idea of rawIdeas) {
-      const m = memberMap.get(idea.authorId);
-      if (m) {
-        ideaAuthors[idea.id] = { name: m.name, role: m.role };
-      }
-    }
-
     facilitatorData = {
       members,
       submittedMemberIds: submissions.filter((s) => s.submitted).map((s) => s.memberId),
       synthesis1Facilitator: getSynthesis1Facilitator(),
-      priorityVotesNamed: sanitizedVotes,
-      ideaAuthors,
     };
   }
 
@@ -157,14 +89,7 @@ function buildClientState(claims: SessionClaims): ClientWorkshopState {
     mySubmission,
     ex1Pulse,
     synthesis1Shared: getSynthesis1Shared(),
-    ideas,
-    priorityCandidatesResult,
-    customCandidates,
-    myPriorityVote: myVoteRaw
-      ? { picks: myVoteRaw.picks, rationale: myVoteRaw.rationale }
-      : null,
-    priorityVotesShared,
-    priorityVoterCount: sanitizedVotes.length,
+    rtb,
     roadmap: getRoadmap(),
     authStatus: getAuthBootstrapStatus(),
     viewer: {
@@ -344,96 +269,52 @@ async function startServer() {
     res.json({ ok: true, state: buildClientState(auth.claims) });
   });
 
-  app.post('/api/ideas', (req: Request, res: Response) => {
+  // --- Rose / Thorn / Bud (Ideas) ---
+
+  // Run one change against the stored exercise; save and broadcast only if it succeeded.
+  const changeRtb = (
+    res: Response,
+    claims: SessionClaims,
+    change: (store: RtbStore) => { ok: true } | { ok: false; error: string }
+  ) => {
+    const store = getRtbStore();
+    const result = change(store);
+    if (!result.ok) {
+      res.status(409).json({ error: result.error });
+      return;
+    }
+    saveRtbStore(store);
+    broadcastState();
+    res.json({ ok: true, state: buildClientState(claims) });
+  };
+
+  app.put('/api/rtb/cards', (req: Request, res: Response) => {
     const auth = requireMember(req, res);
     if (!auth) return;
-
-    const body = req.body as { type?: unknown; text?: unknown };
-    const type = body.type as IdeaType;
-    const text = typeof body.text === 'string' ? body.text.trim() : '';
-
-    if (type !== 'start' && type !== 'stop' && type !== 'reimagine') {
-      res.status(400).json({ error: 'Idea column must be start, stop, or reimagine.' });
-      return;
-    }
-    if (text.length < 2 || text.length > 400) {
-      res.status(400).json({ error: 'Idea must be between 2 and 400 characters.' });
-      return;
-    }
-
-    const idea = {
-      id: `idea-${crypto.randomUUID()}`,
-      type,
-      text,
-      authorId: auth.memberId,
-      votes: [auth.memberId],
-      createdAt: new Date().toISOString(),
-    };
-
-    createIdea(idea);
-    broadcastState();
-    res.status(201).json({ ok: true, id: idea.id });
+    const body = req.body as { type?: unknown; part1?: unknown; part2?: unknown };
+    changeRtb(res, auth.claims, (store) =>
+      upsertCard(store, auth.memberId, body, () => `card-${crypto.randomUUID()}`, new Date().toISOString())
+    );
   });
 
-  app.post('/api/ideas/:id/vote', (req: Request, res: Response) => {
+  app.delete('/api/rtb/cards/:type', (req: Request, res: Response) => {
     const auth = requireMember(req, res);
     if (!auth) return;
-
-    const ideaId = req.params.id;
-    const updated = toggleIdeaVote(ideaId, auth.memberId);
-    if (!updated) {
-      res.status(404).json({ error: 'Idea not found.' });
-      return;
-    }
-
-    broadcastState();
-    res.json({ ok: true });
+    changeRtb(res, auth.claims, (store) => deleteCard(store, auth.memberId, req.params.type));
   });
 
-  app.delete('/api/ideas/:id', (req: Request, res: Response) => {
-    const claims = getClaimsFromRequest(req);
-    const idea = getIdea(req.params.id);
-    if (!idea) {
-      res.status(404).json({ error: 'Idea not found.' });
-      return;
-    }
-
-    const isOwner = claims.memberId !== null && idea.authorId === claims.memberId;
-    if (!isOwner && !claims.isFacilitator) {
-      res.status(403).json({ error: 'You can only delete your own idea cards.' });
-      return;
-    }
-
-    deleteIdea(idea.id);
-    broadcastState();
-    res.json({ ok: true });
-  });
-
-  app.post('/api/priorities/vote', (req: Request, res: Response) => {
+  app.post('/api/rtb/done', (req: Request, res: Response) => {
     const auth = requireMember(req, res);
     if (!auth) return;
+    const done = (req.body as { done?: unknown }).done === true;
+    changeRtb(res, auth.claims, (store) => setDone(store, auth.memberId, done));
+  });
 
-    const body = req.body as { picks?: unknown; rationale?: unknown };
-    const rawPicks = Array.isArray(body.picks) ? body.picks : [];
-    const rationale = typeof body.rationale === 'string' ? body.rationale.trim().slice(0, 350) : '';
-
-    const activeIds = new Set(getActiveCandidates().map((c) => c.id));
-    const validPicks = Array.from(
-      new Set(rawPicks.filter((p): p is string => typeof p === 'string' && activeIds.has(p)))
-    ).slice(0, 2);
-
-    if (validPicks.length === 0) {
-      res.status(400).json({ error: 'Select 1 or 2 valid priority options.' });
-      return;
-    }
-    if (rationale.length < 3) {
-      res.status(400).json({ error: 'Please include a brief one-sentence rationale.' });
-      return;
-    }
-
-    savePriorityVote(auth.memberId, validPicks, rationale);
-    broadcastState();
-    res.json({ ok: true, state: buildClientState(auth.claims) });
+  app.post('/api/rtb/vote', (req: Request, res: Response) => {
+    const auth = requireMember(req, res);
+    if (!auth) return;
+    const picks = (req.body as { picks?: unknown }).picks;
+    changeRtb(res, auth.claims, (store) => submitVote(store, auth.memberId, picks));
   });
 
   // --- Facilitator Auth & Protected Endpoints ---
@@ -545,31 +426,18 @@ async function startServer() {
     res.json({ ok: true, state: buildClientState(claims) });
   });
 
-  app.post('/api/facilitator/candidates/custom', (req: Request, res: Response) => {
+  app.post('/api/facilitator/rtb/phase', (req: Request, res: Response) => {
     const claims = requireFacilitator(req, res);
     if (!claims) return;
+    const phase = (req.body as { phase?: unknown }).phase;
+    changeRtb(res, claims, (store) => setPhase(store, phase));
+  });
 
-    const body = req.body as { title?: unknown; description?: unknown };
-    const title = typeof body.title === 'string' ? body.title.trim().slice(0, 120) : '';
-    const description =
-      typeof body.description === 'string' ? body.description.trim().slice(0, 400) : '';
-
-    if (title.length < 3 || description.length < 5) {
-      res.status(400).json({ error: 'Enter a clear title and brief description.' });
-      return;
-    }
-
-    const candidate: PriorityCandidate = {
-      id: `custom-${crypto.randomUUID()}`,
-      title,
-      description,
-      origin: 'Added by Facilitator',
-      isCustom: true,
-    };
-
-    addCustomCandidate(candidate);
-    broadcastState();
-    res.status(201).json({ ok: true, candidate });
+  app.post('/api/facilitator/priorities', (req: Request, res: Response) => {
+    const claims = requireFacilitator(req, res);
+    if (!claims) return;
+    const action = (req.body as { action?: unknown }).action;
+    changeRtb(res, claims, (store) => applyPriorityAction(store, action, () => crypto.randomUUID()));
   });
 
   app.post('/api/facilitator/synthesize/1', async (req: Request, res: Response) => {
@@ -592,37 +460,14 @@ async function startServer() {
     }
   });
 
-  app.post('/api/facilitator/synthesize/2', async (req: Request, res: Response) => {
-    const claims = requireFacilitator(req, res);
-    if (!claims) return;
-
-    try {
-      const config = getConfig();
-      const synth1 = getSynthesis1Shared();
-      const ideas = listIdeas();
-      const result = await runSynthesis2(config, synth1, ideas);
-
-      // Replaces previous candidates and clears stale priority votes
-      savePriorityCandidatesResultAndResetVotes(result);
-      broadcastState();
-      res.json({ ok: true, state: buildClientState(claims) });
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Synthesis 2 failed. Please try again.';
-      res.status(502).json({ error: msg });
-    }
-  });
-
   app.post('/api/facilitator/synthesize/3', async (req: Request, res: Response) => {
     const claims = requireFacilitator(req, res);
     if (!claims) return;
 
     try {
-      const config = getConfig();
-      const synth1 = getSynthesis1Shared();
-      const ideas = listIdeas();
-      const activeCandidates = getActiveCandidates();
-      const votes = listPriorityVotes();
-      const roadmap = await runSynthesis3(config, synth1, ideas, activeCandidates, votes);
+      const store = getRtbStore();
+      const priorities = store.phase === 'results' ? store.priorities?.items ?? [] : [];
+      const roadmap = await runSynthesis3(getConfig(), getSynthesis1Shared(), priorities);
 
       saveRoadmap(roadmap);
       broadcastState();

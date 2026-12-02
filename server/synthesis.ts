@@ -2,16 +2,12 @@ import { GoogleGenAI, Type } from '@google/genai';
 import type {
   Exercise1Submission,
   FacilitatorLens,
-  IdeaCard,
   Member,
   NamedCluster,
   NamedOutlier,
   NamedPillarSynthesis,
   NamedReceipt,
   PillarCodeMetrics,
-  PriorityCandidate,
-  PriorityCandidatesResult,
-  PriorityVote,
   SessionConfig,
   SharedCluster,
   SharedOutlier,
@@ -20,6 +16,7 @@ import type {
   Synthesis1Facilitator,
   Synthesis1Shared,
 } from '../src/shared/types.ts';
+import type { PriorityItem } from '../src/shared/rtb.ts';
 import { normalizeWord } from '../src/shared/constants.ts';
 
 const GEMINI_MODEL = 'gemini-4-hydrogen';
@@ -481,7 +478,7 @@ function validateAndReconcileSynthesis1(
       'Board submissions highlight shared priorities for this pillar.';
     const bridgeQuestion =
       (rawPillar?.bridge_question ?? '').trim() ||
-      `What should 14th Ward start, stop, or reimagine to deliver on ${pillarCfg.name}?`;
+      `What should 14th Ward protect, fix, or build to deliver on ${pillarCfg.name}?`;
 
     // Facilitator version (named)
     namedPillars.push({
@@ -583,7 +580,7 @@ Rules:
 4. Include a 4th cluster (fourth_cluster): Surface the next cluster below the top three so lower-frequency themes don't disappear silently. clusters holds the top three.
 5. Identify outliers (outliers): List distinct or low-frequency words/ideas that sit outside the main clusters, noting who entered them.
 6. Write a concise what_this_tells_us takeaway per pillar: Capture what the board is leaning toward and any tension inside that pillar in plain, direct language.
-7. Write one bridge_question per pillar: Frame a sharp question that connects that pillar's synthesis into Exercise 2 (Start / Stop / Reimagine) around a real tension or trade-off.
+7. Write one bridge_question per pillar: Frame a sharp question that connects that pillar's synthesis into Exercise 2 (Rose / Thorn / Bud: what to protect, what to fix or stop, what new thing to build) around a real tension or trade-off.
 8. Keep shared text anonymous: cluster_label, consensus_words, outlier notes, what_this_tells_us and bridge_question are shown to the whole board, so never mention a member's name or board role in them. Names belong only in the member field of receipts and outliers.
 
 Return the pillars in the order listed, with pillar_name exactly as listed. Return ONLY valid JSON matching the schema.
@@ -719,162 +716,58 @@ ${payloadJson}`;
   return { shared, facilitator };
 }
 
-export async function runSynthesis2(
-  config: SessionConfig,
-  synthesis1Shared: Synthesis1Shared | null,
-  ideas: IdeaCard[]
-): Promise<PriorityCandidatesResult> {
-  if (ideas.length === 0) {
-    throw new Error(
-      'Post at least one Start, Stop, or Reimagine idea before synthesizing Priority Candidates.'
-    );
-  }
-
-  const ex1Summary = synthesis1Shared
-    ? synthesis1Shared.pillars.map((p) => ({
-        pillar: p.pillar_name,
-        consensus_words: p.consensus_words,
-        what_this_tells_us: p.what_this_tells_us,
-      }))
-    : [];
-
-  // Strip author names strictly per Section 8a
-  const ideasPayload = [...ideas]
-    .sort((a, b) => b.votes.length - a.votes.length)
-    .map((idea) => ({
-      type: idea.type,
-      text: idea.text,
-      votes: idea.votes.length,
-    }));
-
-  const prompt = `You are a strategic facilitator for 14th Ward Youth Baseball Association (600+ kids, T-Ball through Super Colt). Interconnect the Exercise 1 pillar synthesis with Exercise 2's highest-voted Start, Stop and Reimagine cards. Cluster them into 5 or 6 distinct, concrete, actionable Strategic Priority candidates for next year so the board can vote on their Top 2.
-
-Return ONLY valid JSON matching the schema:
-- bridgeSummary: 2 sentences explaining how the ideas connect back to the Exercise 1 themes.
-- candidates: 5 or 6 items, each with title (action-oriented 4-7 word priority title), description (concrete 1-2 sentences combining the Start/Stop/Reimagine actions), and origin (e.g. "Start & Reimagine").
-
-Input Data:
-${JSON.stringify(
-  {
-    vision: config.vision,
-    mission: config.mission,
-    exercise1_synthesis: ex1Summary,
-    exercise2_ideas: ideasPayload,
-  },
-  null,
-  2
-)}`;
-
-  const schema = {
-    type: Type.OBJECT,
-    properties: {
-      bridgeSummary: { type: Type.STRING },
-      candidates: {
-        type: Type.ARRAY,
-        items: {
-          type: Type.OBJECT,
-          properties: {
-            title: { type: Type.STRING },
-            description: { type: Type.STRING },
-            origin: { type: Type.STRING },
-          },
-          required: ['title', 'description', 'origin'],
-        },
-      },
-    },
-    required: ['bridgeSummary', 'candidates'],
-  };
-
-  const raw = await callGeminiJsonWithRetry<{
-    bridgeSummary: string;
-    candidates: Array<{ title: string; description: string; origin: string }>;
-  }>(prompt, schema, 3);
-
-  const stamp = Date.now();
-  const candidates: PriorityCandidate[] = (raw.candidates ?? [])
-    .slice(0, 6)
-    .map((c, idx) => ({
-      id: `cand-${stamp}-${idx + 1}`,
-      title: (c.title ?? '').trim() || `Strategic Priority ${idx + 1}`,
-      description: (c.description ?? '').trim(),
-      origin: (c.origin ?? '').trim() || 'Start, Stop & Reimagine',
-    }));
-
-  if (candidates.length === 0) {
-    throw new Error('Synthesis returned no priority candidates. Please retry.');
-  }
-
-  return {
-    generatedAt: new Date().toISOString(),
-    bridgeSummary: (raw.bridgeSummary ?? '').trim(),
-    candidates,
-  };
-}
-
 export async function runSynthesis3(
   config: SessionConfig,
   synthesis1Shared: Synthesis1Shared | null,
-  ideas: IdeaCard[],
-  activeCandidates: PriorityCandidate[],
-  votes: PriorityVote[]
+  priorities: PriorityItem[]
 ): Promise<StrategicRoadmap> {
-  const topByColumn = (type: 'start' | 'stop' | 'reimagine') =>
-    ideas
-      .filter((i) => i.type === type)
-      .sort((a, b) => b.votes.length - a.votes.length)
-      .slice(0, 5)
-      .map((i) => ({ text: i.text, votes: i.votes.length }));
+  if (priorities.length === 0) {
+    throw new Error('There are no priorities yet. Close Ideas voting first, then draft the plan.');
+  }
 
-  const validCandidateIds = new Set(activeCandidates.map((c) => c.id));
-  const votersCount = votes.length;
+  const describe = (type: PriorityItem['type']) =>
+    priorities
+      .filter((p) => p.type === type)
+      .map((p) => ({
+        priority: p.sources.map((s) => s.text).join(' / '),
+        idea_votes: p.sources.map((s) => s.votes),
+        added_in_room: Boolean(p.custom),
+      }));
 
-  // Acceptance Check 7: only count currently existing candidates
-  const rankedPriorities = activeCandidates
-    .map((cand) => {
-      const matchingVotes = votes.filter((v) =>
-        v.picks.some((p) => p === cand.id && validCandidateIds.has(p))
-      );
-      return {
-        title: cand.title,
-        description: cand.description,
-        origin: cand.origin,
-        voteCount: matchingVotes.length,
-        voteShare: `${matchingVotes.length} of ${votersCount} members`,
-        rationales: matchingVotes.map((v) => v.rationale.trim()).filter(Boolean),
-      };
-    })
-    .sort((a, b) => b.voteCount - a.voteCount);
+  const prompt = `You are a chief strategy advisor to the President of 14th Ward Youth Baseball Association (600+ players, T-Ball to Super Colt). The board just chose its 2027 priorities by voting on Rose / Thorn / Bud cards. Turn them into an executive-ready, concrete 2027 Strategic Plan.
 
-  const allRationales = votes.map((v) => v.rationale.trim()).filter(Boolean);
-
-  const prompt = `You are a chief strategy advisor to the President of 14th Ward Youth Baseball Association (600+ players, T-Ball to Super Colt). Create an executive-ready, concrete 2027 Strategic Plan that weaves together Vision/Mission alignment, the top-voted strategic priorities, specific quarterly initiatives (Q1 Winter Prep, Q2 Spring Season, Q3 Summer/All-Stars, Q4 Fall Academy), clear board role owners, measurable success metrics, and an explicit Stop-Doing list.
+How to read the priorities:
+- keep (Rose): things working well that the board wants to protect. They belong on the Keep-Doing list and may need light support initiatives, never a "launch".
+- fix (Thorn): things to improve; each needs an initiative that fixes it.
+- stop (Thorn): habits to stop; they belong on the Stop-Doing list, with an initiative only if stopping needs a replacement.
+- build (Bud): new things to create; each needs an initiative.
+Ward Up! themes are background context only, not decisions. Do not invent priorities the board did not choose.
 
 Return ONLY valid JSON matching the schema:
-- visionMissionAlignment: { assessment (2-3 sentences on how the current Vision & Mission hold up and what shift in emphasis the board unlocked), recommendedVision (preserved or surgically sharpened), recommendedMission (preserved or surgically sharpened) }
+- visionMissionAlignment: { assessment (2-3 sentences on how the current Vision & Mission hold up against these priorities), recommendedVision (preserved or surgically sharpened), recommendedMission (preserved or surgically sharpened) }
 - focusAreas: exactly 3 items with { title, whyItMatters }
-- initiatives: 6 to 10 items with { focusArea, initiative, timeline (e.g. "Q1 2027 — Winter Prep"), owner (a specific board role), successMetric (concrete and measurable) }
-- stopDoingList: 3 to 5 explicit habits to stop in 2027
+- initiatives: 6 to 10 items with { focusArea, initiative, timeline (one of "Q1 2027 — Winter Prep", "Q2 2027 — Spring Season", "Q3 2027 — Summer/All-Stars", "Q4 2027 — Fall Academy"), owner (a specific board role), successMetric (concrete and measurable) }
+- keepDoingList: 2 to 5 items to protect, drawn from the keep priorities
+- stopDoingList: 2 to 5 habits to stop, drawn from the stop priorities (and fix priorities where an old habit must end)
 
 Input Data:
 ${JSON.stringify(
   {
     vision: config.vision,
     mission: config.mission,
-    exercise1_pillar_synthesis: synthesis1Shared
+    priorities: {
+      keep: describe('rose'),
+      fix: describe('thorn_fix'),
+      stop: describe('thorn_stop'),
+      build: describe('bud'),
+    },
+    ward_up_background: synthesis1Shared
       ? synthesis1Shared.pillars.map((p) => ({
           pillar: p.pillar_name,
           consensus_words: p.consensus_words,
           what_this_tells_us: p.what_this_tells_us,
-          bridge_question: p.bridge_question,
         }))
       : [],
-    exercise2_top_ideas: {
-      start: topByColumn('start'),
-      stop: topByColumn('stop'),
-      reimagine: topByColumn('reimagine'),
-    },
-    exercise3_ranked_priorities: rankedPriorities,
-    all_member_rationales: allRationales,
   },
   null,
   2
@@ -917,31 +810,24 @@ ${JSON.stringify(
           required: ['focusArea', 'initiative', 'timeline', 'owner', 'successMetric'],
         },
       },
-      stopDoingList: {
-        type: Type.ARRAY,
-        items: { type: Type.STRING },
-      },
+      keepDoingList: { type: Type.ARRAY, items: { type: Type.STRING } },
+      stopDoingList: { type: Type.ARRAY, items: { type: Type.STRING } },
     },
-    required: ['visionMissionAlignment', 'focusAreas', 'initiatives', 'stopDoingList'],
+    required: ['visionMissionAlignment', 'focusAreas', 'initiatives', 'keepDoingList', 'stopDoingList'],
   };
 
-  const raw = await callGeminiJsonWithRetry<Omit<StrategicRoadmap, 'generatedAt'>>(
-    prompt,
-    schema,
-    3
-  );
+  const raw = await callGeminiJsonWithRetry<Omit<StrategicRoadmap, 'generatedAt'>>(prompt, schema, 3);
 
   return {
     generatedAt: new Date().toISOString(),
     visionMissionAlignment: {
       assessment: (raw.visionMissionAlignment?.assessment ?? '').trim(),
-      recommendedVision:
-        (raw.visionMissionAlignment?.recommendedVision ?? '').trim() || config.vision,
-      recommendedMission:
-        (raw.visionMissionAlignment?.recommendedMission ?? '').trim() || config.mission,
+      recommendedVision: (raw.visionMissionAlignment?.recommendedVision ?? '').trim() || config.vision,
+      recommendedMission: (raw.visionMissionAlignment?.recommendedMission ?? '').trim() || config.mission,
     },
     focusAreas: (raw.focusAreas ?? []).slice(0, 3),
     initiatives: (raw.initiatives ?? []).slice(0, 10),
+    keepDoingList: (raw.keepDoingList ?? []).slice(0, 5),
     stopDoingList: (raw.stopDoingList ?? []).slice(0, 5),
   };
 }

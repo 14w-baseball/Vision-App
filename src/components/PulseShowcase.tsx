@@ -61,6 +61,8 @@ export function PulseShowcase({
 }: PulseShowcaseProps) {
   const pillars = state.config.pillars;
   const [pillarIdx, setPillarIdx] = useState(0);
+  // Opening view: every pillar's words on one screen; then one pillar at a time
+  const [view, setView] = useState<'all' | 'one'>('all');
   // Which pillars have had their words "landed" into the top 3 themes
   const [landed, setLanded] = useState<Record<string, boolean>>({});
 
@@ -136,7 +138,23 @@ export function PulseShowcase({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {pillarSynth && !isRunning && (
+            <div className="flex border border-[#E2DDD3] rounded-md overflow-hidden text-sm font-medium" role="tablist" aria-label="View">
+              {(['all', 'one'] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  role="tab"
+                  aria-selected={view === v}
+                  onClick={() => setView(v)}
+                  className={`px-3.5 py-2 min-h-[44px] whitespace-nowrap ${
+                    view === v ? 'bg-[#1C1917] text-white' : 'bg-white text-[#475569] hover:text-[#1C1917]'
+                  }`}
+                >
+                  {v === 'all' ? 'All pillars' : 'One pillar at a time'}
+                </button>
+              ))}
+            </div>
+            {view === 'one' && pillarSynth && !isRunning && (
               <button
                 type="button"
                 onClick={() => setLanded((prev) => ({ ...prev, [pillar.name]: !isLanded }))}
@@ -192,6 +210,58 @@ export function PulseShowcase({
           </div>
         )}
 
+        {view === 'all' ? (
+          <div className="space-y-4">
+            <p className="text-sm font-mono tabular-nums text-[#6B655D]">
+              {(state.ex1Pulse ?? []).reduce((n, m) => n + m.total_words, 0)} words · names hidden
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 items-stretch">
+              {pillars.map((p) => {
+                const m = state.ex1Pulse?.find((x) => x.pillar === p.name);
+                const words = [...(m?.word_frequency ?? [])].sort((a, b) => b.count - a.count);
+                return (
+                  <section key={p.name} className="bg-white border border-[#E2DDD3] rounded-lg p-4">
+                    <h3 className="font-display text-base font-semibold leading-snug text-[#1C1917] min-h-[2.6em]">{p.name}</h3>
+                    <div className="mt-1 mb-3 pb-2.5 border-b border-[#E2DDD3] text-xs font-mono text-[#6B655D]">
+                      {m?.total_words ?? 0} words
+                    </div>
+                    {words.length === 0 ? (
+                      <p className="text-xs text-[#6B655D]">Words appear as members submit.</p>
+                    ) : (
+                      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1.5">
+                        {words.map((w) => (
+                          <span
+                            key={w.word}
+                            className={`font-display leading-tight ${
+                              w.count > 1 ? 'text-[#14532D] font-semibold' : 'text-[#1C1917]'
+                            } ${w.count >= 4 ? 'text-2xl' : w.count === 3 ? 'text-xl' : w.count === 2 ? 'text-lg' : 'text-[15px]'}`}
+                          >
+                            {w.word}
+                            {w.count > 1 && <span className="ml-0.5 font-mono text-[11px] font-normal">×{w.count}</span>}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                );
+              })}
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs text-[#6B655D]">Bigger, green words = said by more than one person (×count).</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setPillarIdx(0);
+                  setView('one');
+                }}
+                className="px-4 py-2.5 min-h-[44px] bg-[#14532D] hover:bg-[#166534] text-white text-sm font-medium rounded-md"
+              >
+                Start with {pillars[0]?.name} →
+              </button>
+            </div>
+          </div>
+        ) : (
+        <>
         {/* Pillar stepper */}
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Pillars">
           {pillars.map((p, i) => (
@@ -243,14 +313,19 @@ export function PulseShowcase({
             ) : (
               <div className="space-y-6">
                 {pillarSynth && pillarSynth.consensus_words.length > 0 && (
-                  <motion.p
+                  <motion.div
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.5 }}
-                    className="text-center font-display text-2xl sm:text-4xl font-semibold text-[#14532D]"
+                    className="text-center space-y-1"
                   >
-                    {pillarSynth.consensus_words.join(' · ')}
-                  </motion.p>
+                    <div className="text-xs font-semibold tracking-wide uppercase text-[#6B655D]">
+                      Everything we said
+                    </div>
+                    <p className="font-display text-2xl sm:text-4xl font-semibold text-[#14532D]">
+                      {pillarSynth.consensus_words.join(' · ')}
+                    </p>
+                  </motion.div>
                 )}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {groups.clusters.map(({ cluster, chips: cChips }, i) => (
@@ -326,7 +401,7 @@ export function PulseShowcase({
               onClick={onGoToExercise2}
               className="px-5 py-2.5 min-h-[44px] bg-[#14532D] hover:bg-[#166534] text-white text-sm font-medium rounded-md"
             >
-              Continue to Exercise 2 →
+              Continue to Ideas →
             </button>
           ) : (
             <button
@@ -338,6 +413,8 @@ export function PulseShowcase({
             </button>
           )}
         </div>
+        </>
+        )}
       </section>
     </MotionConfig>
   );

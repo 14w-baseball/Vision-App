@@ -3,6 +3,13 @@ import type { FormEvent } from 'react';
 import { BOARD_ROLES } from '../shared/constants.ts';
 import type { Member } from '../shared/types.ts';
 
+// How each exercise feeds the next, shown as a three-step strip on the Visioning page.
+const VISION_STEPS = [
+  { name: 'Ward Up!', text: 'Share what you personally care about' },
+  { name: 'Rose / Thorn / Bud', text: 'Use it to suggest what to protect, fix, or build' },
+  { name: 'Priorities', text: 'The ideas you vote up become our 2027 priorities' },
+];
+
 interface JoinBannerProps {
   currentMember: Member | null;
   isFacilitator: boolean;
@@ -56,11 +63,30 @@ export function JoinBanner({
             <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#1C1917]">
               Visioning
             </h1>
-            <p className="text-base leading-relaxed text-[#475569]">
-              Let's shape our vision together in three short exercises: share what you personally
-              care about, suggest what to start, stop, or reimagine, and choose top strategic
-              priorities for 2027. Enter your name below to join.
-            </p>
+            <ol aria-label="How the three exercises connect" className="flex flex-col sm:flex-row sm:items-stretch gap-2 sm:gap-0 pt-2">
+              {VISION_STEPS.map((step, i) => (
+                <li key={step.name} className="flex flex-col sm:flex-row sm:items-center sm:flex-1">
+                  <div
+                    className={`flex-1 rounded-lg border p-3.5 ${
+                      i === VISION_STEPS.length - 1
+                        ? 'border-[#14532D] border-2 bg-[#14532D]/5'
+                        : 'border-[#D6D0C4] bg-white'
+                    }`}
+                  >
+                    <div className="text-xs text-[#6B655D]">Step {i + 1}</div>
+                    <div className="font-semibold text-[#1C1917]">{step.name}</div>
+                    <p className="mt-1 text-sm leading-snug text-[#475569]">{step.text}</p>
+                  </div>
+                  {i < VISION_STEPS.length - 1 && (
+                    <span aria-hidden="true" className="self-center text-[#9C958B] px-2 py-0.5 sm:py-0">
+                      <span className="sm:hidden">↓</span>
+                      <span className="hidden sm:inline">→</span>
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ol>
+            <p className="text-base leading-relaxed text-[#475569]">Enter your name below to join.</p>
           </div>
 
           {/* Name-first Join Panel (hidden in Projector-Safe mode to keep projection clean) */}

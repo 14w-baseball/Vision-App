@@ -1,4 +1,6 @@
-export type WorkshopStage = 'welcome' | 'ex1' | 'ex2' | 'ex3' | 'plan';
+import type { RtbView } from './rtb.ts';
+
+export type WorkshopStage = 'welcome' | 'ex1' | 'ideas' | 'priorities';
 
 export interface PillarConfig {
   name: string;
@@ -121,48 +123,6 @@ export interface Synthesis1Facilitator {
   facilitator_lens: FacilitatorLens;
 }
 
-export type IdeaType = 'start' | 'stop' | 'reimagine';
-
-export interface IdeaCard {
-  id: string;
-  type: IdeaType;
-  text: string;
-  authorId: string;
-  authorLabel: string;
-  votes: string[];
-  createdAt: string;
-  isOwn?: boolean;
-}
-
-export interface PriorityCandidate {
-  id: string;
-  title: string;
-  description: string;
-  origin: string;
-  isCustom?: boolean;
-}
-
-export interface PriorityCandidatesResult {
-  generatedAt: string;
-  bridgeSummary: string;
-  candidates: PriorityCandidate[];
-}
-
-export interface PriorityVote {
-  memberId: string;
-  name: string;
-  role: string;
-  picks: string[];
-  rationale: string;
-  updatedAt: string;
-}
-
-export interface SharedPriorityVoteSummary {
-  picks: string[];
-  rationale: string;
-  isOwn?: boolean;
-}
-
 export interface StrategicInitiative {
   focusArea: string;
   initiative: string;
@@ -183,6 +143,7 @@ export interface StrategicRoadmap {
     whyItMatters: string;
   }>;
   initiatives: StrategicInitiative[];
+  keepDoingList: string[];
   stopDoingList: string[];
 }
 
@@ -202,16 +163,8 @@ export interface ClientWorkshopState {
   // Facilitator-only live word counts per pillar; always null for members
   ex1Pulse: PillarCodeMetrics[] | null;
   synthesis1Shared: Synthesis1Shared | null;
-  ideas: IdeaCard[];
-  priorityCandidatesResult: PriorityCandidatesResult | null;
-  // Always includes custom facilitator additions even before Synthesis 2 runs
-  customCandidates: PriorityCandidate[];
-  myPriorityVote: {
-    picks: string[];
-    rationale: string;
-  } | null;
-  priorityVotesShared: SharedPriorityVoteSummary[];
-  priorityVoterCount: number;
+  // Rose / Thorn / Bud: everything this viewer may see in the current phase
+  rtb: RtbView;
   roadmap: StrategicRoadmap | null;
   authStatus: AuthBootstrapStatus;
   // Who the server recognizes this caller as (from their verified session token)
@@ -224,7 +177,5 @@ export interface ClientWorkshopState {
     members: Member[];
     submittedMemberIds: string[];
     synthesis1Facilitator: Synthesis1Facilitator | null;
-    priorityVotesNamed: PriorityVote[];
-    ideaAuthors: Record<string, { name: string; role: string }>;
   } | null;
 }
