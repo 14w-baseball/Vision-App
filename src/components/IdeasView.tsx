@@ -768,6 +768,7 @@ export function IdeasView({
                 🌱 <strong>Bud:</strong> what could bloom, so build it.
               </li>
             </ul>
+            <p className="pt-1 text-sm italic text-[#475569]">Fill them out in whatever order comes to mind first.</p>
           </div>
         )}
       </header>
