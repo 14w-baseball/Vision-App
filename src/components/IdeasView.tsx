@@ -351,20 +351,17 @@ function VoteList({
       {cards.length === 0 && <p className="text-xs text-[#64748B] px-1">No cards here.</p>}
       {cards.map((card) => {
         const on = picked.includes(card.id);
-        const blocked = card.isOwn || (!on && full && meta.picks > 1);
+        const blocked = !on && full && meta.picks > 1;
         return (
           <button
             key={card.id}
             type="button"
-            disabled={card.isOwn}
             onClick={() => !blocked && onToggle(type, card.id)}
             aria-pressed={on}
             className={`w-full text-left flex gap-3 items-start p-3 rounded-lg border-[1.5px] transition-colors ${
               on
                 ? 'border-[#14532D] bg-[#ECFDF5]'
-                : card.isOwn
-                  ? 'border-[#E2E8F0] bg-white opacity-55 cursor-not-allowed'
-                  : blocked
+                : blocked
                     ? 'border-[#E2E8F0] bg-white opacity-60'
                     : 'border-[#E2E8F0] bg-white hover:border-[#94A3B8]'
             }`}
@@ -464,7 +461,7 @@ function VoteBoard({ state, onSubmitVote }: { state: ClientWorkshopState; onSubm
   const [error, setError] = useState<string | null>(null);
 
   const ofType = (type: RtbType) => cards.filter((c) => c.type === type);
-  const limitOf = (type: RtbType) => Math.min(RTB_META[type].picks, ofType(type).filter((c) => !c.isOwn).length);
+  const limitOf = (type: RtbType) => Math.min(RTB_META[type].picks, ofType(type).length);
   const colPicked = (col: (typeof COLUMNS)[number]) => col.types.reduce((n, t) => n + picks[t].length, 0);
   const colLimit = (col: (typeof COLUMNS)[number]) => col.types.reduce((n, t) => n + limitOf(t), 0);
 
@@ -490,8 +487,8 @@ function VoteBoard({ state, onSubmitVote }: { state: ClientWorkshopState; onSubm
     <div className="space-y-4">
       <p className="text-sm text-[#475569] max-w-3xl">
         You can vote for up to <strong className="text-[#334155]">2 Roses</strong>, <strong className="text-[#334155]">2 Buds</strong>,{' '}
-        <strong className="text-[#334155]">2 Fix</strong> and <strong className="text-[#334155]">2 Stop</strong>. Tap again to unpick.
-        You can’t vote for your own cards.
+        <strong className="text-[#334155]">2 Fix</strong> and <strong className="text-[#334155]">2 Stop</strong>, including your own
+        cards. Tap again to unpick.
       </p>
 
       {/* Phone: one column at a time */}

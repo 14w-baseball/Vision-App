@@ -204,7 +204,6 @@ export function submitVote(store: RtbStore, memberId: string, rawPicks: unknown)
     for (const id of ids) {
       const card = store.cards.find((c) => c.id === id);
       if (!card || card.type !== type) return fail('One of your picks is no longer on the board.');
-      if (card.memberId === memberId) return fail("You can't vote for your own card.");
     }
     picks[type] = ids;
   }
