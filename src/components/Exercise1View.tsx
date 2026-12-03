@@ -176,7 +176,7 @@ export function Exercise1View({
                     {state.config.pillars.map((pillar, rowIdx) => {
                       const triplet = words[pillar.name] ?? ['', '', ''];
                       return (
-                        <tr key={pillar.name} className="align-top">
+                        <tr key={pillar.name} className="align-top md:align-middle">
                           <td className="block md:table-cell pt-3 pb-1.5 md:py-3 px-4 sm:px-6">
                             <div className="flex items-baseline gap-2">
                               <span className="font-mono text-xs tabular-nums text-[#64748B]">
@@ -186,11 +186,6 @@ export function Exercise1View({
                                 {pillar.name}
                               </span>
                             </div>
-                            {pillar.hint && (
-                              <p className="mt-1.5 text-sm text-[#475569] leading-snug pl-6">
-                                {pillar.hint}
-                              </p>
-                            )}
                           </td>
                           <td className="block md:table-cell pt-1.5 pb-3 md:py-3 px-4 sm:px-6">
                             <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
