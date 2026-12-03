@@ -1,12 +1,25 @@
 import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { CSSProperties, FormEvent } from 'react';
 import { MotionConfig, motion } from 'motion/react';
 import { ArrowDown, ArrowRight, Check } from 'lucide-react';
 import { BOARD_ROLES } from '../shared/constants.ts';
 import type { Member } from '../shared/types.ts';
 
-// How each exercise feeds the next, shown as a three-step strip on the Visioning page.
-function WardUpPreview() {
+// How each exercise feeds the next: step cards on computer and iPad, an animated timeline card on phones.
+// Previews take `animated` for the phone timeline; the larger cards stay still.
+
+type CssVars = CSSProperties & Record<`--${string}`, string>;
+
+// Box 1: each pill wanders along its own slow loop (only when animated).
+const PILL_PATHS: CssVars[] = [
+  { animationDuration: '9s', animationDelay: '-1s', '--x1': '6px', '--y1': '-5px', '--x2': '10px', '--y2': '2px', '--x3': '3px', '--y3': '6px', '--r': '2deg' },
+  { animationDuration: '7.5s', animationDelay: '-3s', '--x1': '-6px', '--y1': '-4px', '--x2': '-9px', '--y2': '3px', '--x3': '-2px', '--y3': '-6px', '--r': '-2.5deg' },
+  { animationDuration: '10s', animationDelay: '-5s', '--x1': '5px', '--y1': '6px', '--x2': '9px', '--y2': '-3px', '--x3': '2px', '--y3': '-6px', '--r': '2.5deg' },
+  { animationDuration: '8.5s', animationDelay: '-2s', '--x1': '-5px', '--y1': '5px', '--x2': '-8px', '--y2': '9px', '--x3': '3px', '--y3': '7px', '--r': '-2deg' },
+  { animationDuration: '9.5s', animationDelay: '-6s', '--x1': '6px', '--y1': '5px', '--x2': '2px', '--y2': '9px', '--x3': '9px', '--y3': '3px', '--r': '1.5deg' },
+];
+
+function WardUpPreview({ animated = false }: { animated?: boolean }) {
   const pills = [
     { word: 'community', count: 3 },
     { word: 'character', count: 1 },
@@ -17,14 +30,15 @@ function WardUpPreview() {
 
   return (
     <div aria-hidden="true" className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 max-w-[185px]">
-      {pills.map((p) => {
+      {pills.map((p, i) => {
         const repeated = p.count > 1;
         return (
           <span
             key={p.word}
+            style={animated ? PILL_PATHS[i] : undefined}
             className={`relative inline-flex items-center rounded-full border bg-white px-2.5 py-0.5 text-[11px] font-medium leading-tight shadow-[0_1px_2px_rgba(15,23,42,0.05)] ${
               repeated ? 'border-[#14532D]/30 text-[#14532D] pr-3' : 'border-[#E2E8F0] text-[#334155]'
-            }`}
+            } ${animated ? 'pill-wander' : ''}`}
           >
             {p.word}
             {repeated && (
@@ -39,35 +53,53 @@ function WardUpPreview() {
   );
 }
 
-function RtbPreview() {
-  const cards = [
-    { rotate: '-rotate-[8deg] translate-y-1', border: 'border-[#E11D48]/50', bar: 'bg-[#FFE4E6]', votes: '2 votes', z: 'z-10' },
-    { rotate: '-translate-y-1', border: 'border-[#D97706]/50', bar: 'bg-[#FEF3C7]', votes: '4 votes', z: 'z-20' },
-    { rotate: 'rotate-[8deg] translate-y-1', border: 'border-[#16A34A]/50', bar: 'bg-[#DCFCE7]', votes: '3 votes', z: 'z-10' },
-  ];
+const RTB_CARDS = [
+  { border: 'border-[#E11D48]/50', bar: 'bg-[#FFE4E6]', fan: '-rotate-[8deg] translate-y-1 z-10', orbit: 'orbit-left', delay: '-2s' },
+  { border: 'border-[#D97706]/50', bar: 'bg-[#FEF3C7]', fan: '-translate-y-1 z-20', orbit: 'orbit-front', delay: '0s' },
+  { border: 'border-[#16A34A]/50', bar: 'bg-[#DCFCE7]', fan: 'rotate-[8deg] translate-y-1 z-10', orbit: 'orbit-right', delay: '-4s' },
+];
 
+function RtbCardFace({ bar }: { bar: string }) {
+  return (
+    <div className="space-y-1.5">
+      <div className={`h-2.5 w-full rounded-sm ${bar}`} />
+      <div className="h-1 w-4/5 rounded-full bg-[#CBD5E1]" />
+      <div className="h-1 w-3/5 rounded-full bg-[#E2E8F0]" />
+    </div>
+  );
+}
+
+// Box 2: a still fan, or (animated) the three cards circling: front slides left, left swings behind to the right.
+function RtbPreview({ animated = false }: { animated?: boolean }) {
+  const card = 'w-[62px] h-[74px] rounded-lg border-[1.5px] bg-white p-1.5 shadow-sm';
+  if (animated) {
+    return (
+      <div aria-hidden="true" className="relative w-[170px] h-[96px]">
+        {RTB_CARDS.map((c, idx) => (
+          <div
+            key={idx}
+            style={{ animationDelay: c.delay }}
+            className={`absolute left-1/2 top-1/2 -ml-[31px] -mt-[37px] ${card} ${c.border} ${c.orbit} orbit-card`}
+          >
+            <RtbCardFace bar={c.bar} />
+          </div>
+        ))}
+      </div>
+    );
+  }
   return (
     <div aria-hidden="true" className="flex items-center justify-center">
-      {cards.map((c, idx) => (
-        <div
-          key={idx}
-          className={`w-[62px] h-[74px] -mx-1.5 rounded-lg border-[1.5px] bg-white p-1.5 shadow-sm flex flex-col justify-between ${c.border} ${c.rotate} ${c.z}`}
-        >
-          <div className="space-y-1.5">
-            <div className={`h-2.5 w-full rounded-sm ${c.bar}`} />
-            <div className="h-1 w-4/5 rounded-full bg-[#CBD5E1]" />
-            <div className="h-1 w-3/5 rounded-full bg-[#E2E8F0]" />
-          </div>
-          <span className="self-start rounded-full bg-[#F1F5F9] px-1.5 py-0.5 text-[8px] font-mono text-[#475569]">
-            {c.votes}
-          </span>
+      {RTB_CARDS.map((c, idx) => (
+        <div key={idx} className={`-mx-1.5 ${card} ${c.border} ${c.fan}`}>
+          <RtbCardFace bar={c.bar} />
         </div>
       ))}
     </div>
   );
 }
 
-function PrioritiesPreview() {
+// Box 3: the 2027 clipboard; animated, its three lines write themselves left to right.
+function PrioritiesPreview({ animated = false }: { animated?: boolean }) {
   const rows = ['w-14', 'w-12', 'w-10'];
 
   return (
@@ -81,10 +113,16 @@ function PrioritiesPreview() {
         <div className="p-2 space-y-1.5">
           {rows.map((width, idx) => (
             <div key={idx} className="flex items-center gap-1.5">
-              <span className="w-3.5 h-3.5 rounded-[3px] bg-[#ECFDF5] border border-[#14532D]/30 text-[#14532D] flex items-center justify-center shrink-0">
+              <span
+                className={`w-3.5 h-3.5 rounded-[3px] bg-[#ECFDF5] border border-[#14532D]/30 text-[#14532D] flex items-center justify-center shrink-0 ${
+                  animated ? `write-check write-check-${idx + 1}` : ''
+                }`}
+              >
                 <Check className="w-2.5 h-2.5 stroke-[3]" />
               </span>
-              <span className={`h-1.5 rounded-full bg-[#CBD5E1] ${width}`} />
+              <span
+                className={`h-1.5 rounded-full bg-[#CBD5E1] ${width} ${animated ? `write-line write-line-${idx + 1}` : ''}`}
+              />
             </div>
           ))}
         </div>
@@ -94,9 +132,30 @@ function PrioritiesPreview() {
 }
 
 const VISION_STEPS = [
-  { num: '01', name: 'Ward Up!', text: 'Share what you personally care about', preview: <WardUpPreview /> },
-  { num: '02', name: 'Rose / Thorn / Bud', text: 'Suggest what to protect, fix and build', preview: <RtbPreview /> },
-  { num: '03', name: 'Priorities', text: 'Vote on ideas to set 2027 priorities', preview: <PrioritiesPreview /> },
+  {
+    num: '01',
+    name: 'Ward Up!',
+    text: 'Share what you personally care about',
+    preview: <WardUpPreview />,
+    animated: <WardUpPreview animated />,
+    thumbScale: 0.4,
+  },
+  {
+    num: '02',
+    name: 'Rose / Thorn / Bud',
+    text: 'Suggest what to protect, fix and build',
+    preview: <RtbPreview />,
+    animated: <RtbPreview animated />,
+    thumbScale: 0.4,
+  },
+  {
+    num: '03',
+    name: 'Priorities',
+    text: 'Prioritize focus areas for 2027 and beyond',
+    preview: <PrioritiesPreview />,
+    animated: <PrioritiesPreview animated />,
+    thumbScale: 0.5,
+  },
 ];
 
 interface InstallPromptEvent extends Event {
@@ -231,10 +290,43 @@ export function JoinBanner({
               </div>
             </div>
             {/* Three equal boxes, light grey to light green, joined by thin grey arrows */}
+            {/* Phones: compact timeline card with small animated previews and a flowing connector */}
+            <div className="sm:hidden bg-white border border-[#E2E8F0] rounded-xl shadow-sm px-3.5 py-2.5">
+              <ol aria-label="How the three exercises connect" className="relative">
+                <span aria-hidden="true" className="tl-rail absolute left-[37px] top-10 bottom-10 w-0.5" />
+                {VISION_STEPS.map((step, i) => (
+                  <li key={step.name} className="relative flex items-center gap-3.5 py-[7px]">
+                    <div
+                      className={`relative z-[1] shrink-0 w-[76px] h-[76px] rounded-xl border bg-[#F1F5F9] shadow-[0_1px_3px_rgba(15,23,42,0.06)] overflow-hidden flex items-center justify-center ${
+                        i === VISION_STEPS.length - 1 ? 'border-[#14532D]/50' : 'border-[#E2E8F0]'
+                      }`}
+                    >
+                      {/* Lay the preview out at full size, then shrink it into the thumbnail */}
+                      <div
+                        className="shrink-0 w-[185px] flex items-center justify-center"
+                        style={{ transform: `scale(${step.thumbScale})` }}
+                      >
+                        {step.animated}
+                      </div>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-display text-base font-semibold text-[#334155]">
+                        <span className="font-mono text-[#14532D]">{step.num}</span>
+                        <span className="mx-1.5 text-[#94A3B8]">·</span>
+                        {step.name}
+                      </div>
+                      <p className="mt-0.5 text-[13.5px] leading-snug text-[#475569]">{step.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            {/* Computer and iPad: three step cards */}
             <MotionConfig reducedMotion="user">
               <ol
                 aria-label="How the three exercises connect"
-                className="grid grid-cols-1 sm:grid-cols-3 gap-7 sm:gap-8 pt-1 max-w-4xl"
+                className="hidden sm:grid grid-cols-1 sm:grid-cols-3 gap-7 sm:gap-8 pt-1 max-w-4xl"
               >
                 {VISION_STEPS.map((step, i) => (
                   <motion.li
