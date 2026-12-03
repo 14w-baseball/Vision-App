@@ -127,14 +127,14 @@
 }
 
 /* Box 3: the 2027 list writes itself left to right; each check pops in after its line; then it clears and repeats. */
-.write-line { transform-origin: left center; animation: 7s ease-out infinite; }
-.write-line-1 { animation-name: write-line-1; }
-.write-line-2 { animation-name: write-line-2; }
-.write-line-3 { animation-name: write-line-3; }
-.write-check { animation: 7s ease-out infinite; }
-.write-check-1 { animation-name: write-check-1; }
-.write-check-2 { animation-name: write-check-2; }
-.write-check-3 { animation-name: write-check-3; }
+/* Full shorthand on each class: a name-less shorthand gets minified to "animation: none" in production. */
+.write-line { transform-origin: left center; }
+.write-line-1 { animation: write-line-1 7s ease-out infinite; }
+.write-line-2 { animation: write-line-2 7s ease-out infinite; }
+.write-line-3 { animation: write-line-3 7s ease-out infinite; }
+.write-check-1 { animation: write-check-1 7s ease-out infinite; }
+.write-check-2 { animation: write-check-2 7s ease-out infinite; }
+.write-check-3 { animation: write-check-3 7s ease-out infinite; }
 @keyframes write-line-1 { 0%, 6% { transform: scaleX(0); opacity: 1; } 20%, 86% { transform: scaleX(1); opacity: 1; } 96%, 100% { transform: scaleX(1); opacity: 0; } }
 @keyframes write-line-2 { 0%, 26% { transform: scaleX(0); opacity: 1; } 40%, 86% { transform: scaleX(1); opacity: 1; } 96%, 100% { transform: scaleX(1); opacity: 0; } }
 @keyframes write-line-3 { 0%, 46% { transform: scaleX(0); opacity: 1; } 60%, 86% { transform: scaleX(1); opacity: 1; } 96%, 100% { transform: scaleX(1); opacity: 0; } }
