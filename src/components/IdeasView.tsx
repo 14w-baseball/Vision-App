@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import { RTB_MAX_CHARS, RTB_META, displayPart1, emptyPicks } from '../shared/rtb.ts';
 import type { RtbColumn, RtbLiveCard, RtbPhase, RtbPicks, RtbResultCard, RtbType, RtbVoteCard } from '../shared/rtb.ts';
 import { LayoutGroup, motion } from 'motion/react';
+import { useStoredDraft } from '../hooks/useDraft.ts';
 import type { ClientWorkshopState, Member } from '../shared/types.ts';
 
 type ActionResult = Promise<{ ok: boolean; error?: string }>;
@@ -121,27 +122,42 @@ function CardForm({
   type,
   saved,
   disabled,
+  memberId,
   onSave,
   onRemove,
 }: {
   type: RtbType;
   saved: { part1: string; part2: string } | undefined;
   disabled: boolean;
+  memberId: string | null;
   onSave: (type: RtbType, part1: string, part2: string) => ActionResult;
   onRemove: (type: RtbType) => ActionResult;
 }) {
   const meta = RTB_META[type];
-  const [part1, setPart1] = useState(saved?.part1 ?? '');
-  const [part2, setPart2] = useState(saved?.part2 ?? '');
+  // An unposted card (or unsaved edit) is kept on this device, so leaving the tab doesn't wipe it.
+  const draft = useStoredDraft<{ part1: string; part2: string }>(memberId ? `${memberId}:card:${type}` : null);
+  const [part1, setPart1] = useState(draft.initial?.part1 ?? saved?.part1 ?? '');
+  const [part2, setPart2] = useState(draft.initial?.part2 ?? saved?.part2 ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // When the posted card changes (after Post / Update / Delete), show it. Skip the first run so a draft wins on open.
+  const firstSync = useRef(true);
   useEffect(() => {
+    if (firstSync.current) {
+      firstSync.current = false;
+      return;
+    }
     setPart1(saved?.part1 ?? '');
     setPart2(saved?.part2 ?? '');
   }, [saved?.part1, saved?.part2]);
 
   const dirty = (saved?.part1 ?? '') !== part1.trim() || (saved?.part2 ?? '') !== part2.trim();
+
+  useEffect(() => {
+    if (dirty) draft.save({ part1, part2 });
+    else draft.clear();
+  }, [part1, part2, dirty, draft]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -286,6 +302,7 @@ function PostBoard({
                 type={type}
                 saved={savedOf(type)}
                 disabled={disabled}
+                memberId={state.viewer?.member?.id ?? null}
                 onSave={onSaveCard}
                 onRemove={onRemoveCard}
               />

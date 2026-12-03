@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Check } from 'lucide-react';
 import { PulseShowcase } from './PulseShowcase.tsx';
+import { useStoredDraft } from '../hooks/useDraft.ts';
 import { EXERCISE_1_PROMPT } from '../shared/constants.ts';
 import type { ClientWorkshopState, Member } from '../shared/types.ts';
 
@@ -42,9 +43,14 @@ export function Exercise1View({
   onSubmitWords,
   onGoToExercise2,
 }: Exercise1ViewProps) {
-  const [words, setWords] = useState<Record<string, [string, string, string]>>(() =>
-    buildEmptyWords(state.config.pillars)
+  // Typed-but-not-submitted words are kept on this device, so leaving the tab doesn't wipe them.
+  const draft = useStoredDraft<Record<string, [string, string, string]>>(
+    currentMember ? `${currentMember.id}:wardup` : null
   );
+  const [words, setWords] = useState<Record<string, [string, string, string]>>(() => ({
+    ...buildEmptyWords(state.config.pillars),
+    ...(draft.initial ?? {}),
+  }));
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -67,6 +73,12 @@ export function Exercise1View({
     });
   }, [state.config.pillars, state.mySubmission]);
 
+  const submittedNow = Boolean(state.mySubmission?.submitted);
+  useEffect(() => {
+    if (submittedNow) draft.clear();
+    else draft.save(words);
+  }, [words, submittedNow, draft]);
+
   const handleWordChange = (pillarName: string, idx: 0 | 1 | 2, val: string) => {
     setWords((prev) => {
       const current = prev[pillarName] ?? ['', '', ''];
@@ -84,6 +96,8 @@ export function Exercise1View({
     setSubmitting(false);
     if (!res.ok) {
       setSubmitError(res.error ?? 'Could not save your words.');
+    } else {
+      draft.clear();
     }
   };
 
