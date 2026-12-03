@@ -112,9 +112,15 @@ export function Exercise1View({
         {(!submitted || isFacilitator) && !projectorMode && (
           <div className="border-l-4 border-[#14532D]/45 bg-white/70 rounded-r-lg py-3 pl-4 pr-4 space-y-4 max-w-3xl">
             <p className="text-sm sm:text-base font-normal leading-relaxed text-[#334155]">
-              {EXERCISE_1_PROMPT.before}
-              <strong className="font-semibold">{EXERCISE_1_PROMPT.bold}</strong>
-              {EXERCISE_1_PROMPT.after}
+              {EXERCISE_1_PROMPT.map((part, i) =>
+                part.bold ? (
+                  <strong key={i} className="font-semibold">
+                    {part.text}
+                  </strong>
+                ) : (
+                  <span key={i}>{part.text}</span>
+                )
+              )}
             </p>
             <section aria-label="Vision and Mission" className="space-y-4">
               {[

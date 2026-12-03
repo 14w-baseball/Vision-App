@@ -266,7 +266,7 @@ const DEMO_NAMED_PILLARS: NamedPillarSynthesis[] = [
       'How can we reimagine registration, gear access, and Opening Day so a family with zero baseball background feels completely at home on week one?',
   },
   {
-    pillar_name: 'Fun Learning',
+    pillar_name: 'Fun Learning and Healthy Competition',
     total_words: 12,
     member_count: 6,
     consensus_words: ['Joyful Play', 'Balanced Teams', 'High-Energy Practices'],
@@ -577,7 +577,7 @@ export function createInitialDemoState(): ClientWorkshopState {
         'Player Growth and Development': ['Skill Ladder', 'Confidence', 'Reps'],
         'Value-Driven Character': ['Sportsmanship', 'Effort', 'Accountability'],
         'Inclusive Community': ['Neighbors', 'Access', 'Belonging'],
-        'Fun Learning': ['Wanting More', 'Parity', 'Joy'],
+        'Fun Learning and Healthy Competition': ['Wanting More', 'Parity', 'Joy'],
       },
       submitted: true,
     },

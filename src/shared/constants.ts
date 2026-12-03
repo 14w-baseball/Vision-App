@@ -28,7 +28,7 @@ export const DEFAULT_PILLARS: PillarConfig[] = [
     hint: 'How do families and neighborhoods belong?',
   },
   {
-    name: 'Fun Learning',
+    name: 'Fun Learning and Healthy Competition',
     source: 'Vision & Mission',
     hint: 'What makes practice and play joyful, and how do we balance grit with sportsmanship?',
   },
@@ -40,13 +40,13 @@ export const DEFAULT_CONFIG: SessionConfig = {
   pillars: DEFAULT_PILLARS,
 };
 
-// Ward Up! instructions; the middle part is shown in bold.
-export const EXERCISE_1_PROMPT = {
-  before:
-    'Looking ahead, share 2-3 words or short sentences for 14th Ward Vision pillars that capture what it means to you personally—and what you’re ',
-  bold: 'invested in building, protecting, and pushing forward.',
-  after: '',
-};
+// Ward Up! instructions as text segments; `bold` segments are shown in bold.
+export const EXERCISE_1_PROMPT: Array<{ text: string; bold?: boolean }> = [
+  { text: 'Looking ahead, ' },
+  { text: 'share 2-3 words or short sentences', bold: true },
+  { text: ' for 14th Ward Vision pillars that capture what it means to you personally—and what you’re ' },
+  { text: 'invested in building, protecting, and pushing forward.', bold: true },
+];
 
 export const BOARD_ROLES: string[] = [
   'President',
