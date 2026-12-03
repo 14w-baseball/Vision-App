@@ -30,6 +30,7 @@ npm run dev                  # http://localhost:3000
 | `SESSION_SECRET` | Signs session tokens (32+ random chars). Keeps everyone signed in across server restarts. |
 | `DATA_DIR` | Where the SQLite database lives (default `./data`). Point it at persistent storage when hosted. |
 | `PORT` | Listen port (default `3000`). |
+| `GCS_BACKUP_BUCKET` | Google Cloud Storage bucket for automatic backups. Every change is saved there, and an empty server restores from it on start-up. The Cloud Run service account needs **Storage Object Admin** on the bucket. |
 
 ## Deploying (Cloud Run / AI Studio)
 
@@ -39,8 +40,9 @@ All workshop state lives in one SQLite file inside a single server process, so:
   their own database and members would see different boards.
 - **Keep it warm during the workshop**: set min instances to `1` so the instance isn't
   recycled mid-session.
-- **Persist the data**: mount a volume (e.g. a Cloud Storage bucket volume) and set `DATA_DIR`
-  to its mount path. Without one, the container's disk is wiped whenever the instance restarts.
+- **Persist the data**: set `GCS_BACKUP_BUCKET` (simplest: the app saves to and restores from the bucket
+  itself), or mount a volume and set `DATA_DIR`. Without either, the container's disk is wiped whenever the
+  instance restarts.
 - **Set `SESSION_SECRET` and `FACILITATOR_PASSCODE`** as secrets.
 
 Build and start in production:

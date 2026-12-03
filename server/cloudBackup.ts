@@ -35,6 +35,15 @@ export function getCloudBackupStatus(): CloudBackupStatus {
   return { ...status };
 }
 
+// Turn low-level failures into something a facilitator can act on.
+function errorText(err: unknown): string {
+  const msg = err instanceof Error ? err.message : String(err);
+  if (/fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT/i.test(msg)) return 'Could not reach Google Cloud Storage.';
+  if (/\(403\)|\(401\)/.test(msg)) return 'Cloud Run is not allowed to use the bucket (give its service account "Storage Object Admin").';
+  if (/\(404\)/.test(msg)) return 'The bucket was not found. Check the GCS_BACKUP_BUCKET name.';
+  return msg;
+}
+
 let cachedToken: { value: string; expiresAt: number } | null = null;
 
 async function accessToken(): Promise<string | null> {
@@ -99,8 +108,8 @@ export async function restoreFromCloudIfEmpty(): Promise<boolean> {
     console.log(`[cloud-backup] Restored ${snap.members.length} members from gs://${BUCKET}/${OBJECT}.`);
     return true;
   } catch (err) {
-    status.lastError = err instanceof Error ? err.message : String(err);
-    console.error('[cloud-backup] Restore failed:', status.lastError);
+    status.lastError = errorText(err);
+    console.error('[cloud-backup] Restore failed:', err instanceof Error ? err.message : err);
     return false;
   }
 }
@@ -121,8 +130,8 @@ async function saveNow(): Promise<void> {
       status.lastSavedAt = new Date().toISOString();
       status.lastError = null;
     } catch (err) {
-      status.lastError = err instanceof Error ? err.message : String(err);
-      console.error('[cloud-backup] Save failed:', status.lastError);
+      status.lastError = errorText(err);
+      console.error('[cloud-backup] Save failed:', err instanceof Error ? err.message : err);
     } finally {
       saving = null;
     }
