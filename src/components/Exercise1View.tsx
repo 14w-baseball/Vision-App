@@ -139,8 +139,7 @@ export function Exercise1View({
           <div>
             <p className="font-display text-xl text-[#334155]">Your words are in. Thank you!</p>
             <p className="mt-1 text-sm text-[#475569]">
-              You're done with this page. Look up at the main screen as we review the board's
-              words together.
+              Here’s what the board is saying so far. It updates as others submit, with no names.
             </p>
           </div>
         </div>
@@ -228,6 +227,11 @@ export function Exercise1View({
             </form>
           </section>
         </>
+      )}
+
+      {/* Members who have submitted see the same anonymous word wall, read-only */}
+      {submitted && !projectorMode && !isFacilitator && state.ex1Pulse && (
+        <PulseShowcase state={state} projectorMode={projectorMode} onGoToExercise2={onGoToExercise2} memberView />
       )}
 
       {/* Facilitator showcase: every word, as typed, for the whole board */}

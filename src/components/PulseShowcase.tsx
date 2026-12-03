@@ -4,6 +4,8 @@ interface PulseShowcaseProps {
   state: ClientWorkshopState;
   projectorMode: boolean;
   onGoToExercise2: () => void;
+  /** Member view: the same wall, read-only, without the facilitator's Continue button. */
+  memberView?: boolean;
 }
 
 // One word as the board typed it. A repeat shows a small count in the pill's lower-right corner.
@@ -34,6 +36,7 @@ export function PulseShowcase({
   state,
   projectorMode,
   onGoToExercise2,
+  memberView = false,
 }: PulseShowcaseProps) {
   const pillars = state.config.pillars;
   const totalWords = (state.ex1Pulse ?? []).reduce((n, m) => n + m.total_words, 0);
@@ -91,6 +94,7 @@ export function PulseShowcase({
         <span className="text-xs text-[#64748B]">
           Green pill with a number = said by more than one person.
         </span>
+        {!memberView && (
         <button
           type="button"
           onClick={onGoToExercise2}
@@ -98,6 +102,7 @@ export function PulseShowcase({
         >
           Continue to Ideas →
         </button>
+        )}
       </div>
     </section>
   );

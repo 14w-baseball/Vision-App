@@ -71,10 +71,12 @@ function buildClientState(claims: SessionClaims): ClientWorkshopState {
     ? { words: mySubRaw.words, submitted: mySubRaw.submitted }
     : null;
 
-  // The live Exercise 1 pulse is a facilitator showcase; members never receive it
-  const ex1Pulse = isFacilitator
-    ? computeCodeMetrics(config, members, submissions).metrics
-    : null;
+  // The anonymous word wall: the facilitator always gets it; a member gets it only after submitting
+  // their own words (so nobody can copy before writing). It holds words and counts, never names.
+  const ex1Pulse =
+    isFacilitator || mySubRaw?.submitted
+      ? computeCodeMetrics(config, members, submissions).metrics
+      : null;
 
   const rtb = buildRtbView(getRtbStore(), validMemberId, new Set(memberMap.keys()), isFacilitator);
 
