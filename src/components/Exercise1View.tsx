@@ -168,7 +168,7 @@ export function Exercise1View({
                         Vision Pillar
                       </th>
                       <th scope="col" className="hidden md:table-cell py-2.5 px-6 w-[56%]">
-                        Your Forward-Looking Words (up to 8 per box)
+                        Your words or short phrases (up to 8 per box)
                       </th>
                     </tr>
                   </thead>
