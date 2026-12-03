@@ -37,6 +37,7 @@ import {
   verifySessionToken,
 } from './server/auth.ts';
 import type { SessionClaims } from './server/auth.ts';
+import { flushCloudSave, getCloudBackupStatus, restoreFromCloudIfEmpty, scheduleCloudSave } from './server/cloudBackup.ts';
 import { computeCodeMetrics, runSynthesis1, runSynthesis3 } from './server/synthesis.ts';
 import {
   applyPriorityAction,
@@ -99,7 +100,15 @@ function buildClientState(claims: SessionClaims): ClientWorkshopState {
     rtb,
     roadmap: getRoadmap(),
     authStatus: getAuthBootstrapStatus(),
-    storage: { persistent: Boolean(process.env.DATA_DIR?.trim()), empty: isWorkshopEmpty() },
+    storage: (() => {
+      const cloud = getCloudBackupStatus();
+      return {
+        // Safe across restarts when the disk is a mounted volume or the cloud backup is working.
+        persistent: Boolean(process.env.DATA_DIR?.trim()) || (cloud.enabled && !cloud.lastError),
+        empty: isWorkshopEmpty(),
+        cloud: isFacilitator ? cloud : null,
+      };
+    })(),
     viewer: {
       member: validMemberId ? memberMap.get(validMemberId) ?? null : null,
       isFacilitator,
@@ -117,6 +126,10 @@ interface AuthedSocket extends WebSocket {
 }
 
 async function startServer() {
+  // A fresh disk (Cloud Run restart, scale-to-zero, republish): bring the workshop back from Cloud Storage
+  // before anyone connects. The snapshot carries the original sign-in secret, so reload it.
+  if (await restoreFromCloudIfEmpty()) reloadSigningSecret();
+
   const app = express();
   app.use(express.json({ limit: '5mb' }));
 
@@ -129,7 +142,9 @@ async function startServer() {
     );
   };
 
+  // Every change ends here, so this is also where the Cloud Storage backup is scheduled.
   const broadcastState = () => {
+    scheduleCloudSave();
     for (const client of wss.clients) {
       const sock = client as AuthedSocket;
       if (sock.authed && sock.readyState === WebSocket.OPEN) {
@@ -216,6 +231,7 @@ async function startServer() {
     importSnapshot(snap);
     // The backup carries the original sign-in secret, so members' saved sign-ins work again.
     reloadSigningSecret();
+    scheduleCloudSave();
     const restoredClaims = { memberId: null, isFacilitator: true, exp: Date.now() + 60000 };
     // Ask every open screen to sign in again with its saved token.
     for (const client of wss.clients) {
@@ -577,6 +593,13 @@ async function startServer() {
 
   server.listen(PORT, '0.0.0.0', () => {
     console.log(`14th Ward Workshop server running on http://0.0.0.0:${PORT}`);
+  });
+}
+
+// Cloud Run sends SIGTERM before stopping an instance: write any pending change to Cloud Storage first.
+for (const signal of ['SIGTERM', 'SIGINT'] as const) {
+  process.on(signal, () => {
+    flushCloudSave().finally(() => process.exit(0));
   });
 }
 

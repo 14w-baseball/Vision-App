@@ -6,6 +6,7 @@ interface BackupModalProps {
   open: boolean;
   onClose: () => void;
   persistent: boolean;
+  cloud?: { enabled: boolean; lastSavedAt: string | null; lastError: string | null; restoredAt: string | null } | null;
   localBackup: LocalBackup | null;
   onDownload: () => Promise<{ ok: boolean; error?: string }>;
   onRestore: (snapshot: unknown) => Promise<{ ok: boolean; error?: string }>;
@@ -14,7 +15,7 @@ interface BackupModalProps {
 export const formatBackupTime = (iso: string) =>
   new Date(iso).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
 
-export function BackupModal({ open, onClose, persistent, localBackup, onDownload, onRestore }: BackupModalProps) {
+export function BackupModal({ open, onClose, persistent, cloud, localBackup, onDownload, onRestore }: BackupModalProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<{ snapshot: unknown; label: string } | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -55,9 +56,18 @@ export function BackupModal({ open, onClose, persistent, localBackup, onDownload
         </div>
 
         <div className={`p-3 rounded-md text-sm ${persistent ? 'bg-[#ECFDF5] text-[#14532D]' : 'bg-[#FFFBEB] text-[#92400E]'}`}>
-          {persistent
-            ? 'The server saves the workshop on permanent storage.'
-            : 'The server is not on permanent storage, so a server restart can wipe the workshop. This browser keeps a backup automatically. Keep using it as the facilitator screen.'}
+          {cloud?.enabled && !cloud.lastError
+            ? `Cloud backup is on. Every change is saved to Google Cloud Storage${
+                cloud.lastSavedAt ? ` (last saved ${formatBackupTime(cloud.lastSavedAt)})` : ''
+              } and comes back on its own after a restart or republish.`
+            : cloud?.enabled && cloud.lastError
+              ? `Cloud backup is set up but not working: ${cloud.lastError} Until it's fixed, this browser's backup is your safety net.`
+              : persistent
+                ? 'The server saves the workshop on permanent storage.'
+                : 'The server is not on permanent storage, so a server restart can wipe the workshop. This browser keeps a backup automatically. Keep using it as the facilitator screen.'}
+          {cloud?.restoredAt && (
+            <span className="block mt-1">Restored from the cloud backup at {formatBackupTime(cloud.restoredAt)}.</span>
+          )}
         </div>
 
         <p className="text-sm text-[#475569]">

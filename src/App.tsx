@@ -199,6 +199,7 @@ export default function App() {
         open={backupOpen}
         onClose={() => setBackupOpen(false)}
         persistent={workshop.state.storage.persistent}
+        cloud={workshop.state.storage.cloud}
         localBackup={workshop.localBackup}
         onDownload={workshop.downloadBackup}
         onRestore={workshop.restoreBackup}
