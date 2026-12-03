@@ -514,6 +514,18 @@ export function JoinBanner({
                   </div>
                 </div>
               )}
+              {/* Same subtle facilitator link after joining (the join form's link is gone by then). */}
+              {currentMember && !editing && !isFacilitator && !demoMode && (
+                <div className="mt-2 text-right">
+                  <button
+                    type="button"
+                    onClick={onOpenFacilitatorAuth}
+                    className="text-xs font-medium text-[#475569] underline underline-offset-4 hover:text-[#334155]"
+                  >
+                    President / Facilitator login
+                  </button>
+                </div>
+              )}
               <div className="mt-3">
                 <InstallTip />
               </div>

@@ -1,11 +1,8 @@
-import type { Member, WorkshopStage } from '../shared/types.ts';
+import type { WorkshopStage } from '../shared/types.ts';
 
 interface TopBarProps {
   stage: WorkshopStage;
   onSelectStage: (stage: WorkshopStage) => void;
-  currentMember: Member | null;
-  isFacilitator: boolean;
-  onOpenAuth: () => void;
 }
 
 const NAV_ITEMS: Array<{ id: WorkshopStage; label: string; shortLabel: string }> = [
@@ -15,24 +12,12 @@ const NAV_ITEMS: Array<{ id: WorkshopStage; label: string; shortLabel: string }>
   { id: 'priorities', label: 'Priorities', shortLabel: 'Priorities' },
 ];
 
-export function TopBar({
-  stage,
-  onSelectStage,
-  currentMember,
-  isFacilitator,
-  onOpenAuth,
-}: TopBarProps) {
-  const actionLabel = isFacilitator
-    ? currentMember
-      ? `${currentMember.name} · Facilitator`
-      : 'Facilitator'
-    : currentMember
-      ? currentMember.name
-      : 'Facilitator Access';
-
+// No facilitator button up here: facilitators log in from the small link on Visioning
+// and exit from the facilitator bar.
+export function TopBar({ stage, onSelectStage }: TopBarProps) {
   return (
     <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] bg-[#F8FAFC]/95 backdrop-blur-sm border-b border-[#E2E8F0]">
-      {/* Strict 3-Zone Top Bar Contract: Brand | 4 Single-Line Links | 1 Primary Action */}
+      {/* Brand | page links */}
       <div className="max-w-[75rem] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 sm:gap-8">
         <button
           type="button"
@@ -68,19 +53,6 @@ export function TopBar({
           })}
         </nav>
 
-        <div className="shrink-0">
-          <button
-            type="button"
-            onClick={onOpenAuth}
-            className={`px-4 py-2 min-h-[40px] text-sm font-medium rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 max-w-[200px] truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#14532D] ${
-              isFacilitator
-                ? 'bg-[#1E293B] text-[#F8FAFC] hover:bg-[#0F172A]'
-                : 'bg-[#14532D] text-white hover:bg-[#166534]'
-            }`}
-          >
-            {actionLabel}
-          </button>
-        </div>
       </div>
 
       {/* Compact Mobile Stage Nav (kept ultra-slim to respect 15% mobile sticky cap) */}

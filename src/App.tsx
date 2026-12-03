@@ -51,9 +51,6 @@ export default function App() {
       <TopBar
         stage={stage}
         onSelectStage={setStage}
-        currentMember={workshop.currentMember}
-        isFacilitator={workshop.isFacilitator}
-        onOpenAuth={() => setAuthModalOpen(true)}
       />
 
       {workshop.isFacilitator && (
