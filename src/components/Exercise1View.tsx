@@ -110,20 +110,22 @@ export function Exercise1View({
         <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">Ward Up!</h1>
         {(!submitted || isFacilitator) && !projectorMode && (
           <div className="border-l-4 border-[#14532D]/45 bg-white/70 rounded-r-lg py-3 pl-4 pr-4 space-y-4 max-w-3xl">
-            <p className="text-sm sm:text-base font-semibold leading-relaxed text-[#334155]">
-              {EXERCISE_1_PROMPT}
+            <p className="text-sm sm:text-base font-normal leading-relaxed text-[#334155]">
+              {EXERCISE_1_PROMPT.before}
+              <strong className="font-semibold">{EXERCISE_1_PROMPT.bold}</strong>
+              {EXERCISE_1_PROMPT.after}
             </p>
             <section aria-label="Vision and Mission" className="space-y-4">
               {[
-                { label: '14th Ward Vision', text: state.config.vision },
-                { label: '14th Ward Mission', text: state.config.mission },
+                { label: '14th Ward Vision', text: `“${state.config.vision}”` },
+                { label: 'WARD UP!', text: 'Words and actions raises dreams!' },
               ].map((item) => (
                 <div key={item.label} className="space-y-1.5">
                   <h2 className="text-xs sm:text-sm font-medium text-[#DC2626]">
                     {item.label}
                   </h2>
                   <p className="text-sm sm:text-base font-normal leading-relaxed text-[#334155]">
-                    “{item.text}”
+                    {item.text}
                   </p>
                 </div>
               ))}

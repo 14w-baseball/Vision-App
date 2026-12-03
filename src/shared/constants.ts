@@ -40,8 +40,13 @@ export const DEFAULT_CONFIG: SessionConfig = {
   pillars: DEFAULT_PILLARS,
 };
 
-export const EXERCISE_1_PROMPT =
-  'Looking ahead, share 3 words for 14th Ward Vision & Mission pillars that capture what it means to you personally—and what you’re invested in building, protecting, or pushing forward.';
+// Ward Up! instructions; the middle part is shown in bold.
+export const EXERCISE_1_PROMPT = {
+  before: 'Looking ahead, ',
+  bold: 'share 2-3 words or short sentences',
+  after:
+    ' for 14th Ward Vision & Mission pillars that capture what it means to you personally—and what you’re invested in building, protecting, or pushing forward.',
+};
 
 export const BOARD_ROLES: string[] = [
   'President',
