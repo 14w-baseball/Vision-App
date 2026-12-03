@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 import { MotionConfig, motion } from 'motion/react';
 import { ArrowDown, ArrowRight, Check } from 'lucide-react';
-import { BOARD_ROLES } from '../shared/constants.ts';
 import type { Member } from '../shared/types.ts';
 
 // How each exercise feeds the next: step cards on computer and iPad, an animated timeline card on phones.
@@ -281,7 +280,7 @@ export function JoinBanner({
                   zoom out, hear every voice in the room, and align on where 14th Ward should go next.
                 </p>
                 <p>
-                  <strong className="font-semibold">Tonight’s goal:</strong> Imagine a brighter future for 14th Ward
+                  <strong className="font-semibold">Visioning Goal:</strong> Imagine a brighter future for 14th Ward
                   and leave with a short list of priorities the whole board owns for 2027. Here’s how we’ll get there:
                 </p>
               </div>
@@ -394,10 +393,10 @@ export function JoinBanner({
                   className="bg-white border border-[#E2E8F0] rounded-lg p-4 space-y-3.5"
                 >
                   <h2 className="font-display text-lg font-medium text-[#334155]">
-                    {currentMember ? 'Update your name' : 'Join the session'}
+                    {currentMember ? 'Update your name' : 'Join Visioning'}
                   </h2>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 gap-3 sm:max-w-sm">
                     <div>
                       <label
                         htmlFor="member-name"
@@ -417,27 +416,6 @@ export function JoinBanner({
                       />
                     </div>
 
-                    <div>
-                      <label
-                        htmlFor="member-role"
-                        className="block text-xs font-medium text-[#475569] mb-1"
-                      >
-                        Board role <span className="text-[#64748B] font-normal">(optional)</span>
-                      </label>
-                      <select
-                        id="member-role"
-                        value={role}
-                        onChange={(e) => setRole(e.target.value)}
-                        className="w-full min-h-[44px] px-3 py-2 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md text-[#334155] focus:outline-none focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D]"
-                      >
-                        <option value="">Board Member (optional)</option>
-                        {BOARD_ROLES.map((r) => (
-                          <option key={r} value={r}>
-                            {r}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
                   </div>
 
                   {error && (
