@@ -270,7 +270,7 @@ export function JoinBanner({
   return (
     <section className="border-b border-[#E2E8F0] bg-[#F1F5F9]/60">
       <div className="max-w-[75rem] mx-auto px-4 sm:px-6 py-3 sm:py-5">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
           <div className="lg:col-span-12 space-y-3">
             <div className="max-w-4xl space-y-3">
               <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">Visioning</h1>
@@ -322,7 +322,7 @@ export function JoinBanner({
             <MotionConfig reducedMotion="user">
               <ol
                 aria-label="How the three exercises connect"
-                className="hidden sm:grid grid-cols-1 sm:grid-cols-3 gap-7 sm:gap-8 pt-1 max-w-4xl"
+                className="hidden sm:grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl"
               >
                 {VISION_STEPS.map((step, i) => (
                   <motion.li
@@ -352,7 +352,7 @@ export function JoinBanner({
                     {i < VISION_STEPS.length - 1 && (
                       <span
                         aria-hidden="true"
-                        className="absolute left-1/2 -bottom-5 -translate-x-1/2 text-[#14532D] sm:left-auto sm:bottom-auto sm:top-1/2 sm:-right-6 sm:translate-x-0 sm:-translate-y-1/2"
+                        className="absolute left-1/2 -bottom-5 -translate-x-1/2 text-[#14532D] sm:left-auto sm:bottom-auto sm:top-1/2 sm:-right-5 sm:translate-x-0 sm:-translate-y-1/2"
                       >
                         <ArrowDown className="w-4 h-4 sm:hidden" />
                         <ArrowRight className="w-4 h-4 hidden sm:block" />
@@ -362,9 +362,6 @@ export function JoinBanner({
                 ))}
               </ol>
             </MotionConfig>
-            {!(isFacilitator && !currentMember) && (
-              <p className="text-sm sm:text-base leading-relaxed text-[#475569]">Enter your name below to join.</p>
-            )}
           </div>
 
           {/* Name-first Join Panel (hidden in Projector-Safe mode to keep projection clean) */}
@@ -409,7 +406,6 @@ export function JoinBanner({
                         type="text"
                         required
                         maxLength={80}
-                        placeholder="Jordan Rivera"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         className="w-full min-h-[44px] px-3 py-2 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md text-[#334155] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D]"
