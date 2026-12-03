@@ -797,7 +797,9 @@ export function IdeasView({
                 🌱 <strong>Bud:</strong> what could bloom, so build it.
               </li>
             </ul>
-            <p className="pt-1 text-sm italic text-[#475569]">Fill them out in whatever order comes to mind first.</p>
+            <p className="mt-2 inline-block rounded-md bg-[#14532D]/10 border border-[#14532D]/20 px-3 py-1.5 text-sm sm:text-base font-semibold text-[#14532D]">
+              Fill out as much as you want, in whatever order you want.
+            </p>
           </div>
         )}
       </header>
