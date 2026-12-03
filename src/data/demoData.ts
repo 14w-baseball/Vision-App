@@ -89,7 +89,7 @@ const DEMO_NAMED_PILLARS: NamedPillarSynthesis[] = [
       'Where are we currently asking volunteer coaches or field crews to improvise when a clear league standard would raise the floor for every division?',
   },
   {
-    pillar_name: 'Developmental & Player Growth',
+    pillar_name: 'Player Growth and Development',
     total_words: 12,
     member_count: 6,
     consensus_words: ['Age Progression', 'Every-Kid Reps', 'Confidence Building'],
@@ -148,7 +148,7 @@ const DEMO_NAMED_PILLARS: NamedPillarSynthesis[] = [
       'What practice habits should we stop or reimagine so late-starting 10-year-olds and advanced 12-year-olds both improve every week?',
   },
   {
-    pillar_name: 'Character & Value-Driven',
+    pillar_name: 'Value-Driven Character',
     total_words: 12,
     member_count: 6,
     consensus_words: ['Sportsmanship', 'Resilience', 'Accountability'],
@@ -207,7 +207,7 @@ const DEMO_NAMED_PILLARS: NamedPillarSynthesis[] = [
       'What sideline or dugout behaviors have we tolerated out of politeness that we must explicitly stop in 2027?',
   },
   {
-    pillar_name: 'Community & Inclusive',
+    pillar_name: 'Inclusive Community',
     total_words: 12,
     member_count: 6,
     consensus_words: ['Welcoming Belonging', 'Financial Access', 'Neighborhood Gathering'],
@@ -266,7 +266,7 @@ const DEMO_NAMED_PILLARS: NamedPillarSynthesis[] = [
       'How can we reimagine registration, gear access, and Opening Day so a family with zero baseball background feels completely at home on week one?',
   },
   {
-    pillar_name: 'Full Potential, Fun Learning & Healthy Competition',
+    pillar_name: 'Fun Learning',
     total_words: 12,
     member_count: 6,
     consensus_words: ['Joyful Play', 'Balanced Teams', 'High-Energy Practices'],
@@ -574,10 +574,10 @@ export function createInitialDemoState(): ClientWorkshopState {
     mySubmission: {
       words: {
         Premier: ['Consistency', 'Field Pride', 'Preparedness'],
-        'Developmental & Player Growth': ['Skill Ladder', 'Confidence', 'Reps'],
-        'Character & Value-Driven': ['Sportsmanship', 'Effort', 'Accountability'],
-        'Community & Inclusive': ['Neighbors', 'Access', 'Belonging'],
-        'Full Potential, Fun Learning & Healthy Competition': ['Wanting More', 'Parity', 'Joy'],
+        'Player Growth and Development': ['Skill Ladder', 'Confidence', 'Reps'],
+        'Value-Driven Character': ['Sportsmanship', 'Effort', 'Accountability'],
+        'Inclusive Community': ['Neighbors', 'Access', 'Belonging'],
+        'Fun Learning': ['Wanting More', 'Parity', 'Joy'],
       },
       submitted: true,
     },

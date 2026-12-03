@@ -13,22 +13,22 @@ export const DEFAULT_PILLARS: PillarConfig[] = [
     hint: 'What sets our standard of excellence apart?',
   },
   {
-    name: 'Developmental & Player Growth',
+    name: 'Player Growth and Development',
     source: 'Vision & Mission',
     hint: 'How do we grow skills across all ages?',
   },
   {
-    name: 'Character & Value-Driven',
+    name: 'Value-Driven Character',
     source: 'Vision & Mission',
     hint: 'What human traits endure beyond baseball?',
   },
   {
-    name: 'Community & Inclusive',
+    name: 'Inclusive Community',
     source: 'Vision & Mission',
     hint: 'How do families and neighborhoods belong?',
   },
   {
-    name: 'Full Potential, Fun Learning & Healthy Competition',
+    name: 'Fun Learning',
     source: 'Vision & Mission',
     hint: 'What makes practice and play joyful, and how do we balance grit with sportsmanship?',
   },
@@ -42,10 +42,10 @@ export const DEFAULT_CONFIG: SessionConfig = {
 
 // Ward Up! instructions; the middle part is shown in bold.
 export const EXERCISE_1_PROMPT = {
-  before: 'Looking ahead, ',
-  bold: 'share 2-3 words or short sentences',
-  after:
-    ' for 14th Ward Vision & Mission pillars that capture what it means to you personally—and what you’re invested in building, protecting, or pushing forward.',
+  before:
+    'Looking ahead, share 2-3 words or short sentences for 14th Ward Vision pillars that capture what it means to you personally—and what you’re ',
+  bold: 'invested in building, protecting, and pushing forward.',
+  after: '',
 };
 
 export const BOARD_ROLES: string[] = [

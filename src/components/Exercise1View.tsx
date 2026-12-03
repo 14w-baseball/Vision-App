@@ -118,7 +118,7 @@ export function Exercise1View({
             </p>
             <section aria-label="Vision and Mission" className="space-y-4">
               {[
-                { label: '14th Ward Vision', text: `“${state.config.vision}”` },
+                { label: '14th Ward Vision', text: state.config.vision },
                 { label: 'WARD UP!', text: 'Words and actions raises dreams!' },
               ].map((item) => (
                 <div key={item.label} className="space-y-1.5">
@@ -159,7 +159,7 @@ export function Exercise1View({
                   <thead>
                     <tr className="border-b border-[#E2E8F0] bg-[#F1F5F9]/70 text-xs font-semibold text-[#475569]">
                       <th scope="col" className="py-2.5 px-4 sm:px-6 w-full md:w-[44%]">
-                        Vision &amp; Mission Pillar
+                        Vision Pillar
                       </th>
                       <th scope="col" className="hidden md:table-cell py-2.5 px-6 w-[56%]">
                         Your Forward-Looking Words (up to 8 per box)
