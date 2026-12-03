@@ -25,14 +25,15 @@ function buildEmptyWords(pillars: ClientWorkshopState['config']['pillars']) {
   return map;
 }
 
-// Each word box holds at most 3 words. Typing a 4th word is blocked; a long paste keeps the first 3.
+// Each box holds up to 8 words (a word or a short sentence). Typing a 9th word is blocked; a long paste keeps the first 8.
+const MAX_WORDS_PER_BOX = 8;
 function countWords(value: string): number {
   return value.trim().split(/\s+/).filter(Boolean).length;
 }
-function limitToThreeWords(previous: string, next: string): string {
-  if (countWords(next) <= 3) return next;
-  if (countWords(previous) >= 3) return previous;
-  return next.trim().split(/\s+/).slice(0, 3).join(' ');
+function limitWords(previous: string, next: string): string {
+  if (countWords(next) <= MAX_WORDS_PER_BOX) return next;
+  if (countWords(previous) >= MAX_WORDS_PER_BOX) return previous;
+  return next.trim().split(/\s+/).slice(0, MAX_WORDS_PER_BOX).join(' ');
 }
 
 export function Exercise1View({
@@ -151,7 +152,7 @@ export function Exercise1View({
       {!submitted && !projectorMode && !isFacilitator && (
         <>
 
-          <section aria-label="Enter 3 words per pillar" className="space-y-4">
+          <section aria-label="Enter your words per pillar" className="space-y-4">
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="bg-white border border-[#E2E8F0] rounded-lg overflow-hidden">
                 <table className="w-full text-left border-collapse">
@@ -161,7 +162,7 @@ export function Exercise1View({
                         Vision &amp; Mission Pillar
                       </th>
                       <th scope="col" className="hidden md:table-cell py-2.5 px-6 w-[56%]">
-                        Your Forward-Looking Words (up to 3 per box)
+                        Your Forward-Looking Words (up to 8 per box)
                       </th>
                     </tr>
                   </thead>
@@ -191,13 +192,13 @@ export function Exercise1View({
                                 <input
                                   key={slot}
                                   type="text"
-                                  maxLength={60}
+                                  maxLength={100}
                                   disabled={!currentMember}
                                   aria-label={`${pillar.name} word ${slot + 1}`}
                                   placeholder={`Word ${slot + 1}`}
                                   value={triplet[slot]}
                                   onChange={(e) =>
-                                    handleWordChange(pillar.name, slot, limitToThreeWords(triplet[slot], e.target.value))
+                                    handleWordChange(pillar.name, slot, limitWords(triplet[slot], e.target.value))
                                   }
                                   className="w-full min-w-0 min-h-[44px] px-2.5 sm:px-3 py-2 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md text-[#334155] placeholder:text-[#94A3B8] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D]"
                                 />

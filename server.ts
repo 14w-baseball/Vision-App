@@ -297,7 +297,7 @@ async function startServer() {
       for (let i = 0; i < 3; i++) {
         const val =
           typeof rawArr[i] === 'string'
-            ? (rawArr[i] as string).trim().split(/\s+/).filter(Boolean).slice(0, 3).join(' ').slice(0, 60)
+            ? (rawArr[i] as string).trim().split(/\s+/).filter(Boolean).slice(0, 8).join(' ').slice(0, 100)
             : '';
         triplet[i] = val;
         if (val) totalEntered += 1;
