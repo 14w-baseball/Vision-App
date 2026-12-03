@@ -30,7 +30,7 @@ npm run dev                  # http://localhost:3000
 | `SESSION_SECRET` | Signs session tokens (32+ random chars). Keeps everyone signed in across server restarts. |
 | `DATA_DIR` | Where the SQLite database lives (default `./data`). Point it at persistent storage when hosted. |
 | `PORT` | Listen port (default `3000`). |
-| `GCS_BACKUP_BUCKET` | Google Cloud Storage bucket for automatic backups. Every change is saved there, and an empty server restores from it on start-up. The Cloud Run service account needs **Storage Object Admin** on the bucket. |
+| `GCS_BACKUP_BUCKET` | Google Cloud Storage bucket for automatic backups. On Cloud Run it defaults to `14w-vision-bucket` (AI Studio rewrites env vars on publish); set `off` to disable. Every change is saved there, and an empty server restores from it on start-up. The Cloud Run service account needs **Storage Object Admin** on the bucket. |
 
 ## Deploying (Cloud Run / AI Studio)
 

@@ -11,7 +11,13 @@
 import { exportSnapshot, importSnapshot, isValidSnapshot, isWorkshopEmpty } from './db.ts';
 import type { WorkshopSnapshot } from './db.ts';
 
-const BUCKET = process.env.GCS_BACKUP_BUCKET?.trim() || '';
+// On Cloud Run (K_SERVICE is set there), default to the workshop's bucket, because AI Studio rewrites
+// the service's environment variables on every publish. GCS_BACKUP_BUCKET still overrides it, and
+// GCS_BACKUP_BUCKET=off turns the backup off. Elsewhere (local dev, tests) it is off unless set.
+const DEFAULT_CLOUD_RUN_BUCKET = '14w-vision-bucket';
+const envBucket = process.env.GCS_BACKUP_BUCKET?.trim() || '';
+const BUCKET =
+  envBucket.toLowerCase() === 'off' ? '' : envBucket || (process.env.K_SERVICE ? DEFAULT_CLOUD_RUN_BUCKET : '');
 const OBJECT = process.env.GCS_BACKUP_OBJECT?.trim() || 'ward14-workshop/snapshot.json';
 const ENDPOINT = (process.env.GCS_BACKUP_ENDPOINT?.trim() || 'https://storage.googleapis.com').replace(/\/$/, '');
 const USING_TEST_ENDPOINT = Boolean(process.env.GCS_BACKUP_ENDPOINT?.trim());
