@@ -199,7 +199,6 @@ export function Exercise1View({
                                   maxLength={100}
                                   disabled={!currentMember}
                                   aria-label={`${pillar.name} word ${slot + 1}`}
-                                  placeholder={`Word ${slot + 1}`}
                                   value={triplet[slot]}
                                   onChange={(e) =>
                                     handleWordChange(pillar.name, slot, limitWords(triplet[slot], e.target.value))
