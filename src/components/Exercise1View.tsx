@@ -125,7 +125,7 @@ export function Exercise1View({
             <section aria-label="Vision and Mission" className="space-y-4">
               {[
                 { label: '14th Ward Vision', text: state.config.vision },
-                { label: 'WARD UP!', text: 'Words and actions raises dreams!' },
+                { label: 'WARD UP!', text: 'Words and Actions Raise Dreams!' },
               ].map((item) => (
                 <div key={item.label} className="space-y-1.5">
                   <h2 className="text-xs sm:text-sm font-medium text-[#DC2626]">
