@@ -42,11 +42,11 @@ export const DEFAULT_CONFIG: SessionConfig = {
 
 // Ward Up! instructions as text segments; `bold` segments are shown in bold.
 export const EXERCISE_1_PROMPT: Array<{ text: string; bold?: boolean }> = [
-  { text: 'For each 14th Ward vision pillar below, ' },
-  { text: 'share 2–3 words or short phrases', bold: true },
   {
-    text: ', that capture what it means to you personally today, or what you want it to mean in the future. No right answers; we want your honest take.',
+    text: "Before we decide what to do in 2027, let's get to our why—or why not. Does the Vision matter? Why does it matter, or do parts of it not ring true? Let's get personal. For each pillar below, ",
   },
+  { text: 'share 2–3 short phrases', bold: true },
+  { text: " on why it matters to you—or if it doesn't ring true, why not." },
 ];
 
 export const BOARD_ROLES: string[] = [
