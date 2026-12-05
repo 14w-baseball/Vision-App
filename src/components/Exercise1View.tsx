@@ -168,7 +168,7 @@ export function Exercise1View({
                         Vision Pillar
                       </th>
                       <th scope="col" className="hidden md:table-cell py-2.5 px-6 w-[56%]">
-                        Your words or short phrases (up to 8 per box)
+                        Why It Matters—or Why Not
                       </th>
                     </tr>
                   </thead>
