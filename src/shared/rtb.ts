@@ -8,6 +8,8 @@ export type RtbPhase = 'post' | 'vote' | 'results';
 
 export const RTB_TYPES: RtbType[] = ['rose', 'thorn_fix', 'thorn_stop', 'bud'];
 export const RTB_MAX_CHARS = 120;
+/** Cards each member can post of each kind (Rose, Fix, Stop, Bud). */
+export const RTB_CARDS_PER_TYPE = 3;
 
 interface RtbTypeMeta {
   column: RtbColumn;
@@ -40,6 +42,8 @@ export interface RtbCard {
   part1: string;
   part2: string;
   createdAt: string;
+  /** Which of the member's boxes for this kind (0–2). Missing on older cards = 0. */
+  position?: number;
 }
 
 export interface PrioritySource {
@@ -91,7 +95,7 @@ export interface RtbResultCard extends RtbVoteCard {
 /** What one viewer receives. Authors are never included; counts only in results. */
 export interface RtbView {
   phase: RtbPhase;
-  myCards: Array<{ type: RtbType; part1: string; part2: string }>;
+  myCards: Array<{ type: RtbType; position: number; part1: string; part2: string }>;
   myDone: boolean;
   doneCount: number;
   myVote: RtbPicks | null;
@@ -150,15 +154,26 @@ export function cleanPart(raw: unknown, strip: string[]): string {
   return text.slice(0, RTB_MAX_CHARS);
 }
 
+const positionOf = (c: RtbCard) => c.position ?? 0;
+
+/** A box number from the client: 0, 1 or 2 (missing = 0); null when invalid. */
+function parsePosition(raw: unknown): number | null {
+  if (raw === undefined || raw === null || raw === '') return 0;
+  const n = typeof raw === 'number' ? raw : Number(raw);
+  return Number.isInteger(n) && n >= 0 && n < RTB_CARDS_PER_TYPE ? n : null;
+}
+
 export function upsertCard(
   store: RtbStore,
   memberId: string,
-  input: { type?: unknown; part1?: unknown; part2?: unknown },
+  input: { type?: unknown; position?: unknown; part1?: unknown; part2?: unknown },
   newId: () => string,
   now: string
 ): Result {
   if (store.phase !== 'post') return fail('Posting is closed.');
   if (!isRtbType(input.type)) return fail('Unknown card type.');
+  const position = parsePosition(input.position);
+  if (position === null) return fail('Unknown card box.');
   const meta = RTB_META[input.type];
   const part1 = displayPart1(input.type, cleanPart(input.part1, [meta.starter, 'I want to']));
   const part2 = meta.connector ? cleanPart(input.part2, [meta.connector]) : '';
@@ -166,20 +181,23 @@ export function upsertCard(
   if (meta.connector && part2.length < 2) {
     return fail(`Add the "${meta.connector}…" part. It helps the board understand your card.`);
   }
-  const existing = store.cards.find((c) => c.memberId === memberId && c.type === input.type);
+  const type = input.type;
+  const existing = store.cards.find((c) => c.memberId === memberId && c.type === type && positionOf(c) === position);
   if (existing) {
     existing.part1 = part1;
     existing.part2 = part2;
   } else {
-    store.cards.push({ id: newId(), memberId, type: input.type, part1, part2, createdAt: now });
+    store.cards.push({ id: newId(), memberId, type, position, part1, part2, createdAt: now });
   }
   return OK;
 }
 
-export function deleteCard(store: RtbStore, memberId: string, type: unknown): Result {
+export function deleteCard(store: RtbStore, memberId: string, type: unknown, rawPosition?: unknown): Result {
   if (store.phase !== 'post') return fail('Posting is closed.');
   if (!isRtbType(type)) return fail('Unknown card type.');
-  store.cards = store.cards.filter((c) => !(c.memberId === memberId && c.type === type));
+  const position = parsePosition(rawPosition);
+  if (position === null) return fail('Unknown card box.');
+  store.cards = store.cards.filter((c) => !(c.memberId === memberId && c.type === type && positionOf(c) === position));
   return OK;
 }
 
@@ -384,7 +402,9 @@ export function buildRtbView(
 
   return {
     phase: store.phase,
-    myCards: cards.filter((c) => c.memberId === me).map((c) => ({ type: c.type, part1: c.part1, part2: c.part2 })),
+    myCards: cards
+      .filter((c) => c.memberId === me)
+      .map((c) => ({ type: c.type, position: positionOf(c), part1: c.part1, part2: c.part2 })),
     myDone: store.done.includes(me),
     doneCount: store.done.filter((id) => validMemberIds.has(id)).length,
     myVote: store.votes[me] ?? null,

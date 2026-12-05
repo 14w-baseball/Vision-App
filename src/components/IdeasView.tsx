@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { Check } from 'lucide-react';
-import { RTB_MAX_CHARS, RTB_META, displayPart1, emptyPicks } from '../shared/rtb.ts';
+import { RTB_CARDS_PER_TYPE, RTB_MAX_CHARS, RTB_META, displayPart1, emptyPicks } from '../shared/rtb.ts';
 import type { RtbColumn, RtbLiveCard, RtbPhase, RtbPicks, RtbResultCard, RtbType, RtbVoteCard } from '../shared/rtb.ts';
 import { LayoutGroup, motion } from 'motion/react';
 import { useStoredDraft } from '../hooks/useDraft.ts';
@@ -14,8 +14,8 @@ interface IdeasViewProps {
   currentMember: Member | null;
   isFacilitator: boolean;
   projectorMode: boolean;
-  onSaveCard: (type: RtbType, part1: string, part2: string) => ActionResult;
-  onRemoveCard: (type: RtbType) => ActionResult;
+  onSaveCard: (type: RtbType, position: number, part1: string, part2: string) => ActionResult;
+  onRemoveCard: (type: RtbType, position: number) => ActionResult;
   onSetDone: (done: boolean) => ActionResult;
   onSubmitVote: (picks: RtbPicks) => ActionResult;
   onSetPhase: (phase: RtbPhase) => ActionResult;
@@ -120,6 +120,7 @@ function ColumnShell({ col, aside, children }: { col: (typeof COLUMNS)[number]; 
 
 function CardForm({
   type,
+  position,
   saved,
   disabled,
   memberId,
@@ -127,15 +128,18 @@ function CardForm({
   onRemove,
 }: {
   type: RtbType;
+  position: number;
   saved: { part1: string; part2: string } | undefined;
   disabled: boolean;
   memberId: string | null;
-  onSave: (type: RtbType, part1: string, part2: string) => ActionResult;
-  onRemove: (type: RtbType) => ActionResult;
+  onSave: IdeasViewProps['onSaveCard'];
+  onRemove: IdeasViewProps['onRemoveCard'];
 }) {
   const meta = RTB_META[type];
   // An unposted card (or unsaved edit) is kept on this device, so leaving the tab doesn't wipe it.
-  const draft = useStoredDraft<{ part1: string; part2: string }>(memberId ? `${memberId}:card:${type}` : null);
+  const draft = useStoredDraft<{ part1: string; part2: string }>(
+    memberId ? `${memberId}:card:${type}${position ? `:${position}` : ''}` : null
+  );
   const [part1, setPart1] = useState(draft.initial?.part1 ?? saved?.part1 ?? '');
   const [part2, setPart2] = useState(draft.initial?.part2 ?? saved?.part2 ?? '');
   const [busy, setBusy] = useState(false);
@@ -163,7 +167,7 @@ function CardForm({
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const res = await onSave(type, part1, part2);
+    const res = await onSave(type, position, part1, part2);
     setBusy(false);
     if (!res.ok) setError(res.error ?? 'Could not save your card.');
   };
@@ -171,7 +175,7 @@ function CardForm({
   const remove = async () => {
     setBusy(true);
     setError(null);
-    const res = await onRemove(type);
+    const res = await onRemove(type, position);
     setBusy(false);
     if (!res.ok) setError(res.error ?? 'Could not delete your card.');
   };
@@ -179,7 +183,8 @@ function CardForm({
   const field =
     'w-full min-w-0 min-h-[44px] px-3 py-2 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md text-[#334155] placeholder:text-[#94A3B8] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D]';
   const label = 'block text-[13px] sm:text-sm font-semibold text-[#334155]';
-  const id = `card-${type}`;
+  const id = `card-${type}-${position}`;
+  const nth = position ? ` (${position + 1})` : '';
   const postButton = (
     <button
       type="submit"
@@ -197,7 +202,7 @@ function CardForm({
       value={part1}
       disabled={disabled || busy}
       onChange={(e) => setPart1(e.target.value)}
-      aria-label={`${meta.starter}`}
+      aria-label={`${meta.starter}${nth}`}
       className={field}
     />
   );
@@ -210,6 +215,7 @@ function CardForm({
     >
       <div className="flex items-baseline justify-between gap-2">
         <label htmlFor={`${id}-1`} className={label}>
+          <span className="mr-1.5 font-mono text-xs font-normal tabular-nums text-[#64748B]">{position + 1}.</span>
           {meta.starter}…
         </label>
         {saved && (
@@ -244,7 +250,7 @@ function CardForm({
               value={part2}
               disabled={disabled || busy}
               onChange={(e) => setPart2(e.target.value)}
-              aria-label={`${meta.starter} … ${meta.connector}`}
+              aria-label={`${meta.starter} … ${meta.connector}${nth}`}
               className={field}
             />
             {postButton}
@@ -279,7 +285,8 @@ function PostBoard({
   onSetDone: IdeasViewProps['onSetDone'];
 }) {
   const rtb = state.rtb;
-  const savedOf = (type: RtbType) => rtb.myCards.find((c) => c.type === type);
+  const savedOf = (type: RtbType, position: number) =>
+    rtb.myCards.find((c) => c.type === type && c.position === position);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -296,17 +303,20 @@ function PostBoard({
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
         {COLUMNS.map((col) => (
           <ColumnShell key={col.id} col={col}>
-            {col.types.map((type) => (
+            {col.types.flatMap((type) =>
+              Array.from({ length: RTB_CARDS_PER_TYPE }, (_, position) => (
               <CardForm
-                key={type}
+                key={`${type}-${position}`}
                 type={type}
-                saved={savedOf(type)}
+                position={position}
+                saved={savedOf(type, position)}
                 disabled={disabled}
                 memberId={state.viewer?.member?.id ?? null}
                 onSave={onSaveCard}
                 onRemove={onRemoveCard}
               />
-            ))}
+              ))
+            )}
           </ColumnShell>
         ))}
       </div>

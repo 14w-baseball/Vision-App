@@ -369,22 +369,22 @@ export function useWorkshop() {
   );
 
   const saveCard = useCallback(
-    (type: RtbType, part1: string, part2: string): Promise<ActionResult> =>
+    (type: RtbType, position: number, part1: string, part2: string): Promise<ActionResult> =>
       demoMode
         ? Promise.resolve(
             runDemoRtb((st) =>
-              upsertCard(st, 'demo-1', { type, part1, part2 }, () => `demo-card-${Date.now()}`, new Date().toISOString())
+              upsertCard(st, 'demo-1', { type, position, part1, part2 }, () => `demo-card-${Date.now()}`, new Date().toISOString())
             )
           )
-        : callRtb('/api/rtb/cards', 'PUT', { type, part1, part2 }),
+        : callRtb('/api/rtb/cards', 'PUT', { type, position, part1, part2 }),
     [callRtb, demoMode, runDemoRtb]
   );
 
   const removeCard = useCallback(
-    (type: RtbType): Promise<ActionResult> =>
+    (type: RtbType, position: number): Promise<ActionResult> =>
       demoMode
-        ? Promise.resolve(runDemoRtb((st) => deleteCard(st, 'demo-1', type)))
-        : callRtb(`/api/rtb/cards/${encodeURIComponent(type)}`, 'DELETE'),
+        ? Promise.resolve(runDemoRtb((st) => deleteCard(st, 'demo-1', type, position)))
+        : callRtb(`/api/rtb/cards/${encodeURIComponent(type)}?position=${position}`, 'DELETE'),
     [callRtb, demoMode, runDemoRtb]
   );
 

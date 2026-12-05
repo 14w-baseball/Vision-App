@@ -362,7 +362,7 @@ async function startServer() {
   app.delete('/api/rtb/cards/:type', (req: Request, res: Response) => {
     const auth = requireMember(req, res);
     if (!auth) return;
-    changeRtb(res, auth.claims, (store) => deleteCard(store, auth.memberId, req.params.type));
+    changeRtb(res, auth.claims, (store) => deleteCard(store, auth.memberId, req.params.type, req.query.position));
   });
 
   app.post('/api/rtb/done', (req: Request, res: Response) => {
