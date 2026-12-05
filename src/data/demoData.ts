@@ -89,7 +89,7 @@ const DEMO_NAMED_PILLARS: NamedPillarSynthesis[] = [
       'Where are we currently asking volunteer coaches or field crews to improvise when a clear league standard would raise the floor for every division?',
   },
   {
-    pillar_name: 'Player Growth and Development',
+    pillar_name: 'Player and Coach Growth and Development',
     total_words: 12,
     member_count: 6,
     consensus_words: ['Age Progression', 'Every-Kid Reps', 'Confidence Building'],
@@ -574,7 +574,7 @@ export function createInitialDemoState(): ClientWorkshopState {
     mySubmission: {
       words: {
         Premier: ['Consistency', 'Field Pride', 'Preparedness'],
-        'Player Growth and Development': ['Skill Ladder', 'Confidence', 'Reps'],
+        'Player and Coach Growth and Development': ['Skill Ladder', 'Confidence', 'Reps'],
         'Value-Driven Character': ['Sportsmanship', 'Effort', 'Accountability'],
         'Inclusive Community': ['Neighbors', 'Access', 'Belonging'],
         'Fun Learning and Healthy Competition': ['Wanting More', 'Parity', 'Joy'],

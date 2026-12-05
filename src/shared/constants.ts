@@ -13,7 +13,7 @@ export const DEFAULT_PILLARS: PillarConfig[] = [
     hint: 'What sets our standard of excellence apart?',
   },
   {
-    name: 'Player Growth and Development',
+    name: 'Player and Coach Growth and Development',
     source: 'Vision & Mission',
     hint: 'How do we grow skills across all ages?',
   },
