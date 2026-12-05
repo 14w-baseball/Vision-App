@@ -43,8 +43,10 @@ export const DEFAULT_CONFIG: SessionConfig = {
 // Ward Up! instructions as text segments; `bold` segments are shown in bold.
 export const EXERCISE_1_PROMPT: Array<{ text: string; bold?: boolean }> = [
   {
-    text: "Before we decide what to do in 2027, let's get to our why—or why not. Does the Vision matter? Why does it matter, or do parts of it not ring true? Let's get personal. For each pillar below, ",
+    text: 'Before we decide what to do in 2027, ',
   },
+  { text: "let's get to our why—or why not.", bold: true },
+  { text: " Does the Vision matter? Why does it matter, or do parts of it not ring true? Let's get personal. For each pillar below, " },
   { text: 'share 2–3 short phrases', bold: true },
   { text: " on why it matters to you—or if it doesn't ring true, why not." },
 ];
