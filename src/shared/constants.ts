@@ -34,6 +34,18 @@ export const DEFAULT_PILLARS: PillarConfig[] = [
   },
 ];
 
+// Ward Up! ends with one fixed, optional row for anything the pillars above leave out.
+export const WHATS_MISSING: PillarConfig = {
+  name: "What's Missing?",
+  source: 'Optional',
+  hint: "Optional — anything that belongs in our Vision that isn't above",
+};
+
+/** The Ward Up! rows: the Vision pillars, then the optional What's Missing? row. */
+export function wardUpRows(pillars: PillarConfig[]): PillarConfig[] {
+  return [...pillars.filter((p) => p.name !== WHATS_MISSING.name), WHATS_MISSING];
+}
+
 export const DEFAULT_CONFIG: SessionConfig = {
   vision: DEFAULT_VISION,
   mission: DEFAULT_MISSION,

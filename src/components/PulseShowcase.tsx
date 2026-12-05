@@ -1,4 +1,5 @@
 import type { ClientWorkshopState } from '../shared/types.ts';
+import { wardUpRows } from '../shared/constants.ts';
 
 interface PulseShowcaseProps {
   state: ClientWorkshopState;
@@ -38,7 +39,7 @@ export function PulseShowcase({
   onGoToExercise2,
   memberView = false,
 }: PulseShowcaseProps) {
-  const pillars = state.config.pillars;
+  const pillars = wardUpRows(state.config.pillars);
   const totalWords = (state.ex1Pulse ?? []).reduce((n, m) => n + m.total_words, 0);
 
   const waitingOn =
@@ -66,7 +67,7 @@ export function PulseShowcase({
       )}
 
       {/* Every pillar on one screen, every word exactly as typed */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 items-start">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 items-start">
         {pillars.map((p) => {
           const m = state.ex1Pulse?.find((x) => x.pillar === p.name);
           const words = [...(m?.word_frequency ?? [])].sort((a, b) => b.count - a.count);

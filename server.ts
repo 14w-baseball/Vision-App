@@ -49,7 +49,7 @@ import {
   upsertCard,
 } from './src/shared/rtb.ts';
 import type { RtbStore } from './src/shared/rtb.ts';
-import { BOARD_ROLES } from './src/shared/constants.ts';
+import { BOARD_ROLES, wardUpRows } from './src/shared/constants.ts';
 import type { ClientWorkshopState, PillarConfig } from './src/shared/types.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -307,7 +307,7 @@ async function startServer() {
     const sanitized: Record<string, [string, string, string]> = {};
     let totalEntered = 0;
 
-    for (const pillar of config.pillars) {
+    for (const pillar of wardUpRows(config.pillars)) {
       const rawArr = Array.isArray(inputMap[pillar.name]) ? (inputMap[pillar.name] as unknown[]) : [];
       const triplet: [string, string, string] = ['', '', ''];
       for (let i = 0; i < 3; i++) {

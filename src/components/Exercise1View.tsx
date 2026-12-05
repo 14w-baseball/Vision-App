@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { Check } from 'lucide-react';
 import { PulseShowcase } from './PulseShowcase.tsx';
 import { useStoredDraft } from '../hooks/useDraft.ts';
-import { EXERCISE_1_PROMPT } from '../shared/constants.ts';
+import { EXERCISE_1_PROMPT, WHATS_MISSING, wardUpRows } from '../shared/constants.ts';
 import type { ClientWorkshopState, Member } from '../shared/types.ts';
 
 interface Exercise1ViewProps {
@@ -49,7 +49,7 @@ export function Exercise1View({
     currentMember ? `${currentMember.id}:wardup` : null
   );
   const [words, setWords] = useState<Record<string, [string, string, string]>>(() => ({
-    ...buildEmptyWords(state.config.pillars),
+    ...buildEmptyWords(wardUpRows(state.config.pillars)),
     ...(draft.initial ?? {}),
   }));
   const [submitting, setSubmitting] = useState(false);
@@ -59,7 +59,7 @@ export function Exercise1View({
   useEffect(() => {
     setWords((prev) => {
       const next: Record<string, [string, string, string]> = {};
-      for (const p of state.config.pillars) {
+      for (const p of wardUpRows(state.config.pillars)) {
         const fromServer = state.mySubmission?.words?.[p.name];
         const fromPrev = prev[p.name];
         if (fromServer) {
@@ -173,7 +173,7 @@ export function Exercise1View({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E2E8F0]">
-                    {state.config.pillars.map((pillar, rowIdx) => {
+                    {wardUpRows(state.config.pillars).map((pillar, rowIdx) => {
                       const triplet = words[pillar.name] ?? ['', '', ''];
                       return (
                         <tr key={pillar.name} className="align-top md:align-middle">
@@ -186,6 +186,9 @@ export function Exercise1View({
                                 {pillar.name}
                               </span>
                             </div>
+                            {pillar.name === WHATS_MISSING.name && (
+                              <p className="mt-0.5 pl-7 text-xs text-[#64748B]">{WHATS_MISSING.hint}</p>
+                            )}
                           </td>
                           <td className="block md:table-cell pt-1.5 pb-3 md:py-3 px-4 sm:px-6">
                             <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
