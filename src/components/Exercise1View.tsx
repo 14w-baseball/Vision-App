@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { Check } from 'lucide-react';
 import { PulseShowcase } from './PulseShowcase.tsx';
 import { useStoredDraft } from '../hooks/useDraft.ts';
-import { EXERCISE_1_PROMPT, WHATS_MISSING, wardUpRows } from '../shared/constants.ts';
+import { EXERCISE_1_PROMPT, PERSONAL_MOMENT } from '../shared/constants.ts';
 import type { ClientWorkshopState, Member } from '../shared/types.ts';
 
 interface Exercise1ViewProps {
@@ -49,7 +49,7 @@ export function Exercise1View({
     currentMember ? `${currentMember.id}:wardup` : null
   );
   const [words, setWords] = useState<Record<string, [string, string, string]>>(() => ({
-    ...buildEmptyWords(wardUpRows(state.config.pillars)),
+    ...buildEmptyWords(state.config.pillars),
     ...(draft.initial ?? {}),
   }));
   const [submitting, setSubmitting] = useState(false);
@@ -59,7 +59,7 @@ export function Exercise1View({
   useEffect(() => {
     setWords((prev) => {
       const next: Record<string, [string, string, string]> = {};
-      for (const p of wardUpRows(state.config.pillars)) {
+      for (const p of state.config.pillars) {
         const fromServer = state.mySubmission?.words?.[p.name];
         const fromPrev = prev[p.name];
         if (fromServer) {
@@ -70,6 +70,9 @@ export function Exercise1View({
           next[p.name] = ['', '', ''];
         }
       }
+      const key = PERSONAL_MOMENT.key;
+      const moment = state.mySubmission?.words?.[key]?.[0] ?? prev[key]?.[0] ?? '';
+      if (moment) next[key] = [moment, '', ''];
       return next;
     });
   }, [state.config.pillars, state.mySubmission]);
@@ -173,7 +176,7 @@ export function Exercise1View({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E2E8F0]">
-                    {wardUpRows(state.config.pillars).map((pillar, rowIdx) => {
+                    {state.config.pillars.map((pillar, rowIdx) => {
                       const triplet = words[pillar.name] ?? ['', '', ''];
                       return (
                         <tr key={pillar.name} className="align-top md:align-middle">
@@ -186,9 +189,6 @@ export function Exercise1View({
                                 {pillar.name}
                               </span>
                             </div>
-                            {pillar.name === WHATS_MISSING.name && (
-                              <p className="mt-0.5 pl-7 text-xs text-[#64748B]">{WHATS_MISSING.hint}</p>
-                            )}
                           </td>
                           <td className="block md:table-cell pt-1.5 pb-3 md:py-3 px-4 sm:px-6">
                             <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
@@ -213,6 +213,26 @@ export function Exercise1View({
                     })}
                   </tbody>
                 </table>
+              </div>
+
+              {/* Optional: one personal moment, in its own wider box right above Submit */}
+              <div className="bg-white border border-[#E2E8F0] rounded-lg px-4 sm:px-6 py-3.5 space-y-2">
+                <label htmlFor="personal-moment" className="block">
+                  <span className="font-display text-base font-medium text-[#334155]">{PERSONAL_MOMENT.title}</span>{' '}
+                  <span className="text-sm text-[#64748B]">(optional)</span>
+                  <span className="block mt-0.5 text-sm text-[#475569]">{PERSONAL_MOMENT.prompt}</span>
+                </label>
+                <textarea
+                  id="personal-moment"
+                  rows={3}
+                  maxLength={PERSONAL_MOMENT.maxChars}
+                  disabled={!currentMember}
+                  value={words[PERSONAL_MOMENT.key]?.[0] ?? ''}
+                  onChange={(e) =>
+                    setWords((prev) => ({ ...prev, [PERSONAL_MOMENT.key]: [e.target.value, '', ''] }))
+                  }
+                  className="w-full min-w-0 px-3 py-2 text-sm bg-[#F8FAFC] border border-[#CBD5E1] rounded-md text-[#334155] resize-y disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D]"
+                />
               </div>
 
               {submitError && (

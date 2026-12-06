@@ -34,17 +34,14 @@ export const DEFAULT_PILLARS: PillarConfig[] = [
   },
 ];
 
-// Ward Up! ends with one fixed, optional row for anything the pillars above leave out.
-export const WHATS_MISSING: PillarConfig = {
-  name: "What's Missing?",
-  source: 'Optional',
-  hint: "Optional — anything that belongs in our Vision that isn't above",
+// Ward Up! ends with one optional free-text box. It travels in the same words map under this key,
+// so it is saved, drafted and restored with the rest of the member's answers.
+export const PERSONAL_MOMENT = {
+  key: '__moment',
+  title: 'One Personal Moment',
+  prompt: 'Share one personal moment from last season that stuck with you — good or bad. (1–2 sentences)',
+  maxChars: 400,
 };
-
-/** The Ward Up! rows: the Vision pillars, then the optional What's Missing? row. */
-export function wardUpRows(pillars: PillarConfig[]): PillarConfig[] {
-  return [...pillars.filter((p) => p.name !== WHATS_MISSING.name), WHATS_MISSING];
-}
 
 export const DEFAULT_CONFIG: SessionConfig = {
   vision: DEFAULT_VISION,
@@ -54,13 +51,9 @@ export const DEFAULT_CONFIG: SessionConfig = {
 
 // Ward Up! instructions as text segments; `bold` segments are shown in bold.
 export const EXERCISE_1_PROMPT: Array<{ text: string; bold?: boolean }> = [
-  {
-    text: 'Before we decide what to do in 2027, ',
-  },
-  { text: "let's get to our why—or why not.", bold: true },
-  { text: " Does the Vision matter? Why does it matter, or do parts of it not ring true? Let's get personal. For each pillar below, " },
+  { text: "Before we decide what to do in 2027, let's anchor ourselves in our Vision. For each pillar below, " },
   { text: 'share 2–3 short phrases', bold: true },
-  { text: " on why it matters to you—or if it doesn't ring true, why not." },
+  { text: " on why it matters to you personally—or if it doesn't ring true, why not. No right answers; we want your honest take." },
 ];
 
 export const BOARD_ROLES: string[] = [

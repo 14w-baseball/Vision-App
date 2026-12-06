@@ -17,7 +17,7 @@ import type {
   Synthesis1Shared,
 } from '../src/shared/types.ts';
 import type { PriorityItem } from '../src/shared/rtb.ts';
-import { normalizeWord, wardUpRows } from '../src/shared/constants.ts';
+import { normalizeWord } from '../src/shared/constants.ts';
 
 const GEMINI_MODEL = 'gemini-4-hydrogen';
 
@@ -94,7 +94,7 @@ export function computeCodeMetrics(
   const responses: Array<{ member: string; role: string; pillar: string; words: string[] }> = [];
   const metrics: PillarCodeMetrics[] = [];
 
-  for (const pillar of wardUpRows(config.pillars)) {
+  for (const pillar of config.pillars) {
     const freqMap = new Map<
       string,
       { displayWord: string; count: number; memberIds: Set<string> }

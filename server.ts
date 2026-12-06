@@ -49,7 +49,7 @@ import {
   upsertCard,
 } from './src/shared/rtb.ts';
 import type { RtbStore } from './src/shared/rtb.ts';
-import { BOARD_ROLES, wardUpRows } from './src/shared/constants.ts';
+import { BOARD_ROLES, PERSONAL_MOMENT } from './src/shared/constants.ts';
 import type { ClientWorkshopState, PillarConfig } from './src/shared/types.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -74,10 +74,16 @@ function buildClientState(claims: SessionClaims): ClientWorkshopState {
 
   // The anonymous word wall: the facilitator always gets it; a member gets it only after submitting
   // their own words (so nobody can copy before writing). It holds words and counts, never names.
-  const ex1Pulse =
-    isFacilitator || mySubRaw?.submitted
-      ? computeCodeMetrics(config, members, submissions).metrics
-      : null;
+  const canSeeWall = isFacilitator || Boolean(mySubRaw?.submitted);
+  const ex1Pulse = canSeeWall ? computeCodeMetrics(config, members, submissions).metrics : null;
+  // Personal moments go on the same wall, sorted alphabetically so the order gives no hint of who wrote them.
+  const ex1Moments = canSeeWall
+    ? submissions
+        .filter((s) => s.submitted && memberMap.has(s.memberId))
+        .map((s) => s.words[PERSONAL_MOMENT.key]?.[0]?.trim() ?? '')
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b))
+    : null;
 
   const rtb = buildRtbView(getRtbStore(), validMemberId, new Set(memberMap.keys()), isFacilitator);
 
@@ -96,6 +102,7 @@ function buildClientState(claims: SessionClaims): ClientWorkshopState {
     submittedEx1Count: submittedCount,
     mySubmission,
     ex1Pulse,
+    ex1Moments,
     synthesis1Shared: getSynthesis1Shared(),
     rtb,
     roadmap: getRoadmap(),
@@ -307,7 +314,7 @@ async function startServer() {
     const sanitized: Record<string, [string, string, string]> = {};
     let totalEntered = 0;
 
-    for (const pillar of wardUpRows(config.pillars)) {
+    for (const pillar of config.pillars) {
       const rawArr = Array.isArray(inputMap[pillar.name]) ? (inputMap[pillar.name] as unknown[]) : [];
       const triplet: [string, string, string] = ['', '', ''];
       for (let i = 0; i < 3; i++) {
@@ -319,6 +326,14 @@ async function startServer() {
         if (val) totalEntered += 1;
       }
       sanitized[pillar.name] = triplet;
+    }
+
+    // Optional personal moment: one or two sentences, kept as typed (spaces tidied, length capped).
+    const rawMoment = Array.isArray(inputMap[PERSONAL_MOMENT.key]) ? (inputMap[PERSONAL_MOMENT.key] as unknown[])[0] : '';
+    const moment = typeof rawMoment === 'string' ? rawMoment.replace(/\s+/g, ' ').trim().slice(0, PERSONAL_MOMENT.maxChars) : '';
+    if (moment) {
+      sanitized[PERSONAL_MOMENT.key] = [moment, '', ''];
+      totalEntered += 1;
     }
 
     if (totalEntered === 0) {

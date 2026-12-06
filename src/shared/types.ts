@@ -162,6 +162,8 @@ export interface ClientWorkshopState {
   } | null;
   // Facilitator-only live word counts per pillar; always null for members
   ex1Pulse: PillarCodeMetrics[] | null;
+  // Optional personal moments from Ward Up!, no names; same visibility as ex1Pulse
+  ex1Moments: string[] | null;
   synthesis1Shared: Synthesis1Shared | null;
   // Rose / Thorn / Bud: everything this viewer may see in the current phase
   rtb: RtbView;

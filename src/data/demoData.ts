@@ -582,6 +582,7 @@ export function createInitialDemoState(): ClientWorkshopState {
       submitted: true,
     },
     ex1Pulse: structuredClone(DEMO_PULSE),
+    ex1Moments: [],
     synthesis1Shared: structuredClone(DEMO_SYNTHESIS1_SHARED),
     rtb: buildRtbView(createDemoRtbStore(), 'demo-1', DEMO_MEMBER_IDS, true),
     roadmap: structuredClone(DEMO_ROADMAP),

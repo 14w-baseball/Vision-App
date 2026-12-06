@@ -1,5 +1,4 @@
 import type { ClientWorkshopState } from '../shared/types.ts';
-import { wardUpRows } from '../shared/constants.ts';
 
 interface PulseShowcaseProps {
   state: ClientWorkshopState;
@@ -39,7 +38,8 @@ export function PulseShowcase({
   onGoToExercise2,
   memberView = false,
 }: PulseShowcaseProps) {
-  const pillars = wardUpRows(state.config.pillars);
+  const pillars = state.config.pillars;
+  const moments = state.ex1Moments ?? [];
   const totalWords = (state.ex1Pulse ?? []).reduce((n, m) => n + m.total_words, 0);
 
   const waitingOn =
@@ -67,7 +67,7 @@ export function PulseShowcase({
       )}
 
       {/* Every pillar on one screen, every word exactly as typed */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 items-start">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 items-start">
         {pillars.map((p) => {
           const m = state.ex1Pulse?.find((x) => x.pillar === p.name);
           const words = [...(m?.word_frequency ?? [])].sort((a, b) => b.count - a.count);
@@ -90,6 +90,22 @@ export function PulseShowcase({
           );
         })}
       </div>
+
+      {moments.length > 0 && (
+        <section aria-label="Personal moments" className="bg-white border border-[#E2E8F0] rounded-lg p-3">
+          <div className="flex items-baseline justify-between gap-2 mb-2 pb-1.5 border-b border-[#E2E8F0]">
+            <h3 className="text-sm leading-snug text-[#334155]">Personal Moments</h3>
+            <span className="shrink-0 text-[11px] font-mono text-[#64748B]">{moments.length}</span>
+          </div>
+          <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            {moments.map((text, i) => (
+              <li key={i} className="px-3 py-2 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] text-sm text-[#334155]">
+                {text}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="text-xs text-[#64748B]">

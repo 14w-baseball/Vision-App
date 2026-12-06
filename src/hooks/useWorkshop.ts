@@ -19,6 +19,7 @@ const EMPTY_INITIAL_STATE: ClientWorkshopState = {
   submittedEx1Count: 0,
   mySubmission: null,
   ex1Pulse: null,
+  ex1Moments: null,
   synthesis1Shared: null,
   rtb: {
     phase: 'post',
