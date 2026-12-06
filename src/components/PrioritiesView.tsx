@@ -68,10 +68,10 @@ export function PrioritiesView({
           <h1 className="font-display text-[22px] sm:text-3xl font-medium text-[#334155]">Our 2027 Priorities</h1>
         </header>
         <div className="p-5 bg-white border border-[#E2E8F0] rounded-lg text-center space-y-3">
-          <p className="font-display text-lg text-[#334155]">Priorities appear when Ideas voting closes</p>
-          <p className="text-sm text-[#64748B] max-w-lg mx-auto">
+          <p className="font-display text-lg sm:text-xl font-semibold text-[#334155] max-w-xl mx-auto">
             The top-voted Rose, Thorn and Bud cards become the board’s 2027 priorities.
           </p>
+          <p className="text-sm text-[#64748B]">Priorities appear when Ideas voting closes.</p>
           <button
             type="button"
             onClick={onGoToIdeas}
