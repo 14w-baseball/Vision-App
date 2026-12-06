@@ -34,13 +34,25 @@ export const DEFAULT_PILLARS: PillarConfig[] = [
   },
 ];
 
-// Ward Up! ends with one optional free-text box. It travels in the same words map under this key,
+// Ward Up! ends with one fixed, optional row for anything the pillars above leave out.
+export const WHATS_MISSING: PillarConfig = {
+  name: "What's Missing?",
+  source: 'Optional',
+  hint: "Optional — anything that belongs in our Vision that isn't above",
+};
+
+/** The Ward Up! rows: the Vision pillars, then the optional What's Missing? row. */
+export function wardUpRows(pillars: PillarConfig[]): PillarConfig[] {
+  return [...pillars.filter((p) => p.name !== WHATS_MISSING.name), WHATS_MISSING];
+}
+
+// Below the table, one optional free-text box. It travels in the same words map under this key,
 // so it is saved, drafted and restored with the rest of the member's answers.
 export const PERSONAL_MOMENT = {
   key: '__moment',
-  title: 'One Personal Moment',
-  prompt: 'Share one personal moment from last season that stuck with you — good or bad. (1–2 sentences)',
-  maxChars: 400,
+  title: 'Personal Moment',
+  prompt: 'Share personal moments from last season that stuck with you — good or bad.',
+  maxChars: 800,
 };
 
 export const DEFAULT_CONFIG: SessionConfig = {
