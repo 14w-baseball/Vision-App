@@ -51,7 +51,7 @@ export function wardUpRows(pillars: PillarConfig[]): PillarConfig[] {
 export const PERSONAL_MOMENT = {
   key: '__moment',
   title: 'Personal Moment',
-  prompt: 'Share personal moments from last season that stuck with you — good or bad.',
+  prompt: 'Share personal moments that relate to these pillars from last year that stuck with you — good or bad.',
   maxChars: 800,
 };
 
